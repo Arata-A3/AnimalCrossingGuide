@@ -1,0 +1,19 @@
+// ガイドのページ: 「一年の流れ」を data.js の月ごとのポイントから作る。押すと月ごとのページのその月に飛ぶ。
+(function () {
+    'use strict';
+    // おすすめ度の星（data-n の数だけ色を付ける）
+    const STAR = '<path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>';
+    document.querySelectorAll('.stars[data-n]').forEach((el) => {
+        const n = Number(el.dataset.n);
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', `おすすめ度 5段階中 ${n}`);
+        el.innerHTML = [1, 2, 3, 4, 5].map((i) => `<svg class="icon ${i <= n ? 'on' : 'off'}" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
+    });
+
+    const root = document.getElementById('year');
+    if (!root || !window.ACG_DATA) return;
+    const now = new Date().getMonth() + 1;
+    const S = window.ACG_DATA.MONTH_SUMMARY;
+    root.innerHTML = Object.keys(S).map((m) =>
+        `<a href="months.html#m${m}"${+m === now ? ' class="now"' : ''}><span class="mn">${m}月</span><span>${S[m]}</span></a>`).join('');
+})();

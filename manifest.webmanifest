@@ -1,0 +1,13 @@
+{
+  "name": "あつ森 月ごとのガイド",
+  "short_name": "あつ森ガイド",
+  "description": "あつ森（北半球）で、月ごとに取れる生き物とイベント、お金の稼ぎ方を、用語の説明つきで確かめられる攻略ページ。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3e8",
+  "theme_color": "#3f8f5a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
