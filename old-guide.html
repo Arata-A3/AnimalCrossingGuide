@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あつ森 月ごとのガイド（北半球）</title>
+<style>
+  :root {
+    --bg: #f6f3e8; --card: #fffdf6; --ink: #3b3a33; --sub: #7a7765;
+    --green: #3f8f5a; --green-soft: #e3f1e5; --line: #e4dfcc;
+    --orange: #d9822b; --orange-soft: #fbead6; --blue: #2f7bbf; --blue-soft: #e1eef9;
+    --red: #c4463a; --red-soft: #f8e0dc; --purple: #7b5bb5; --purple-soft: #ece5f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 16px; line-height: 1.6; }
+  header { background: var(--green); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .hemi { font-size: 13px; background: rgba(255,255,255,.2); padding: 2px 10px; border-radius: 99px; }
+  .ver { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  nav.tabs { display: flex; gap: 4px; padding: 10px 20px 0; max-width: 1100px; margin: 0 auto; }
+  nav.tabs button { font: inherit; border: 1px solid var(--line); border-bottom: none; background: #ece8d8; color: var(--sub);
+    padding: 8px 18px; border-radius: 10px 10px 0 0; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  nav.tabs button.on { background: var(--card); color: var(--ink); font-weight: bold; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 0 12px 12px 12px; padding: 20px; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-bottom: 18px; }
+  .months button { font: inherit; font-weight: bold; padding: 8px 0; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); position: relative; }
+  .months button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .months button.now::after { content: "今月"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10px; background: var(--orange); color: #fff; border-radius: 99px; padding: 0 6px; line-height: 16px; }
+  @media (max-width: 700px) { .months { grid-template-columns: repeat(6, 1fr); } }
+  h2 { font-size: 18px; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  h2:first-child { margin-top: 0; }
+  .summary { background: var(--green-soft); border-radius: 10px; padding: 12px 16px; }
+  .summary b { color: var(--green); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 850px) { .grid2 { grid-template-columns: 1fr; } }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+  .box h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  ul.todo { margin: 0; padding-left: 0; list-style: none; }
+  ul.todo li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  ul.todo li:last-child { border-bottom: none; }
+  .when { display: inline-block; min-width: 118px; font-size: 13px; color: var(--sub); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 13px; color: var(--sub); font-weight: normal; border-bottom: 2px solid var(--line); padding: 4px 6px; }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.price { font-weight: bold; white-space: nowrap; text-align: right; }
+  td.price small { display: block; font-weight: normal; color: var(--sub); font-size: 12px; }
+  td.name { font-weight: bold; }
+  td.name small { display: block; font-weight: normal; color: var(--sub); font-size: 12px; }
+  .tag { display: inline-block; font-size: 11px; border-radius: 99px; padding: 0 8px; margin-left: 4px; vertical-align: 1px; font-weight: bold; }
+  .tag.end { background: var(--red-soft); color: var(--red); }
+  .tag.new { background: var(--blue-soft); color: var(--blue); }
+  .tag.top { background: var(--orange-soft); color: var(--orange); }
+  .cat-fish h3 { color: var(--blue); }
+  .cat-bug h3 { color: var(--green); }
+  .cat-sea h3 { color: var(--purple); }
+  .stars { white-space: nowrap; }
+  .stars svg.i { width: 1em; height: 1em; }
+  .note { font-size: 13px; color: var(--sub); margin-top: 14px; }
+  .tips li { margin-bottom: 6px; }
+  svg.i { width: 1.2em; height: 1.2em; vertical-align: -0.25em; flex: none; }
+  .qa { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: #fff; margin-bottom: 12px; }
+  .qa .q { font-weight: bold; color: var(--green); margin-bottom: 4px; }
+  dialog { border: none; border-radius: 12px; padding: 20px; max-width: 480px; width: 90%; }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h3 { margin-top: 0; }
+  dialog button { font: inherit; padding: 4px 16px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: #f1eddc; border-radius: 10px; padding: 8px 14px; margin-bottom: 12px; font-size: 14px; }
+  .controls select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: #fff; margin-left: 4px; }
+  .controls .chk { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .controls input[type=checkbox] { width: 18px; height: 18px; }
+  .box + .box { margin-top: 16px; }
+  .sub { display: block; color: var(--sub); font-size: 12px; }
+  .empty { color: var(--sub); margin: 0; }
+  .count { margin: 0 0 8px; color: var(--sub); font-size: 14px; }
+  .tag.kind-fish { background: var(--blue-soft); color: var(--blue); }
+  .tag.kind-bug { background: var(--green-soft); color: var(--green); }
+  .tag.kind-sea { background: var(--purple-soft); color: var(--purple); }
+  .trick { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: #fff; margin-bottom: 12px; }
+  .trick .q { font-weight: bold; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .trick ol, .trick ul { margin: 6px 0 0; padding-left: 1.4em; }
+  .lv { font-size: 11px; border-radius: 99px; padding: 0 8px; font-weight: bold; }
+  .lv.safe { background: var(--green-soft); color: var(--green); }
+  .lv.warn { background: var(--orange-soft); color: var(--orange); }
+  .lv.ng { background: var(--red-soft); color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <span data-icon="leaf"></span>
+  <h1>あつ森 月ごとのガイド</h1>
+  <span class="hemi">北半球</span>
+  <button class="ver" id="verBtn" type="button"></button>
+</header>
+
+<nav class="tabs">
+  <button type="button" data-tab="month" class="on"><span data-icon="calendar"></span>月ごと</button>
+  <button type="button" data-tab="money"><span data-icon="coin"></span>お金稼ぎ（費用対効果）</button>
+  <button type="button" data-tab="all"><span data-icon="list"></span>図鑑（全部）</button>
+  <button type="button" data-tab="tricks"><span data-icon="star"></span>裏技・小技</button>
+  <button type="button" data-tab="faq"><span data-icon="help"></span>よくある疑問</button>
+</nav>
+
+<main>
+  <section class="panel" id="tab-month">
+    <div class="months" id="months"></div>
+    <div id="monthBody"></div>
+  </section>
+
+  <section class="panel" id="tab-money" hidden>
+    <h2><span data-icon="coin"></span>稼ぎ方の費用対効果</h2>
+    <p>「1時間あたりどれくらい」の目安で比べています。数字はおおよそ（運や慣れで大きく変わる）。</p>
+    <table>
+      <thead><tr><th>稼ぎ方</th><th>元手・手間</th><th style="text-align:right">目安</th><th>おすすめ</th></tr></thead>
+      <tbody id="moneyRows"></tbody>
+    </table>
+
+    <h2><span data-icon="star"></span>もっと効率を上げる方法（安定して使えるもの）</h2>
+    <div class="qa">
+      <div class="q">1. 疑似タランチュラ島（ふつうの離島をタランチュラ島に変える）</div>
+      <div>11〜4月の夜（19〜4時）に、ふつうの離島で <b>花をすべて摘む → 岩をすべて壊す → 木と切り株をすべて掘り起こす</b>。そのあと歩き回って、ほかの虫を追い払いながら、出てくるタランチュラを捕まえる（5〜10月なら同じやり方でサソリ）。本物のタランチュラ島に当たるのを待たなくてよいので、<b>いちばん確実な大金策</b>。<br>
+      持ち物: フルーツ（木を掘る・岩を壊すのに食べる）、スコップ、オノ、あみ。最初の片付けに時間がかかるので、まとまった時間がある日に。</div>
+    </div>
+    <div class="qa">
+      <div class="q">2. 景気アップ条例 ＋ 高額買取品</div>
+      <div>役場で「景気アップ条例」にすると、タヌキ商店の<b>買取が1.2倍</b>になる（設定に20,000ベル。お店の売値も上がる）。さらにタヌキ商店の「高額買取品」（日替わりで2つ）は<b>2倍</b>で売れる。DIYで作れるものが高額買取品の日は、作って売ると大きく稼げる。</div>
+    </div>
+    <div class="qa">
+      <div class="q">3. おさつのやま（レシピがある人向け）</div>
+      <div>材料は 99,000ベル袋×3（297,000ベル）。高額買取品に「おさつのやま」が出た日に、景気アップ条例と合わせて売ると 1個 356,400ベル（<b>1個あたり +59,400ベル</b>）。元手と運（高額買取品に出る日）が必要。レシピはオトナ系の住民・メッセージボトル・フレンドからもらえる。</div>
+    </div>
+    <div class="qa">
+      <div class="q">4. 離島で釣る・潜る</div>
+      <div>離島は自分の島より魚などがまた出てくるまでが短い。まれに「背びれ魚島」「大型魚島」に当たれば金策向き。冬は海の幸（センジュナマコ 10,000、タラバガニ 8,000 など）も高いので、釣りと潜りを両方やると効率が上がる。</div>
+    </div>
+
+    <h2><span data-icon="check"></span>ムダを減らすコツ</h2>
+    <ul class="tips">
+      <li><b>毎日のルーティンは10分で済ませる</b>: お金の岩（合計16,100ベル）→ 光る地面（10,000ベルを埋める）→ 化石（鑑定して売ると4つで約1万ベル）。</li>
+      <li><b>安いものは持ち帰らない</b>: 1,000ベル未満の虫・サカナはその場で逃がす。ポケットを高いもの用に空けておく。</li>
+      <li><b>小さな魚影は無視</b>（夜の海のデメニギスだけ例外）。大きな魚影・ヒレ付きの魚影だけねらう。</li>
+      <li><b>アサリはわざわざ集めない</b>: 「よくある疑問」を参照。</li>
+      <li><b>高いものはためておいて1.5倍で売る</b>: レックス（虫）・ジャスティン（サカナ）に売ると5割増し。大会の日は必ずいる。</li>
+      <li><b>ラコスケにホタテを渡す</b>（1日1回）: しんじゅが必ず1個もらえる。潜ってホタテが取れたらついでに。</li>
+      <li><b>道具は「金の」を作る</b>: 金のつりざお・金のあみは壊れにくく、作り直しの手間が減る。</li>
+      <li><b>カブは元手の一部だけ</b>: 外れると腐って0になるので、全財産は入れない。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="tab-all" hidden>
+    <h2><span data-icon="list"></span>図鑑（サカナ・虫・海の幸 全200種類）</h2>
+    <div id="allBody"></div>
+  </section>
+
+  <section class="panel" id="tab-tricks" hidden>
+    <h2><span data-icon="star"></span>裏技・小技</h2>
+    <p>印の意味: <span class="lv safe">安定</span> いつでも使えて損がない　<span class="lv warn">注意</span> 使えるがリスクあり（自己責任）　<span class="lv ng">使えない</span> 修正済み</p>
+
+    <h2><span data-icon="bug"></span>疑似タランチュラ島をもっと楽にする</h2>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>出発は19時を過ぎてから</div>
+      <div>離島の時間は自分の島と同じ。19時より前に行くとタランチュラが出ない。出発前にポケットを空け、マイルでポケットを広げておく。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>片付けのやり方</div>
+      <ol>
+        <li>花を全部摘む</li>
+        <li>岩を全部壊す（フルーツを食べてからスコップでたたく）</li>
+        <li>木を切る、または掘り起こして見通しを良くする</li>
+        <li>ハンミョウとフナムシは走って追い払う。オケラは放っておいてよい</li>
+      </ol>
+      <div style="margin-top:6px"><b>雨の日はハンミョウが出ない</b>ので、追い払う手間が減って楽。タランチュラが出ない離島もあるので、しばらく出なければ別の島へ。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>穴を掘ってわなにする</div>
+      <div>タランチュラは穴の上を通れない。穴で囲った場所に追い込むと捕まえやすい。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>タランチュラに襲われない近づき方</div>
+      <div>網を持って近づくと前足を上げて威嚇する。そのときは止まり、足を下ろしたら少しずつ近づく。走らない（走ると襲ってくる）。</div>
+    </div>
+
+    <h2><span data-icon="shell"></span>生き物を取るコツ</h2>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>速い海の幸の取り方</div>
+      <div>オオシャコガイ・タカアシガニ・ダイオウグソクムシ・センジュナマコなどは、<b>Aボタン（速く泳ぐ）を押さず、スティックでゆっくり近づいて</b>影の真上で潜る。逃げられたら、沖の網まで追い込み、折り返したところを取る。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>変わった出方の虫</div>
+      <ul>
+        <li>アリ: 腐ったカブを地面に置く　／　ハエ: 腐ったカブ・空き缶・長靴・タイヤを置く</li>
+        <li>フンコロガシ: 雪玉のそば（12〜2月）　／　ノミ: 住民の頭（住民に網を振る）</li>
+        <li>オケラ: 鳴き声のする地面を掘る　／　ダンゴムシ・ムカデ: 岩をたたく</li>
+        <li>ハチ・クモ・ミノムシ: 木をゆする</li>
+        <li>雨・雪の日に出ない: ハナカマキリ（白い花）、カラスアゲハ（青・黒・紫の花）、切り株の虫</li>
+        <li>雨の日だけ: シーラカンス（海）、カタツムリ（岩・低木の上）</li>
+      </ul>
+    </div>
+
+    <h2><span data-icon="coin"></span>お金の小技</h2>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>ベルの出る岩は、後ろに穴を掘ってからたたく</div>
+      <div>岩の後ろ（自分の背中側）に2〜3マス穴を掘ると、たたいても体が下がらず、8回続けてたたける（合計16,100ベル）。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>DIYで作って、高額買取品の日に売る</div>
+      <div>DIYで作ったものは素材の約2倍で売れる。タヌキ商店の高額買取品（日替わり2つ）に当たればさらに2倍で、素材のまま売るより<b>最大4倍</b>。景気アップ条例（買取1.2倍）と重ねるとさらに増える。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>雑草はレイジに売る</div>
+      <div>園芸店のレイジは雑草を1本20ベル（タヌキ商店の2倍）で買う。片付けのついでに。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv safe">安定</span>カブ価予測ツールを使う</div>
+      <div>月曜からの売値（午前・午後）を入れると、その週の値動きのパターン（波型・跳ね大型・跳ね小型・減少型）を当ててくれるウェブのツールがある（<a href="https://gamepedia.jp/ac-switch/archives/31540">攻略大百科のカブ価予測ツール</a>）。「減少型」と分かったら早めに売って損を減らせる。</div>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv warn">注意</span>時間操作（本体の時計を変える）</div>
+      <div>セーブしてから、本体の設定 → 本体 → 日付と時刻 で「インターネットで時間を合わせる」をオフにして日付を変え、ソフトを起動し直す。</div>
+      <ul>
+        <li>できること: 岩・化石・光る地面を何日分もやる、金のなる木を早く育てる、タヌキ商店の品ぞろえを変える</li>
+        <li>リスク: <b>1分でも時計を戻すとカブが全部腐る</b>（1週間以上進めても腐る）。空き地に住民が勝手に引っ越してくる。1か月以上あけると雑草・家にゴキブリ・寝ぐせ。誕生日や季節イベントを逃す</li>
+        <li>同じ日のうちで時刻だけ動かす程度なら影響は小さい</li>
+      </ul>
+    </div>
+    <div class="trick">
+      <div class="q"><span class="lv ng">使えない</span>アイテムを増やすバグ・銀行の利息</div>
+      <div>アイテム増殖のバグは修正済み。銀行（ATM）の利息は上限 9,999ベルに下げられたので、時間操作で増やしても金策にならない。</div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-faq" hidden>
+    <h2><span data-icon="help"></span>よくある疑問</h2>
+    <div class="qa">
+      <div class="q">化石が1日4つのはずなのに、6つ取れたのはなぜ？</div>
+      <div>新しく埋まる化石は1日4つですが、<b>掘らなかった化石は消えずに残り、最大6つまでたまります</b>。前の日までに2つ以上掘り残していたなら、新しい4つと合わせて6つになります。</div>
+    </div>
+    <div class="qa">
+      <div class="q">友だちと一緒に離島（タランチュラ島など）へ行ける？</div>
+      <div><b>行けません</b>。いっしょに遊んでいる間（マルチプレイ中）は、マイル旅行券もかっぺいのボートツアーも使えません（Switch 2 版でも同じ）。また、通信中はタランチュラが出ません。離島はひとりで行き、取った虫を持ち帰って売ります。</div>
+    </div>
+    <div class="qa">
+      <div class="q">アサリを集めてまきエサを作るのは効率がいい？</div>
+      <div>お金稼ぎとしては<b>あまりよくありません</b>。まきエサで出る魚影は大きさを選べず、安い魚も多いからです。アサリを集めて回る時間で海岸を歩けば、高い魚影（大きな・ヒレ付き）を自分で選んで釣れます。<br>
+      使いどころは、<b>桟橋のように場所が限られるところ</b>（カジキ・マグロ）や、魚が出にくい池・河口。歩いているついでに噴き出し穴があれば拾う、くらいで十分です。（この部分は攻略サイトに数値がなく、ゲームの仕組みからの判断です）</div>
+    </div>
+    <div class="qa">
+      <div class="q">化石が4つより少ない日があるのはなぜ？</div>
+      <div>空いている地面が少ない（道・花・家具で埋まっている）と、埋まる場所が足りず数が減ることがあります。</div>
+    </div>
+    <div class="qa">
+      <div class="q">金のなる木に10万ベル埋めたら30万ベルになる？</div>
+      <div>10,000ベルより多く埋めると、外れて「埋めた額より少ない」ことがあります。確実なのは10,000ベル（→30,000ベル）です。</div>
+    </div>
+    <div class="qa">
+      <div class="q">レックスとジャスティンはいつ来る？</div>
+      <div>決まった日はなく、ふらっと島に来ます（大会の日にも来ます）。虫取り大会・釣り大会の日は確実にいるので、ためた虫・サカナを売るチャンスです。</div>
+    </div>
+  </section>
+
+  <p class="note">値段・時期・時間・イベントの日付は、攻略サイト（攻略大百科 gamepedia.jp/ac-switch の図鑑・イベント・金策の記事、AppMedia の金策記事）で 2026-11-27 に確かめたもの。2027年のカーニバル（2/8）・イースター（3/28）は、ゲームの決まり（イースターは春分の後の最初の満月の次の日曜、カーニバルはその 48日前の月曜）から計算した日付です。1時間あたりの稼ぎの目安は、攻略サイトに数値がないため私の見積もりです。値段はタヌキ商店での売値。</p>
+</main>
+
+<dialog id="verDlg">
+  <h3>変更の記録</h3>
+  <div id="verList"></div>
+  <p style="text-align:right;margin-bottom:0"><button type="button" id="verClose">閉じる</button></p>
+</dialog>
+
+<script>
+const VERSION = {
+  version: "1.3",
+  history: [
+    { version: "1.3", date: "2026-11-27", changes: [
+      "サカナ80・虫80・海の幸40の全種類を載せた（図鑑のデータで確認）",
+      "値段の高い順・安い順・名前順に並べ替えられるようにした",
+      "値段でしぼりこめるようにした（1,000ベル以上など）",
+      "「図鑑（全部）」タブを追加（種類・今月取れるものでしぼりこめる）",
+      "「裏技・小技」タブを追加（疑似タランチュラ島のコツ、速い海の幸の取り方、時間操作の注意など）"
+    ]},
+    { version: "1.2", date: "2026-11-27", changes: [
+      "値段・時期・イベントの日付を攻略サイトで確かめて直した",
+      "もみじは川ではなく、空を舞う葉を網で取るに直した",
+      "オオムラサキをモルフォチョウに、トリバネアゲハ・スズメバチの名前を図鑑どおりに直した",
+      "ノコギリザメの場所（海）、シイラの時間（一日中）、オウゴンオニクワガタの場所（ヤシの木）を直した",
+      "高い虫・サカナ・海の幸を追加（ナポレオンフィッシュ、プラチナコガネ、センジュナマコ、タラバガニなど）",
+      "「友だちの島の当たり」の誤った説明を消し、離島には一緒に行けないことを書いた",
+      "疑似タランチュラ島・景気アップ条例・おさつのやまなど、効率の良い方法を追加",
+      "アサリ・まきエサの効率、裏技についての疑問を追加"
+    ]},
+    { version: "1.1", date: "2026-11-27", changes: [
+      "見やすいページの形に作り直した（月を押して切り替え）",
+      "月ごとのイベント・やること（お金稼ぎ以外）を追加",
+      "海の幸（潜って取るもの）を追加",
+      "稼ぎ方の費用対効果の比べ表とコツを追加",
+      "「化石が6つ取れた理由」などのよくある疑問を追加",
+      "アロワナの場所を「崖の上の川」から「川」に直した"
+    ]},
+    { version: "1.0", date: "2026-11-27", changes: ["最初の版（Markdown のリスト）"] }
+  ]
+};
+
+const ICON_PATHS = {
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  fish: '<path d="M6.5 12c3-5 9-6 13-1-4 5-10 4-13 1Z"/><path d="M6.5 12 2 8.5v7Z"/><circle cx="16" cy="11" r=".6" fill="currentColor"/>',
+  bug: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V3M9 3l1.5 3M15 3l-1.5 3M8 11H4M8 15H4M16 11h4M16 15h4M12 10v10"/>',
+  shell: '<path d="M12 20c-5 0-8-3-8-7 0-5 4-9 8-9s8 4 8 9c0 4-3 7-8 7Z"/><path d="M12 4v16M8 6l2 14M16 6l-2 14"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+  starFill: '<path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+  flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
+};
+function icon(name) {
+  return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+function fillIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+}
+
+const ALL = [1,2,3,4,5,6,7,8,9,10,11,12];
+const r = (a, b) => a <= b ? ALL.slice(a - 1, b) : [...ALL.slice(a - 1), ...ALL.slice(0, b)];
+
+// 図鑑のデータ（北半球）。出典: 攻略大百科の魚・虫・海の幸の図鑑（2026-11-27 に確認）
+// 名前|売値|場所(/魚影の大きさ/速さ)|時間|出る月
+const RAW = {
+fish: `シーラカンス|15000|海/超特大|終日|通年
+デメニギス|15000|海/小|21-4|通年
+リュウグウノツカイ|9000|海/超特大|終日|12-5
+チョウチンアンコウ|2500|海/大|16-9|11-3
+コバンザメ|1500|海/背びれ|終日|6-9
+ジンベエザメ|13000|海/背びれ|終日|6-9
+サメ|15000|海/背びれ|16-9|6-9
+シュモクザメ|8000|海/背びれ|16-9|6-9
+ノコギリザメ|12000|海/背びれ|16-9|6-9
+エイ|3000|海/特大|4-21|8-11
+マンボウ|4000|海/背びれ|4-21|7-9
+シイラ|6000|桟橋/特大|終日|5-10
+ロウニンアジ|4500|桟橋/特大|終日|5-10
+カジキ|10000|桟橋/超特大|終日|7-9・11-4
+マグロ|7000|桟橋/超特大|終日|11-4
+ハナヒゲウツボ|600|海/細長|終日|6-10
+ウツボ|2000|海/細長|終日|8-10
+イカ|500|海/中|終日|12-8
+ヒラメ|800|海/特大|終日|通年
+カレイ|300|海/中|終日|10-4
+タイ|3000|海/大|終日|通年
+スズキ|400|海/特大|終日|通年
+イシダイ|5000|海/中|終日|3-11
+アジ|150|海/小|終日|通年
+アンチョビ|200|海/小|4-21|通年
+ハリセンボン|250|海/中|終日|7-9
+フグ|5000|海/中|21-4|11-2
+ミノカサゴ|500|海/中|終日|4-11
+ナポレオンフィッシュ|10000|海/超特大|4-21|7-8
+チョウチョウウオ|1000|海/小|終日|4-9
+ナンヨウハギ|1000|海/小|終日|4-9
+クマノミ|650|海/極小|終日|4-9
+タツノオトシゴ|1100|海/極小|終日|4-11
+クリオネ|1000|海/極小|終日|12-3
+チョウザメ|10000|河口/超特大|終日|9-3
+エンドリケリー|4000|川/大|21-4|6-9
+ピラルク|10000|川/超特大|16-9|6-9
+ガー|6000|池/特大|16-9|6-9
+ドラド|15000|川/特大|4-21|6-9
+アロワナ|10000|川/大|16-9|6-9
+ピラニア|2500|川/小|9-16・21-4|6-9
+レインボーフィッシュ|800|川/極小|9-16|5-10
+ネオンテトラ|500|川/極小|9-16|4-11
+ベタ|2500|川/小|9-16|5-10
+エンゼルフィッシュ|3000|川/小|16-9|5-10
+ドクターフィッシュ|1500|川/極小|9-16|5-9
+グッピー|1300|川/極小|9-16|4-11
+シャンハイガニ|2000|川/小|16-9|9-11
+キングサーモン|1800|河口/特大|終日|9
+サケ|700|河口/大|終日|9
+イトウ|15000|崖の上の川/特大|16-9|12-3
+ゴールデントラウト|15000|崖の上の川/中|16-9|3-5・9-11
+オオイワナ|3800|崖の上の川/中|16-9|3-6・9-11
+ヤマメ|1000|崖の上の川/中|16-9|3-6・9-11
+アユ|900|川/中|終日|7-9
+ワカサギ|400|川/小|終日|12-2
+パイク|1800|川/特大|終日|9-12
+ティラピア|800|川/中|終日|6-10
+ブラックバス|400|川/大|終日|通年
+イエローパーチ|300|川/中|終日|10-3
+ブルーギル|180|川/小|9-16|通年
+ライギョ|5500|池/大|9-16|6-8
+ナマズ|800|池/大|16-9|5-10
+ドジョウ|400|川/小|終日|3-5
+ドンコ|400|川/小|16-9|通年
+カエル|120|池/小|終日|5-8
+オタマジャクシ|100|池/極小|終日|3-7
+カミツキガメ|5000|川/大|21-4|4-10
+スッポン|3750|川/大|16-9|8-9
+ザリガニ|200|池/小|終日|4-9
+メダカ|300|池/極小|終日|4-8
+ランチュウ|4500|池/小|9-16|通年
+デメキン|1300|池/極小|9-16|通年
+キンギョ|1300|池/極小|終日|通年
+ニシキゴイ|4000|池/大|16-9|通年
+コイ|300|池/大|終日|通年
+ウグイ|240|川/中|16-9|通年
+フナ|160|川/小|終日|通年
+オイカワ|200|川/極小|9-16|通年
+タナゴ|900|川/極小|終日|11-3`,
+bug: `サソリ|8000|地面|19-4|5-10
+タランチュラ|8000|地面|19-4|11-4
+クモ|600|木をゆする|19-8|通年
+ムカデ|300|岩をたたく|16-23|9-6
+ダンゴムシ|250|岩をたたく|23-16|9-6
+カタツムリ|250|低木・岩|終日|通年
+ノミ|70|住民の体|終日|4-11
+カ|130|空中|17-4|6-9
+ハエ|60|腐ったカブ・ゴミ|終日|通年
+フナムシ|200|浜辺|終日|通年
+ヤドカリ|1000|浜辺|19-8|通年
+アリ|80|腐ったカブ|終日|通年
+ミノムシ|600|木をゆする|終日|通年
+コノハムシ|600|木の近く|終日|7-9
+ナナフシ|600|木|4-8・17-19|7-11
+ヘラクレスオオカブト|12000|ヤシの木|17-8|7-8
+ゾウカブト|8000|ヤシの木|17-8|7-8
+コーカサスオオカブト|8000|ヤシの木|17-8|7-8
+カブトムシ|1350|木|17-8|7-8
+ギラファノコギリクワガタ|12000|ヤシの木|17-8|7-8
+オウゴンオニクワガタ|12000|ヤシの木|17-8|7-8
+ホソアカクワガタ|8000|ヤシの木|17-8|7-8
+ニジイロクワガタ|6000|木|19-8|6-9
+オオクワガタ|10000|木|23-8|7-8
+ミヤマクワガタ|1000|木|終日|7-8
+ノコギリクワガタ|2000|木|終日|7-8
+ゴライアスオオツノハナムグリ|8000|ヤシの木|17-8|6-9
+カナブン|200|木|終日|6-8
+プラチナコガネ|10000|木|23-8|7-8
+オオセンチコガネ|300|草地|終日|7-9
+フンコロガシ|3000|雪玉の近く|終日|12-2
+ホウセキゾウムシ|800|ヤシの木|終日|7-8
+ルリボシカミキリ|3000|切り株|終日|5-9
+ゴマダラカミキリ|350|切り株|終日|通年
+バイオリンムシ|450|切り株|終日|5-6・9-11
+タマムシ|2400|切り株|終日|4-8
+ハンミョウ|1500|草地|終日|2-10
+テントウムシ|200|花|8-17|3-6・10
+ジンメンカメムシ|1000|花|19-8|3-10
+カメムシ|120|花|終日|3-10
+タガメ|2000|川・池|19-8|4-9
+ゲンゴロウ|800|川・池|8-19|5-9
+アメンボ|130|川・池|8-19|5-9
+オケラ|500|地中|終日|11-5
+ホタル|300|川・池|19-4|6
+イトトンボ|500|川・池|終日|11-2
+オニヤンマ|4500|川・池|8-17|5-10
+ギンヤンマ|230|川・池|8-17|4-10
+アキアカネ|180|川・池|8-19|9-10
+セミのぬけがら|10|木|終日|7-8
+ヒグラシ|550|木|4-8・16-19|7-8
+ツクツクホウシ|400|木|8-17|8-9
+クマゼミ|500|木|8-17|7-8
+ミンミンゼミ|300|木|8-17|7-8
+アブラゼミ|250|木|8-17|7-8
+ハチ|2500|木をゆする|終日|通年
+ミツバチ|200|花|8-17|3-7
+ハナカマキリ|2400|花|8-17|3-11
+カマキリ|430|花|8-17|3-11
+スズムシ|430|草地|17-8|9-10
+コオロギ|130|草地|17-8|9-11
+キリギリス|160|草地|8-17|7-9
+イナゴ|400|草地|8-19|8-11
+トノサマバッタ|600|草地|8-19|8-11
+ショウリョウバッタ|200|草地|8-19|4-11
+ニシキオオツバメガ|2500|花|8-16|4-9
+ヨナグニサン|3000|木|19-4|4-9
+ガ|130|灯りの近く|19-4|通年
+アレキサンドラトリバネアゲハ|4000|花|8-16|5-9
+アカエリトリバネアゲハ|2500|花|8-17|12-2・4-9
+ミイロタテハ|3000|花|8-17|4-9
+モルフォチョウ|4000|花|17-8|12-3・6-9
+オオカバマダラ|140|花|4-17|9-11
+オオムラサキ|3000|花|4-19|5-8
+オオゴマダラ|1000|花|8-19|通年
+アオスジアゲハ|300|空中|4-19|4-8
+カラスアゲハ|2500|花|4-19|3-6
+アゲハチョウ|240|空中|4-19|3-9
+モンキチョウ|160|空中|4-19|3-6・9-10
+モンシロチョウ|160|空中|4-19|1-6・9-12`,
+sea: `カイロウドウケツ|5000|海/中/速い|終日|10-2
+ヒラムシ|700|海/極小/すごく遅い|16-9|8-9
+チンアナゴ|1100|海/小/遅い|4-21|5-10
+ホヤ|1500|海/小/遅い|終日|4-8
+カブトガニ|2500|海/中/ふつう|21-4|7-9
+ダイオウグソクムシ|12000|海/中/すごく速い|9-16・21-4|7-10
+ロブスター|4500|海/大/速い|終日|4-6・12-1
+イセエビ|5000|海/大/速い|21-4|10-12
+シャコ|2500|海/小/ふつう|16-9|通年
+アマエビ|1400|海/小/遅い|16-9|9-2
+クルマエビ|3000|海/小/ふつう|16-9|6-9
+タカアシガニ|12000|海/特大/すごく速い|終日|3-4
+フジツボ|600|海/極小/動かない|終日|通年
+タラバガニ|8000|海/大/すごく速い|終日|11-3
+ズワイガニ|6000|海/大/速い|終日|11-4
+ダンジネスクラブ|1900|海/中/ふつう|終日|11-5
+ガザミ|2200|海/中/ふつう|終日|6-11
+ホタルイカ|1400|海/極小/遅い|21-4|3-6
+コウモリダコ|10000|海/中/すごく速い|16-9|5-8
+メンダコ|6000|海/小/速い|終日|3-5・9-11
+タコ|1200|海/中/遅い|終日|通年
+オウムガイ|1800|海/中/ふつう|16-9|3-6・9-11
+オオシャコガイ|15000|海/特大/すごく速い|終日|5-9
+アワビ|2000|海/中/ふつう|16-9|6-1
+サザエ|1000|海/小/遅い|終日|3-5・9-12
+バイガイ|1000|海/小/遅い|終日|通年
+ホタテ|1200|海/中/遅い|終日|通年
+オイスター|1100|海/小/遅い|終日|9-2
+ムールガイ|1500|海/小/遅い|終日|6-12
+アコヤガイ|2800|海/小/ふつう|終日|通年
+ウミウシ|600|海/極小/すごく遅い|終日|通年
+ミズクラゲ|600|海/小/すごく遅い|終日|7-9
+イソギンチャク|500|海/大/動かない|終日|通年
+パイプウニ|2000|海/中/ふつう|16-9|5-9
+ウニ|1700|海/小/遅い|終日|5-9
+ヒトデ|500|海/小/すごく遅い|終日|通年
+センジュナマコ|10000|海/小/すごく速い|16-9|11-2
+ナマコ|500|海/中/すごく遅い|終日|11-4
+ウミブドウ|900|海/小/動かない|終日|6-9
+ワカメ|600|海/大/動かない|終日|10-7`
+};
+
+const NOTES = {
+  "シーラカンス": "雨・雪の日だけ",
+  "デメニギス": "夜の小さな魚影はこれ狙い",
+  "タランチュラ": "疑似タランチュラ島で大量に取れる。通信中は出ない",
+  "サソリ": "疑似サソリ島で大量に取れる",
+  "ハチ": "巣が落ちたらすぐ網を振る",
+  "クモ": "夜に木をゆする",
+  "ミノムシ": "木をゆすると落ちてくる",
+  "モルフォチョウ": "雨・雪の日は出ない",
+  "ハナカマキリ": "白い花の上だけ。雨・雪の日は出ない",
+  "カラスアゲハ": "青・黒・紫の花の近く",
+  "カタツムリ": "雨の日に岩・低木の上",
+  "アリ": "腐ったカブに寄ってくる",
+  "ハエ": "腐ったカブ・空き缶などのゴミに寄ってくる",
+  "フンコロガシ": "雪玉のそば",
+  "ノミ": "住民の頭にいる",
+  "オケラ": "鳴き声のする地面を掘る",
+  "ダンゴムシ": "岩をたたくと出てくる",
+  "ムカデ": "岩をたたくと出てくる",
+  "ルリボシカミキリ": "雨・雪の日は出ない",
+  "ゴマダラカミキリ": "雨・雪の日は出ない",
+  "バイオリンムシ": "雨・雪の日は出ない",
+  "タマムシ": "雨・雪の日は出ない",
+  "ホタテ": "ラコスケに渡すと、しんじゅがもらえる",
+  "ハンミョウ": "雨の日は出ない"
+};
+
+function parseMonths(s) {
+  if (s === "通年") return ALL;
+  return s.split("・").flatMap(p => { const [a, b] = p.split("-").map(Number); return b ? r(a, b) : [a]; });
+}
+function fmtMonths(s) {
+  return s === "通年" ? "一年中" : s.split("・").map(p => p.replace("-", "〜") + "月").join("・");
+}
+function fmtTime(s) {
+  return s === "終日" ? "一日中" : s.split("・").map(p => p.replace("-", "〜") + "時").join("・");
+}
+const KIND_LABEL = { fish: "サカナ", bug: "虫", sea: "海の幸" };
+const CREATURES = Object.entries(RAW).flatMap(([kind, text]) => text.trim().split("\n").map(line => {
+  const [name, price, place, time, months] = line.split("|");
+  const [where, size, speed] = place.split("/");
+  let sub = "";
+  if (kind === "fish" && size) sub = size === "背びれ" ? "魚影: ヒレ付き" : `魚影: ${size}`;
+  if (kind === "sea") sub = `影: ${size}・${speed}`;
+  let note = NOTES[name] || "";
+  if (kind === "sea" && speed === "すごく速い") note = note || "速い。泳がずにゆっくり近づき、真上で潜る";
+  return { kind, name, price: +price, where: kind === "sea" ? "潜る" : where, sub, time: fmtTime(time),
+    monthsText: fmtMonths(months), months: parseMonths(months), note };
+}));
+
+// 月ごとのお金以外のやること・イベント（北半球）
+const EVENTS = {
+  1: [["1/1 0時〜", "ニューイヤー（花火と音楽）"], ["第2土曜", "釣り大会（ジャスティン。9〜18時、3分間で釣った数を競う）"], ["〜1/6", "オーナメント。飾りの付いた針葉樹を何度もゆすると落ちる"], ["〜2/24", "雪の結晶。島に浮いているのを網で取って雪のDIY"], ["1/25〜2/3", "節分（まめまきセットのアイテム）"]],
+  2: [["〜2/3", "節分（まめまきセットのアイテム）"], ["2027年は2/8", "カーニバル（羽根を集めてベルリーナに渡す）"], ["〜2/24", "雪の結晶の集め残しを回収"], ["2/25〜5/31", "春の竹。竹をオノでたたくと「はるのわかたけ」が取れることがある"]],
+  3: [["〜5/31", "春の竹（はるのわかたけ）を集めて春の竹のDIY"], ["2027年は3/21〜3/28", "イースター（たまご6種を集める。3/28が当日で、ぴょんたろうと交換）"]],
+  4: [["4/1〜4/10", "桜。舞う花びらを網で取って桜のDIY"], ["第2土曜", "釣り大会（ジャスティン）"], ["4/29〜", "メーデーツアー（飛行場のモーリーから謎解き迷路の離島へ。5月上旬まで）"]],
+  5: [["〜5月上旬", "メーデーツアー"], ["5/18〜5/31", "国際ミュージアムデー（博物館の4エリアでスタンプを集め、フータに渡す）"], ["〜5/31", "春の竹の集め残しを回収"]],
+  6: [["6/1〜6/30", "ジューンブライド（パニーの島の撮影スタジオで、リサとカイゾーの写真撮影を手伝う）"], ["6/1〜8/31", "なつのかいがら（海岸で拾う）"], ["第4土曜", "虫取り大会（レックス）"]],
+  7: [["第2土曜", "釣り大会（ジャスティン）"], ["第4土曜", "虫取り大会（レックス）"], ["夏", "潜って海の幸。オオシャコガイ・コウモリダコ・ダイオウグソクムシが高い"]],
+  8: [["毎週日曜", "花火大会（19〜0時。広場でいなりくじ）"], ["第4土曜", "虫取り大会（レックス）"], ["〜8/31", "なつのかいがらの集め残しを回収"]],
+  9: [["9/1〜12/10", "どんぐり・まつぼっくり（広葉樹・針葉樹をゆする）で秋のDIY"], ["9/1〜9/30", "ブドウの収穫祭のアイテム"], ["第4土曜", "虫取り大会（レックス。今年最後）"]],
+  10: [["10/1〜10/30", "ハロウィンの準備。タヌキ商店でアメ・かぼちゃのなえを買って育てる"], ["第2土曜", "釣り大会（ジャスティン。今年最後）"], ["10/31 17時〜", "ハロウィン"]],
+  11: [["11/1〜11/30", "キノコ（木の根元で拾う。めずらしいキノコは根元に埋まっている）"], ["11/16〜11/25", "もみじ。島を舞う葉を網で取ってもみじのDIY"], ["第4木曜", "サンクスギビングデー（フランクリンが来る）"], ["〜12/10", "どんぐり・まつぼっくり"]],
+  12: [["〜12/10", "どんぐり・まつぼっくりの集め残しを回収"], ["12/11〜2/24", "雪の結晶。島に浮いているのを網で取る"], ["12/15〜1/6", "オーナメント（飾りの付いた針葉樹をゆする）"], ["12/24", "性夜（ジングルの配達を手伝う）"], ["12/31", "カウントダウン（広場に島民が集まる）"]]
+};
+// 一年中
+const ALWAYS = "毎日: ラコスケにホタテを渡す（しんじゅが必ずもらえる）。化石は掘り残すと最大6つまでたまる。";
+
+const MONTH_SUMMARY = {
+  1: "冬は虫が少ないので<b>サカナと海の幸が中心</b>。昼は桟橋でカジキ・マグロ、崖の上の川でイトウ、潜ってセンジュナマコ・タラバガニ。夜は疑似タランチュラ島。",
+  2: "1月と同じ。<b>フグ・センジュナマコは2月まで</b>。雪の結晶は2/24まで。",
+  3: "<b>イトウ・チョウザメ・モルフォチョウは3月まで</b>。ゴールデントラウトが始まる。潜るならタカアシガニ（3・4月だけ）。",
+  4: "<b>タランチュラ・マグロ・カジキ（春）は4月まで</b>。桜のDIYは10日まで。夜はヨナグニサン。",
+  5: "夜の離島が<b>タランチュラからサソリに</b>切り替わる。ゴールデントラウト・リュウグウノツカイは5月まで。",
+  6: "<b>一年でいちばん稼げる季節の始まり</b>。夕方〜朝はヒレ付きの魚影でサメ類、川でドラド。",
+  7: "<b>カブト・クワガタ（8,000〜12,000ベル）は7・8月だけ</b>。夜はヤシの木と木を見回る。昼はナポレオンフィッシュ、潜ってオオシャコガイ。",
+  8: "7月と同じ。<b>カブト・クワガタ・ナポレオンフィッシュの最後の月</b>。日曜の夜は花火大会。",
+  9: "<b>サメ・ドラド・ピラルク・アロワナは9月まで</b>。ゴールデントラウトとチョウザメが戻る。",
+  10: "<b>サソリ・シイラは10月まで</b>。ゴールデントラウト・チョウザメ中心。月末はハロウィン。",
+  11: "<b>ゴールデントラウトは11月まで</b>。夜は疑似タランチュラ島が再開。冬の海の幸（センジュナマコ・タラバガニ）も始まる。",
+  12: "イトウ・リュウグウノツカイ・モルフォチョウが戻る。桟橋でカジキ・マグロ。年末はイベントが多い。"
+};
+
+// [稼ぎ方, 元手・手間, 目安, おすすめ度(1-5), ひとこと]
+const MONEY = [
+  ["毎日のルーティン（岩・光る地面・化石）", "1日10分。元手 10,000ベル（すぐ戻る）", "1日 約4〜5万", 5, "時間あたりでは最強。毎日やるだけ"],
+  ["疑似タランチュラ島・疑似サソリ島", "マイル旅行券 2,000マイル。片付けに20分ほど", "1回 30〜40万（レックスなら 1.5倍）", 5, "どの離島でもできて確実。片付けが慣れると速くなる"],
+  ["夏のカブト・クワガタ（7・8月の夜）", "ヤシの木を植えておく", "1時間 20〜30万", 4, "ヤシの木を多く植えるほど効率アップ"],
+  ["夏のサメ（6〜9月の夕方〜朝）", "海岸を歩く", "1時間 20〜30万", 4, "ヒレ付きの魚影だけ狙う"],
+  ["景気アップ条例 ＋ 高額買取品", "条例に 20,000ベル。お店の売値も上がる", "買取 1.2倍、高額買取品は さらに 2倍", 4, "一度設定すれば、ほかの全部の稼ぎが2割増し"],
+  ["おさつのやま", "レシピと 297,000ベル が必要", "1個 +59,400（条例と高額買取品の日）", 3, "高額買取品に出る日を待つ必要がある"],
+  ["冬の釣り・潜り（11〜4月）", "海岸・桟橋・崖の上の川、潜り", "1時間 10〜20万", 3, "虫が少ない冬はこれが主力"],
+  ["カブ", "元手が必要（例: 50万）。毎日売値を見るだけ", "当たると元手の2〜5倍、外れると損", 3, "全財産は入れない"],
+  ["島にないフルーツ", "最初に木を植える手間だけ", "木100本で 3日ごとに 約15万", 3, "一度植えれば放っておけるので長期的に得"],
+  ["アサリ → まきエサで釣る", "アサリ集めに時間がかかる", "効率は低め", 2, "桟橋など場所が限られるときだけ使う"],
+  ["マイルをベルに換える", "500マイル → 3,000ベル", "効率は低い", 1, "マイルは旅行券に使ったほうが得"]
+];
+
+const now = new Date();
+const thisMonth = now.getMonth() + 1;
+let selected = thisMonth;
+const yen = n => n.toLocaleString("ja-JP");
+const has = (arr, m) => arr.includes(m);
+const prev = m => m === 1 ? 12 : m - 1;
+const next = m => m === 12 ? 1 : m + 1;
+
+function renderMonths() {
+  const box = document.getElementById("months");
+  box.innerHTML = ALL.map(m => `<button type="button" data-m="${m}" class="${m === selected ? "on" : ""} ${m === thisMonth ? "now" : ""}">${m}月</button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { selected = +b.dataset.m; renderMonths(); renderMonth(); });
+}
+
+const SORTS = {
+  "price-desc": (a, b) => b.price - a.price || a.name.localeCompare(b.name, "ja"),
+  "price-asc": (a, b) => a.price - b.price || a.name.localeCompare(b.name, "ja"),
+  "name": (a, b) => a.name.localeCompare(b.name, "ja")
+};
+const view = Object.assign({ sort: "price-desc", min: 0, kind: "all", onlyNow: false },
+  JSON.parse(localStorage.getItem("acnhGuideView") || "{}"));
+const saveView = () => localStorage.setItem("acnhGuideView", JSON.stringify(view));
+
+function controls(withKind) {
+  const opt = (v, cur, t) => `<option value="${v}" ${String(v) === String(cur) ? "selected" : ""}>${t}</option>`;
+  return `<div class="controls">
+    <label>並べ順 <select data-v="sort">${opt("price-desc", view.sort, "値段の高い順")}${opt("price-asc", view.sort, "値段の安い順")}${opt("name", view.sort, "名前順")}</select></label>
+    <label>値段 <select data-v="min">${opt(0, view.min, "すべて")}${opt(1000, view.min, "1,000ベル以上")}${opt(3000, view.min, "3,000ベル以上")}${opt(8000, view.min, "8,000ベル以上")}</select></label>
+    ${withKind ? `<label>種類 <select data-v="kind">${opt("all", view.kind, "すべて")}${opt("fish", view.kind, "サカナ")}${opt("bug", view.kind, "虫")}${opt("sea", view.kind, "海の幸")}</select></label>
+    <label class="chk"><input type="checkbox" data-v="onlyNow" ${view.onlyNow ? "checked" : ""}>今月取れるものだけ</label>` : ""}
+  </div>`;
+}
+function bindControls(root, rerender) {
+  root.querySelectorAll("[data-v]").forEach(el => el.onchange = () => {
+    const k = el.dataset.v;
+    view[k] = el.type === "checkbox" ? el.checked : (k === "min" ? +el.value : el.value);
+    saveView(); rerender();
+  });
+}
+
+function rowHtml(c, tags, showMonths) {
+  return `<tr><td class="name">${c.name}${tags}${c.note ? `<small>${c.note}</small>` : ""}</td>` +
+    `<td>${c.where}${c.sub ? `<span class="sub">${c.sub}</span>` : ""}</td>` +
+    `<td>${c.time}${showMonths ? `<span class="sub">${c.monthsText}</span>` : ""}</td>` +
+    `<td class="price">${yen(c.price)}<small>${c.kind === "sea" ? "" : "1.5倍で " + yen(c.price * 1.5)}</small></td></tr>`;
+}
+
+function creatureTable(kind, m) {
+  const avail = CREATURES.filter(c => c.kind === kind && has(c.months, m));
+  const top = avail.filter(c => c.price >= 8000).sort(SORTS["price-desc"]).slice(0, 3).map(c => c.name);
+  const rows = avail.filter(c => c.price >= view.min).sort(SORTS[view.sort]);
+  if (!rows.length) return `<p class="empty">この条件に合うものはありません。</p>`;
+  return `<table><thead><tr><th>名前</th><th>場所</th><th>時間</th><th style="text-align:right">売値</th></tr></thead><tbody>` +
+    rows.map(c => {
+      const tags = [];
+      if (top.includes(c.name)) tags.push('<span class="tag top">優先</span>');
+      if (c.months.length < 12 && !has(c.months, next(m))) tags.push('<span class="tag end">今月まで</span>');
+      if (c.months.length < 12 && !has(c.months, prev(m))) tags.push('<span class="tag new">今月から</span>');
+      return rowHtml(c, tags.join(""), false);
+    }).join("") + `</tbody></table>`;
+}
+
+function renderMonth() {
+  const m = selected;
+  const ev = EVENTS[m].map(([w, t]) => `<li><span class="when">${w}</span>${t}</li>`).join("");
+  const count = k => CREATURES.filter(c => c.kind === k && has(c.months, m)).length;
+  const body = document.getElementById("monthBody");
+  body.innerHTML = `
+    <h2>${icon("star")}${m}月のポイント</h2>
+    <div class="summary">${MONTH_SUMMARY[m]}</div>
+    <h2>${icon("flag")}${m}月のイベント・やること（お金稼ぎ以外）</h2>
+    <div class="box"><ul class="todo">${ev}<li><span class="when">一年中</span>${ALWAYS}</li></ul></div>
+    <h2>${icon("coin")}${m}月に取れるもの</h2>
+    ${controls(false)}
+    <div class="box cat-fish"><h3>${icon("fish")}サカナ（${count("fish")}種類）</h3>${creatureTable("fish", m)}</div>
+    <div class="box cat-bug"><h3>${icon("bug")}虫（${count("bug")}種類）</h3>${creatureTable("bug", m)}</div>
+    <div class="box cat-sea"><h3>${icon("shell")}海の幸（潜って取る。${count("sea")}種類）</h3>${creatureTable("sea", m)}</div>
+    <p class="note">「優先」は売値 8,000ベル以上の上位3つ。「今月まで」は来月から出なくなるもの。海の幸はレックス・ジャスティンには売れないので1.5倍の値段は出していません。</p>`;
+  bindControls(body, renderMonth);
+}
+
+function renderAll() {
+  const body = document.getElementById("allBody");
+  const rows = CREATURES.filter(c => (view.kind === "all" || c.kind === view.kind) && c.price >= view.min &&
+    (!view.onlyNow || has(c.months, thisMonth))).sort(SORTS[view.sort]);
+  body.innerHTML = `${controls(true)}<p class="count">${rows.length}種類</p>
+    <div class="box"><table><thead><tr><th>名前</th><th>場所</th><th>時間・出る月</th><th style="text-align:right">売値</th></tr></thead><tbody>` +
+    rows.map(c => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
+      (has(c.months, thisMonth) ? '<span class="tag new">今月OK</span>' : ""), true)).join("") +
+    `</tbody></table></div>`;
+  bindControls(body, renderAll);
+}
+
+function renderMoney() {
+  document.getElementById("moneyRows").innerHTML = MONEY.map(([n, cost, gain, star, memo]) =>
+    `<tr><td class="name">${n}<small>${memo}</small></td><td>${cost}</td><td class="price">${gain}</td>` +
+    `<td><span class="stars" aria-label="おすすめ度 5段階中 ${star}">${ALL.slice(0, 5).map(i => `<span style="color:${i <= star ? "var(--orange)" : "var(--line)"}">${icon("starFill")}</span>`).join("")}</span></td></tr>`
+  ).join("");
+}
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["month", "all", "tricks", "money", "faq"].forEach(t => document.getElementById("tab-" + t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === "month") renderMonth();
+  if (b.dataset.tab === "all") renderAll();
+});
+
+const verBtn = document.getElementById("verBtn");
+verBtn.textContent = "v" + VERSION.version;
+verBtn.onclick = () => {
+  document.getElementById("verList").innerHTML = VERSION.history.map(h =>
+    `<p style="margin:0 0 4px"><b>v${h.version}</b> <span style="color:var(--sub)">${h.date}</span></p><ul style="margin:0 0 12px">${h.changes.map(c => `<li>${c}</li>`).join("")}</ul>`
+  ).join("");
+  document.getElementById("verDlg").showModal();
+};
+document.getElementById("verClose").onclick = () => document.getElementById("verDlg").close();
+
+fillIcons();
+renderMonths();
+renderMonth();
+renderMoney();
+renderAll();
+</script>
+</body>
+</html>
