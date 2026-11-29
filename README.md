@@ -1,7 +1,16 @@
 # AnimalCrossingGuide
 
-あつ森（どうぶつの森 北半球）の攻略ガイドを、GranblueGuide（C:\Users\kishi\GitHub\GranblueGuide）と同じ形の読み物にして、GitHub Pages で公開する。
+あつ森（あつまれ どうぶつの森、北半球）の攻略ページ「あつ森 月ごとのガイド」。GitHub Pages で公開している。
 
-- 元にするもの: `old-guide.html`（C:\Users\kishi\Claude\あつ森ガイド.html の写し。タブで切り替える 1 枚の HTML。月ごと／お金稼ぎ（費用対効果）／図鑑 200 種類／裏技・小技／よくある疑問）
-- 目指す形: GranblueGuide のように、上から順に読める説明の文章（用語の説明つき）にして、一覧（図鑑・月ごとに取れるものなど）は別のページに分ける。データは data.js などに分け、style.css を共通にする。
-- 公開するときは pagespublish スキルの決まり（head の必須項目、PPP の更新）に従う。作り終えたら old-guide.html は消す。
+https://arata-a3.github.io/AnimalCrossingGuide/
+
+## ファイル
+
+- `index.html` ガイド（上から読む説明の文章。3つの決まり、毎日やること、一年の流れ、お金の稼ぎ方、裏技・小技、よくある疑問、用語の説明）
+- `months.html` 月ごとのイベントと、その月に取れる生き物
+- `zukan.html` 図鑑（サカナ80・虫80・海の幸40）
+- `data.js` 生き物・月ごとのイベント・月ごとのポイントのデータ（`名前|売値|場所|時間|出る月` の形）
+- `lists.js` 月ごと・図鑑の表示、`guide.js` ガイドの「一年の流れ」とおすすめ度の星
+- `style.css` 共通の見た目、`version.json` バージョンと変更の記録（`version-history.js` で一覧を開く）
+
+GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.0` の表示を上げる。
