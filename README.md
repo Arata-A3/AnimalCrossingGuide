@@ -9,8 +9,9 @@ https://arata-a3.github.io/AnimalCrossingGuide/
 - `index.html` ガイド（上から読む説明の文章。3つの決まり、毎日やること、一年の流れ、お金の稼ぎ方、裏技・小技、よくある疑問、用語の説明）
 - `months.html` 月ごとのイベントと、その月に取れる生き物
 - `zukan.html` 図鑑（サカナ80・虫80・海の幸40）
+- `checklist.html` 壁紙306・柵30のチェックリスト（印は localStorage に保存）。データは `checklist-data.js`（`名前|分類|入手方法`、Norviah/animal-crossing のデータから作った）、表示は `checklist.js`
 - `data.js` 生き物・月ごとのイベント・月ごとのポイントのデータ（`名前|売値|場所|時間|出る月` の形）
 - `lists.js` 月ごと・図鑑の表示、`guide.js` ガイドの「一年の流れ」とおすすめ度の星
 - `style.css` 共通の見た目、`version.json` バージョンと変更の記録（`version-history.js` で一覧を開く）
 
-GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.0` の表示を上げる。
+GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.1` の表示を上げる。

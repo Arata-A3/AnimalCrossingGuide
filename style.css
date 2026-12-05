@@ -133,3 +133,20 @@ ul.todo li:last-child { border-bottom: none; }
 @media (max-width: 520px) { body { font-size: 15px; } th, td { padding: 6px 4px; } }
 .nw { white-space: nowrap; }
 td.name { min-width: 6.5em; }
+
+/* チェックリスト */
+.listsel { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 640px) { .listsel { grid-template-columns: repeat(2, 1fr); } }
+.progress { margin: 10px 0 0; }
+.progress .bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress .bar span { display: block; height: 100%; background: var(--main); transition: width .2s; }
+.progress p { margin: 4px 0 0; font-size: .9em; font-weight: 700; }
+table.checklist td.ck, table.checklist th.ck { width: 4.8em; text-align: center; vertical-align: middle; white-space: nowrap; }
+table.checklist td.ck input { width: 22px; height: 22px; accent-color: var(--main); cursor: pointer; margin: 0; }
+table.checklist td.name label { cursor: pointer; display: block; }
+table.checklist tr.own td.name { color: var(--sub); }
+.tag.cat-shop { background: var(--ok-soft); color: var(--ok); }
+.tag.cat-saharah { background: var(--warn-soft); color: var(--warn); }
+.tag.cat-diy { background: var(--main-soft); color: var(--main); }
+.tag.cat-miles { background: var(--main-soft); color: var(--main); }
+.tag.cat-other { background: var(--sea-soft); color: var(--sea); }
