@@ -1,11 +1,17 @@
-// チェックリスト（checklist.html）: 壁紙と柵を「持っている」で印を付ける。印はこの端末（localStorage）に保存する。
+// チェックリスト（checklist.html）: 壁紙・床・ラグ・柵・マイル交換の品に「持っている」の印を付ける。
+// 印は名前ごとにこの端末（localStorage）に保存する。同じ名前の品（柵のレシピなど）は、どのリストで付けても同じ印になる。
+// 印は文字列で書き出し・読み込みでき、ほかの端末へ移せる。
 (function () {
     'use strict';
     const root = document.getElementById('check-view');
     if (!root || !window.ACG_CHECK) return;
+    const INTERIOR = { shop: 'タヌキ商店', saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' };
     const LISTS = {
-        wall: { label: '壁紙', cats: { shop: 'タヌキ商店', saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' } },
+        wall: { label: '壁紙', cats: INTERIOR },
+        floor: { label: '床', cats: INTERIOR },
+        rug: { label: 'ラグ', cats: { saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' } },
         fence: { label: '柵', cats: { miles: 'マイル交換', other: 'イベント・そのほか' } },
+        miles: { label: 'マイル交換', cats: { furn: '家具・内装', recipe: 'DIYレシピ', book: '本・ライセンス・アプリ', wear: '服・持ち物' } },
     };
     const ITEMS = {};
     Object.keys(LISTS).forEach((k) => {
@@ -14,18 +20,21 @@
             return { name, cat, note };
         }).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
     });
+    const ALL_NAMES = new Set(Object.values(ITEMS).flat().map((it) => it.name));
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+    // 保存の形: { own: [名前, ...] }（v2.2 までの { wall: [...], fence: [...] } も読める）
     const OWN_KEY = 'animalCrossingGuide.owned';
     const VIEW_KEY = 'animalCrossingGuide.checkView';
-    const owned = { wall: new Set(), fence: new Set() };
-    try {
-        const saved = JSON.parse(localStorage.getItem(OWN_KEY) || '{}');
-        Object.keys(owned).forEach((k) => (saved[k] || []).forEach((n) => owned[k].add(n)));
-    } catch (_) {}
-    const saveOwned = () => {
-        try { localStorage.setItem(OWN_KEY, JSON.stringify({ wall: [...owned.wall], fence: [...owned.fence] })); } catch (_) {}
-    };
+    const owned = new Set();
+    function readOwned(obj) {
+        const names = Array.isArray(obj) ? obj : Array.isArray(obj && obj.own) ? obj.own
+            : Object.values(obj || {}).filter(Array.isArray).flat();
+        return names.filter((n) => typeof n === 'string');
+    }
+    try { readOwned(JSON.parse(localStorage.getItem(OWN_KEY) || '{}')).forEach((n) => owned.add(n)); } catch (_) {}
+    const saveOwned = () => { try { localStorage.setItem(OWN_KEY, JSON.stringify({ own: [...owned] })); } catch (_) {} };
+
     const view = { list: 'wall', cat: 'all', show: 'all', q: '' };
     try { Object.assign(view, JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'), { q: '' }); } catch (_) {}
     if (!LISTS[view.list]) view.list = 'wall';
@@ -37,59 +46,87 @@
         const L = LISTS[view.list];
         root.innerHTML = `
   <div class="months listsel" role="group" aria-label="リストを選ぶ">${Object.keys(LISTS).map((k) =>
-            `<button type="button" data-list="${k}" class="${k === view.list ? 'on' : ''}" aria-pressed="${k === view.list}">${LISTS[k].label}（${ITEMS[k].length}種類）</button>`).join('')}</div>
+            `<button type="button" data-list="${k}" class="${k === view.list ? 'on' : ''}" aria-pressed="${k === view.list}">${LISTS[k].label}<small>${ITEMS[k].length}種類</small></button>`).join('')}</div>
   <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
   <div class="controls">
-    <label>手に入れ方<select data-v="cat">${opt('all', view.cat, 'すべて')}${Object.entries(L.cats).map(([k, t]) => opt(k, view.cat, t)).join('')}</select></label>
+    <label>${view.list === 'miles' ? '種類' : '手に入れ方'}<select data-v="cat">${opt('all', view.cat, 'すべて')}${Object.entries(L.cats).map(([k, t]) => opt(k, view.cat, t)).join('')}</select></label>
     <label>表示<select data-v="show">${opt('all', view.show, 'すべて')}${opt('no', view.show, 'まだ持っていない')}${opt('yes', view.show, '持っている')}</select></label>
     <label>名前<input type="search" data-v="q" value="${esc(view.q)}" placeholder="さがす"></label>
   </div>
   <p class="count" id="c-count"></p>
   <div class="card"><table class="checklist"><thead><tr><th class="ck">持っている</th><th>名前と手に入れ方</th></tr></thead><tbody id="c-rows"></tbody></table></div>`;
         root.querySelectorAll('[data-list]').forEach((b) => b.addEventListener('click', () => {
-            view.list = b.dataset.list; view.cat = 'all'; saveView(); renderShell();
+            view.list = b.dataset.list; view.cat = 'all'; view.q = ''; saveView(); renderShell();
         }));
         root.querySelectorAll('[data-v]').forEach((el) => {
             const k = el.dataset.v;
             el.addEventListener(k === 'q' ? 'input' : 'change', () => { view[k] = el.value; saveView(); renderRows(); });
         });
-        root.querySelector('#c-rows').addEventListener('change', (e) => {
+        const rowsEl = root.querySelector('#c-rows');
+        rowsEl.addEventListener('change', (e) => {
             const cb = e.target.closest('input[data-name]');
             if (!cb) return;
-            const set = owned[view.list];
-            if (cb.checked) set.add(cb.dataset.name); else set.delete(cb.dataset.name);
+            if (cb.checked) owned.add(cb.dataset.name); else owned.delete(cb.dataset.name);
             saveOwned();
             cb.closest('tr').classList.toggle('own', cb.checked);
             renderProgress();
+        });
+        // 名前を押しても印を付けられるようにする
+        rowsEl.addEventListener('click', (e) => {
+            const lb = e.target.closest('label');
+            if (!lb) return;
+            e.preventDefault();
+            const cb = lb.closest('tr').querySelector('input');
+            cb.checked = !cb.checked;
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
         });
         renderRows();
     }
     function renderProgress() {
         const all = ITEMS[view.list];
-        const n = all.filter((it) => owned[view.list].has(it.name)).length;
+        const n = all.filter((it) => owned.has(it.name)).length;
         root.querySelector('#c-prog').textContent = `${LISTS[view.list].label}: ${all.length}種類のうち ${n}種類を持っている（あと${all.length - n}種類）`;
         root.querySelector('#c-bar').style.width = `${(n / all.length) * 100}%`;
     }
     function renderRows() {
         const L = LISTS[view.list];
-        const set = owned[view.list];
         const q = view.q.trim();
         const rows = ITEMS[view.list].filter((it) => (view.cat === 'all' || it.cat === view.cat) &&
-            (view.show === 'all' || (view.show === 'yes') === set.has(it.name)) && (!q || it.name.includes(q)));
+            (view.show === 'all' || (view.show === 'yes') === owned.has(it.name)) && (!q || it.name.includes(q)));
         root.querySelector('#c-count').textContent = `${rows.length}種類`;
         root.querySelector('#c-rows').innerHTML = rows.length ? rows.map((it) => {
-            const has = set.has(it.name);
+            const has = owned.has(it.name);
             return `<tr${has ? ' class="own"' : ''}><td class="ck"><input type="checkbox" data-name="${esc(it.name)}"${has ? ' checked' : ''} aria-label="${esc(it.name)}を持っている"></td>` +
                 `<td class="name"><label>${esc(it.name)}<span class="tag cat-${it.cat}">${L.cats[it.cat]}</span><small>${esc(it.note)}</small></label></td></tr>`;
         }).join('') : '<tr><td colspan="2" class="empty">この条件に合うものはありません。</td></tr>';
-        // 名前を押しても印を付けられるようにする
-        root.querySelectorAll('#c-rows label').forEach((lb) => lb.addEventListener('click', (e) => {
-            e.preventDefault();
-            const cb = lb.closest('tr').querySelector('input');
-            cb.checked = !cb.checked;
-            cb.dispatchEvent(new Event('change', { bubbles: true }));
-        }));
         renderProgress();
     }
+
+    // ---- 印の書き出し・読み込み ----
+    const box = document.getElementById('backup');
+    if (box) {
+        const ta = box.querySelector('textarea');
+        const msg = box.querySelector('.bk-msg');
+        const say = (t) => { msg.textContent = t; };
+        box.querySelector('[data-bk="export"]').addEventListener('click', async () => {
+            ta.value = JSON.stringify({ own: [...owned].filter((n) => ALL_NAMES.has(n)).sort() });
+            ta.select();
+            try { await navigator.clipboard.writeText(ta.value); say(`${owned.size}件の印を書き出して、コピーしました。ほかの端末のこの欄に貼って「読み込む」を押してください。`); }
+            catch (_) { say(`${owned.size}件の印を書き出しました。上の文字を全部コピーして、ほかの端末のこの欄に貼って「読み込む」を押してください。`); }
+        });
+        box.querySelector('[data-bk="import"]').addEventListener('click', () => {
+            let names;
+            try { names = readOwned(JSON.parse(ta.value.trim())).filter((n) => ALL_NAMES.has(n)); }
+            catch (_) { say('読み込めませんでした。書き出した文字を、そのまま全部貼ってください。'); return; }
+            if (!names.length) { say('印が1つも入っていませんでした。'); return; }
+            const add = names.filter((n) => !owned.has(n)).length;
+            if (!confirm(`${names.length}件の印を読み込みます（新しく付くのは${add}件）。今の印は消さずに足します。よろしいですか？`)) return;
+            names.forEach((n) => owned.add(n));
+            saveOwned();
+            renderRows();
+            say(`読み込みました。新しく${add}件の印を付けました。`);
+        });
+    }
+
     renderShell();
 })();
