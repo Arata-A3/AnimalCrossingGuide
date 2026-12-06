@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>チェックリスト｜あつ森 月ごとのガイド</title>
-<meta name="description" content="あつ森の壁紙312種類と柵30種類を、持っているかどうか印を付けて管理できるチェックリスト。手に入れ方つき。">
+<meta name="description" content="あつ森の壁紙・床・ラグ・柵・マイル交換の品を、持っているかどうか印を付けて管理できるチェックリスト。手に入れ方つき。">
 <meta property="og:title" content="チェックリスト｜あつ森 月ごとのガイド">
-<meta property="og:description" content="あつ森の壁紙312種類と柵30種類を、持っているかどうか印を付けて管理できるチェックリスト。手に入れ方つき。">
+<meta property="og:description" content="あつ森の壁紙・床・ラグ・柵・マイル交換の品を、持っているかどうか印を付けて管理できるチェックリスト。手に入れ方つき。">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.2">
+<link rel="stylesheet" href="style.css?v=2.3">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -22,20 +22,27 @@
   <a href="checklist.html" aria-current="page">チェック</a>
 </nav>
 <main id="top">
-  <h1>壁紙と柵のチェックリスト</h1>
-  <p class="lead">持っている壁紙・柵に印を付けると、まだ持っていないものだけを出せます。印はこの端末のブラウザに保存されます（ほかの端末とは共有されません）。</p>
-  <p><span class="checked">壁紙312種類・柵30種類（Ver3.0.3まで）</span><span class="checked">内容を確かめた日: 2026年12月6日</span></p>
+  <h1>持っているものチェックリスト</h1>
+  <p class="lead">壁紙・床・ラグ・柵・マイル交換の品のうち、持っているものに印を付けると、まだ持っていないものだけを出せます。印はこの端末のブラウザに保存されます。ほかの端末へは「印をほかの端末へ移す」を開いて移せます。</p>
+  <p><span class="checked">壁紙312・床215・ラグ210・柵30・マイル交換145（Ver3.0.3まで）</span><span class="checked">内容を確かめた日: 2026年12月6日</span></p>
+  <details class="card" id="backup">
+    <summary>印をほかの端末へ移す（書き出し・読み込み）</summary>
+    <p>「書き出す」を押すと、今の印が下の欄に文字で出て、コピーされます。ほかの端末でこのページを開き、同じ欄に貼って「読み込む」を押すと、印が足されます（今ある印は消えません）。メモ帳などに貼っておけば、ブラウザのデータを消したときの控えにもなります。</p>
+    <textarea rows="4" aria-label="書き出した印" placeholder="ここに書き出した文字が出ます。読み込むときは、ここに貼ってください。"></textarea>
+    <div class="bk-btns"><button type="button" data-bk="export">書き出す</button><button type="button" data-bk="import">読み込む</button></div>
+    <p class="bk-msg" role="status"></p>
+  </details>
   <div id="check-view"><p>読み込み中…</p></div>
-  <p class="mnote">ローランの壁紙は、島に来たときに「ふしぎなかべがみ」（どれが出るかは選べない）として買うか、ハーヴィの島の商店街で選んで買います。マイル交換の柵は、タヌポートに毎日2種類ずつ日替わりで並びます。柵はどれもレシピを覚えてDIYで作ります。</p>
+  <p class="mnote">ローランの壁紙・床・ラグは、島に来たときに「ふしぎな〜」（どれが出るかは選べない）として買うか、ハーヴィの島の商店街で選んで買います。マイル交換の柵は、タヌポートに毎日2種類ずつ日替わりで並び、レシピを覚えてDIYで作ります。柵のレシピはマイル交換のリストにも出ていて、どちらで印を付けても同じ印になります。マイル交換のリストには、使うとなくなるもの（マイルりょこうけん・ベルひきかえけん）は入れていません。</p>
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.2</button>
+  <button type="button" id="ver">v2.3</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.2"></script>
+<script src="version-history.js?v=2.3"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="checklist-data.js?v=2.2"></script>
-<script src="checklist.js?v=2.2"></script>
+<script src="checklist-data.js?v=2.3"></script>
+<script src="checklist.js?v=2.3"></script>
 </body>
 </html>
