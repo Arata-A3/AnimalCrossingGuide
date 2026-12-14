@@ -15,3 +15,10 @@ https://arata-a3.github.io/AnimalCrossingGuide/
 - `style.css` 共通の見た目、`version.json` バージョンと変更の記録（`version-history.js` で一覧を開く）
 
 GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.3` の表示を上げる。
+
+## チェックリストの同期
+
+印を端末どうしでそろえるために、Cloudflare Worker（`worker/`）と D1 を使う。合言葉は `worker/.secrets/app-key.txt`（リポジトリには入れない）と Worker の secret `APP_KEY` にだけ置く。
+
+- 置き直し: `cd worker && npm install && npx wrangler deploy`
+- 合言葉を変える: `tr -d '\r\n' < .secrets/app-key.txt | npx wrangler secret put APP_KEY`

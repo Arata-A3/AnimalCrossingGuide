@@ -157,7 +157,18 @@ table.checklist tr.own td.name { color: var(--sub); }
 .bk-btns { display: flex; gap: 10px; margin-top: 8px; }
 .bk-btns button { font: inherit; font-weight: 700; padding: 6px 18px; border-radius: 8px; border: 1px solid var(--main); cursor: pointer;
   background: var(--main); color: var(--card); }
-.bk-btns button[data-bk="import"] { background: var(--card); color: var(--main); }
+.bk-btns button.alt { background: var(--card); color: var(--main); }
 .bk-msg { font-size: .9em; color: var(--main); min-height: 1.4em; }
-#backup summary { cursor: pointer; font-weight: 700; color: var(--main); }
-#backup[open] summary { margin-bottom: 6px; }
+.fold summary { cursor: pointer; font-weight: 700; color: var(--main); }
+.fold[open] summary { margin-bottom: 6px; }
+.bk-btns { flex-wrap: wrap; }
+.bk-btns button:disabled { opacity: .5; cursor: default; }
+#sy-key { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.sy-badge { font-weight: 400; font-size: .8em; margin-left: 8px; padding: 1px 8px; border-radius: 999px; }
+.sy-badge:empty { display: none; }
+.sy-badge.ok { background: var(--main-soft); color: var(--main); }
+.sy-badge.wait { background: var(--warn-soft); color: var(--warn); }
+.sy-badge.ng { background: var(--ng-soft); color: var(--ng); }
+.bk-msg.ng { color: var(--ng); }
+.qr { width: 220px; max-width: 70vw; margin: 8px 0; padding: 8px; background: #fff; border-radius: 10px; }
+.qr svg { display: block; width: 100%; height: auto; }
