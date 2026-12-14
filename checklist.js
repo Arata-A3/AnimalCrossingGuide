@@ -106,23 +106,32 @@
 
 
     // ---- 同期（PC とスマホで印をそろえる） ----
-    // 操作は、まずこの端末に保存してから queue に積み、前から順に Worker へ送る。
-    // 同じ品に操作が重なったら、あとの操作だけを残す。Worker は時刻の新しい操作を勝たせる。
+    // 操作は、まずこの端末に保存してから queue に積み、少し待ってまとめて Worker へ送る。
+    // 書き込みを減らすため、同じ品に操作が重なったらあとの操作だけを残し、保存先と同じ状態に戻った操作は送らない。
+    // base は保存先にあるとわかっている印、rev は保存先の変更の番号（同じなら読み直しで一覧を受け取らない）。
+    // Worker は時刻の新しい操作を勝たせる。
     const sync = (function () {
         const API = 'https://acg-checklist.daily-login-log-worker.workers.dev';
         const SYNC_KEY = 'animalCrossingGuide.sync';
-        const st = { key: '', queue: [] };
+        const SEND_DELAY = 2000;
+        const st = { key: '', queue: [], base: null, rev: null };
         try { Object.assign(st, JSON.parse(localStorage.getItem(SYNC_KEY) || '{}')); } catch (_) {}
         if (!Array.isArray(st.queue)) st.queue = [];
-        const save = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(st)); } catch (_) {} };
+        let base;
+        if (Array.isArray(st.base)) base = new Set(st.base);
+        else { // v2.4 の保存には base が無い: 今の印から、送っていない操作を戻して作る
+            base = new Set(owned);
+            st.queue.forEach((o) => { if (o.own) base.delete(o.name); else base.add(o.name); });
+        }
+        const save = () => { st.base = [...base]; try { localStorage.setItem(SYNC_KEY, JSON.stringify(st)); } catch (_) {} };
         const $ = (id) => document.getElementById(id);
-        let flushing = false, pulling = false, badKey = false;
+        let flushing = false, pulling = false, badKey = false, timer = 0;
 
-        async function api(method, path, body, key) {
+        async function api(method, path, body, key, keepalive) {
             let res;
             try {
                 res = await fetch(API + path, {
-                    method,
+                    method, keepalive: !!keepalive,
                     headers: Object.assign({ 'X-App-Key': key || st.key }, body ? { 'Content-Type': 'application/json' } : {}),
                     body: body ? JSON.stringify(body) : undefined,
                 });
@@ -149,17 +158,23 @@
         function push(name, own) {
             if (!st.key) return;
             st.queue = st.queue.filter((o) => o.name !== name);
-            st.queue.push({ name, own, t: Date.now() });
-            save(); badge(); flush();
+            if (own !== base.has(name)) st.queue.push({ name, own, t: Date.now() });
+            save(); badge();
+            clearTimeout(timer);
+            timer = setTimeout(flush, SEND_DELAY);
         }
-        async function flush() {
+        async function flush(leaving) {
+            clearTimeout(timer);
             if (!st.key || flushing || badKey) return;
             flushing = true;
             try {
                 while (st.queue.length) {
                     const ops = st.queue.slice(0, 500);
                     try {
-                        await api('POST', '/ops', { ops });
+                        const r = await api('POST', '/ops', { ops }, null, leaving);
+                        ops.forEach((o) => { if (o.own) base.add(o.name); else base.delete(o.name); });
+                        // ほかの端末の変更が間に無ければ、読み直さなくてよい
+                        if (st.rev === r.prev) st.rev = r.rev;
                     } catch (e) {
                         if (e.status === 401) { badKey = true; say('合言葉が違います。「同期をやめる」を押して、つなぎ直してください。', true); break; }
                         if (e.status === 0 || e.status === 409 || e.status === 429 || e.status >= 500) break; // あとで送り直す
@@ -176,11 +191,15 @@
             if (st.queue.length) { flush(); if (manual) say('送っていない印を先に送ります。少しあとでもう一度押してください。'); return; }
             pulling = true;
             try {
-                const r = await api('GET', '/owned');
+                const r = await api('GET', '/owned' + (st.rev != null ? `?rev=${st.rev}` : ''));
                 if (st.queue.length) return; // 読んでいる間に操作があったら、次の回に読み直す
-                const next = new Set(r.own);
-                const same = next.size === owned.size && [...next].every((n) => owned.has(n));
-                if (!same) { owned.clear(); next.forEach((n) => owned.add(n)); saveOwned(); renderRows(); }
+                let same = true;
+                if (!r.same) {
+                    const next = new Set(r.own);
+                    same = next.size === owned.size && [...next].every((n) => owned.has(n));
+                    if (!same) { owned.clear(); next.forEach((n) => owned.add(n)); saveOwned(); renderRows(); }
+                    base = next; st.rev = r.rev; save();
+                }
                 if (manual) say(same ? '読み直しました（変わったところはありません）。' : '読み直して、ほかの端末の印をそろえました。');
             } catch (e) {
                 if (e.status === 401) { badKey = true; say('合言葉が違います。「同期をやめる」を押して、つなぎ直してください。', true); }
@@ -192,7 +211,8 @@
             const r = await api('GET', '/owned', null, key);
             const remote = new Set(r.own);
             const local = [...owned].filter((n) => ALL_NAMES.has(n) && !remote.has(n));
-            Object.assign(st, { key, queue: local.map((name) => ({ name, own: true, t: 1 })) });
+            Object.assign(st, { key, queue: local.map((name) => ({ name, own: true, t: 1 })), rev: r.rev });
+            base = remote;
             badKey = false;
             save();
             remote.forEach((n) => owned.add(n));
@@ -230,7 +250,7 @@
                 $('sy-off-btn').addEventListener('click', () => {
                     if (!confirm(st.queue.length ? 'まだ送っていない印があります。同期をやめると送られません。やめますか？'
                         : '同期をやめますか？（この端末の印は残ります。もう一度つなぐには合言葉が要ります）')) return;
-                    Object.assign(st, { key: '', queue: [] }); badKey = false; save(); say('同期をやめました。'); fill();
+                    Object.assign(st, { key: '', queue: [], rev: null }); base = new Set(); badKey = false; save(); say('同期をやめました。'); fill();
                 });
                 const link = () => `${location.origin}${location.pathname}#key=${encodeURIComponent(st.key)}`;
                 $('sy-qr').addEventListener('click', () => {
@@ -256,7 +276,10 @@
             }
             fill();
             if (st.key) { flush().then(() => pull()); }
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flush().then(() => pull()); } });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') flush().then(() => pull());
+                else if (st.queue.length) flush(true); // 閉じる・ほかのアプリへ移る前に、待たずに送る
+            });
             window.addEventListener('online', () => flush());
             setInterval(() => { if (document.visibilityState === 'visible') { flush().then(() => pull()); } }, 3 * 60 * 1000);
         }

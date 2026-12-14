@@ -20,5 +20,6 @@ GranblueGuide（同じ形の読みもの）にならって作っている。直�
 
 印を端末どうしでそろえるために、Cloudflare Worker（`worker/`）と D1 を使う。合言葉は `worker/.secrets/app-key.txt`（リポジトリには入れない）と Worker の secret `APP_KEY` にだけ置く。
 
+- 表の作成: `cd worker && npx wrangler d1 execute acg-checklist --remote --file schema.sql`
 - 置き直し: `cd worker && npm install && npx wrangler deploy`
 - 合言葉を変える: `tr -d '\r\n' < .secrets/app-key.txt | npx wrangler secret put APP_KEY`
