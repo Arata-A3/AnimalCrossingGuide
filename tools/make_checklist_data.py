@@ -311,6 +311,8 @@ for x in load('Gyroids'):
 WKIND = {'Tops': 'tops', 'Bottoms': 'bottoms', 'Dress-Up': 'dress', 'Headwear': 'head', 'Accessories': 'acc', 'Bags': 'bag',
          'Shoes': 'shoes', 'Socks': 'socks', 'Umbrellas': 'umbrella', 'Clothing Other': 'wother'}
 MOM_M['December'] = '12月'
+# 服のスタイル（住民の好み）。ことのテーマ（デイリーなど）は元データの日本語名を使う
+STYLE = {'Simple': 'シンプル', 'Cute': 'キュート', 'Active': 'アクティブ', 'Elegant': 'エレガント', 'Gorgeous': 'ゴージャス', 'Cool': 'クール'}
 def wear_src(x):
     s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
     buy = x.get('buy') if (x.get('buy') or -1) > 0 else next((v.get('buy') for v in x.get('variations', []) if (v.get('buy') or -1) > 0), -1)
@@ -340,7 +342,9 @@ for sheet, kind in WKIND.items():
         cat, note = wear_src(x)
         vs = vfield(x)
         VAR.setdefault(n, vs)
-        wear.append(f'{n}|{cat}|{note}|{kind}|{vs}')
+        sty = ','.join(dict.fromkeys(STYLE[t] for t in x.get('styles') or []))
+        thm = ','.join(dict.fromkeys((x.get('themesTranslations') or {})[t]['jPja'] for t in x.get('themes') or []))
+        wear.append(f'{n}|{cat}|{note}|{kind}|{vs}' + ('' if '|' in vs else '|') + f'|{sty}|{thm}')
 
 # マイル交換の家具にも色違いを付ける（家具のリストと同じ印になる）
 miles = [l + ('|furn|' + VAR[l.split('|')[0]] if VAR.get(l.split('|')[0]) else '') for l in miles]
@@ -464,6 +468,7 @@ for key, L in LISTS:
     assert len({l.split('|')[0] for l in L}) == len(L), key
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
       '// 分類（手に入れ方）が複数ある品は `shop,hhp` のようにカンマで並べる。\n'
+      '// 色違いの後ろはカタログの色（2文字ずつ）。服はさらに後ろに、スタイルとことのテーマ（どちらもカンマで並べる）。\n'
       '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
       '// Ver3.0 で増えた壁紙・床・ラグ・家具・服は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（色違いは無し）。\n'
       '// 同じ名前の品（マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'

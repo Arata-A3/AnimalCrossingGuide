@@ -55,14 +55,18 @@
     const DATA = {};
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
-            const [name, cat, note, kind, vars, cols] = line.split('|');
+            const [name, cat, note, kind, vars, cols, sty, thm] = line.split('|');
             const vs = vars ? vars.split(';') : [];
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: sty ? sty.split(',') : [], thm: thm ? thm.split(',') : [], marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
+    // 服のスタイル（住民の好み）と、ことのテーマ
+    const TAGS = { sty: ['シンプル', 'キュート', 'アクティブ', 'エレガント', 'ゴージャス', 'クール'],
+        thm: ['デイリー', 'お仕事', 'パーティー', 'フォーマル', 'バカンス', 'リラックス', 'アウトドア', 'スポーツ', 'ステージ', 'メルヘン', 'ホラー'] };
+    const TAGWORD = { sty: 'スタイル', thm: 'テーマ' };
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
@@ -71,6 +75,8 @@
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
         const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
         t.cats = [...new Set(t.parts.flatMap(([l]) => Object.values(CATS[l])))].filter((c) => has.has(c));
+        // 服のスタイル・テーマの選択肢は、決まった順（そのタブにある品のものだけ）
+        t.tags = Object.fromEntries(Object.entries(TAGS).map(([k, all]) => { const h = new Set(ITEMS[t.key].flatMap((it) => it[k])); return [k, all.filter((c) => h.has(c))]; }));
     });
     const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
@@ -125,7 +131,7 @@
     const migrated = migrate().concat(migrateRecipe(), migrateFake());
 
     const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
-    const view = { tab: 'furn-all', cat: 'all', show: 'all', q: '', lastIn: {} };
+    const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', show: 'all', q: '', lastIn: {} };
     try {
         const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
         if (!saved.tab && saved.list) saved.tab = OLD_LIST[saved.list] || saved.list; // v2.8 までの保存
@@ -134,6 +140,7 @@
     if (!TABS[view.tab]) view.tab = 'furn-all';
     delete view.list; delete view.kind;
     if (view.cat !== 'all' && !TABS[view.tab].cats.includes(view.cat)) view.cat = 'all';
+    ['sty', 'thm'].forEach((k) => { if (view[k] !== 'all' && !TABS[view.tab].tags[k].includes(view[k])) view[k] = 'all'; });
     let shown = PAGE;
     const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
 
@@ -158,13 +165,14 @@
       <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}</div>
       <input type="search" data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす">
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}">${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
+      ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}">${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
       <span class="count" id="c-count"></span>
     </div>
   </div>
   </div>
   <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
-        const pick = (k) => { shown = PAGE; view.tab = k; view.cat = 'all'; view.q = ''; saveView(); renderShell(); toList(); };
+        const pick = (k) => { shown = PAGE; view.tab = k; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; view.q = ''; saveView(); renderShell(); toList(); };
         root.querySelectorAll('[data-grp]').forEach((b) => b.addEventListener('click', () => {
             const g = GROUPS.find((x) => x.key === b.dataset.grp);
             if (g !== G) pick(TABS[view.lastIn[g.key]] && TABS[view.lastIn[g.key]].group === g ? view.lastIn[g.key] : g.tabs[0].key);
@@ -259,7 +267,9 @@
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
         // 手に入れ方が複数ある品は、全部をタグにする
-        const tag = T.cats.length > 1 ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '';
+        const tag = (T.cats.length > 1 ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
+            it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
+            it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}"></td>` +
             `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
@@ -269,6 +279,7 @@
         entries = [];
         cur().forEach((it, i) => {
             if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
+                (view.sty === 'all' || it.sty.includes(view.sty)) && (view.thm === 'all' || it.thm.includes(view.thm)) &&
                 (view.show === 'all' || (view.show === 'yes') === hasAll(it)) &&
                 (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) entries.push(i);
         });
