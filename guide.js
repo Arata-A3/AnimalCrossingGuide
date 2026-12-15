@@ -39,6 +39,16 @@ function initSections() {
         if (cur) cur.appendChild(el);
     });
     if (!secs.length) return;
+    // 続けて並んだ小技・疑問のカードを1つの箱にまとめ、広い画面では何列かに並べる
+    secs.forEach((sec) => {
+        let box = null;
+        [...sec.children].forEach((el) => {
+            if (el.matches('.card.trick, .card.qa')) {
+                if (!box) { box = document.createElement('div'); box.className = 'cardgrid'; sec.insertBefore(box, el); }
+                box.appendChild(el);
+            } else box = null;
+        });
+    });
     const links = [...toc.querySelectorAll('a[href^="#"]')];
     toc.setAttribute('role', 'tablist');
 
