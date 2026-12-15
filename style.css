@@ -143,14 +143,29 @@ table.checklist td.ck input { width: 22px; height: 22px; accent-color: var(--mai
 table.checklist tr.own td.name { color: var(--sub); }
 .clist .tag { background: var(--main-soft); color: var(--main); }
 .clist .tag.kd { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
-.tag.cat-shop, .tag.cat-able, .tag.cat-kicks, .tag.cat-buy { background: var(--ok-soft); color: var(--ok); }
-.tag.cat-saharah { background: var(--warn-soft); color: var(--warn); }
-.tag.cat-diy { background: var(--main-soft); color: var(--main); }
-.tag.cat-miles { background: var(--main-soft); color: var(--main); }
-.tag.cat-other, .tag.cat-raffle, .tag.cat-celeste { background: var(--sea-soft); color: var(--sea); }
-.tag.cat-cook, .tag.cat-sale, .tag.cat-dig, .tag.cat-fossil, .tag.cat-villager { background: var(--main-soft); color: var(--main); }
-.tag.cat-hhp, .tag.cat-art { background: var(--warn-soft); color: var(--warn); }
-.tag.cat-secret, .tag.cat-npc { background: var(--sea-soft); color: var(--sea); }
+/* 手に入れ方のタグ: 色相（--h）と鮮やかさ（--s）を手に入れ方ごとのイメージカラーにする */
+.clist .tag[class*="cat-"] { --s: 55%; background: hsl(var(--h) var(--s) 91%); color: hsl(var(--h) var(--s) 30%); }
+@media (prefers-color-scheme: dark) {
+  .clist .tag[class*="cat-"] { background: hsl(var(--h) calc(var(--s) * .45) 24%); color: hsl(var(--h) var(--s) 76%); }
+}
+.tag.cat-shop, .tag.cat-buy, .tag.cat-sale, .tag.cat-furn { --h: 140; }      /* タヌキ商店: 葉っぱの緑 */
+.tag.cat-hhp { --h: 24; --s: 80%; }                                          /* ハピパラ: 南国のオレンジ */
+.tag.cat-diy, .tag.cat-recipe { --h: 30; --s: 40%; }                         /* DIY: 作業台の木の茶色 */
+.tag.cat-cook { --h: 2; --s: 65%; }                                          /* 料理: トマトの赤 */
+.tag.cat-saharah { --h: 285; --s: 40%; }                                     /* ローラン: じゅうたんの紫 */
+.tag.cat-able, .tag.cat-wear { --h: 335; }                                   /* エイブルシスターズ: 仕立て屋のピンク */
+.tag.cat-kicks { --h: 225; --s: 25%; }                                       /* シャンク: スカンクの紺 */
+.tag.cat-raffle { --h: 165; --s: 45%; }                                      /* つねきち: 船の青緑 */
+.tag.cat-miles, .tag.cat-book { --h: 195; --s: 60%; }                        /* マイル: タヌポートの水色 */
+.tag.cat-villager { --h: 85; --s: 45%; }                                     /* 住民: 若葉の黄緑 */
+.tag.cat-balloon { --h: 210; --s: 70%; }                                     /* 風船: 空の青 */
+.tag.cat-bottle { --h: 180; --s: 50%; }                                      /* 浜辺のビン: 海の青緑 */
+.tag.cat-celeste, .tag.cat-npc { --h: 255; --s: 50%; }                      /* フーコ: 夜空の青紫 */
+.tag.cat-secret { --h: 300; --s: 35%; }                                      /* とたけけ: ライブの赤紫 */
+.tag.cat-fossil { --h: 35; --s: 30%; }                                       /* 化石: 土の色 */
+.tag.cat-art { --h: 45; --s: 75%; }                                          /* 美術品: 額縁の金 */
+.tag.cat-dig { --h: 15; --s: 50%; }                                          /* ハニワ: 素焼きのれんが色 */
+.tag.cat-other { --h: 50; --s: 8%; }                                         /* イベント・そのほか: 灰色 */
 .vars { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
 .vars button { font: inherit; font-size: .78em; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
