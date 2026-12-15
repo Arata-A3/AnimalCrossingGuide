@@ -52,6 +52,11 @@
     const coll = new Intl.Collator('ja');
     const rank = (s) => (/^[0-9０-９]/.test(s) ? 2 : /^[A-Za-zＡ-Ｚａ-ｚ]/.test(s) ? 1 : 0);
     const gameOrder = (a, b) => rank(a.name) - rank(b.name) || coll.compare(a.name, b.name);
+    // 服のスタイル（住民の好み）と、ことのテーマ
+    const TAGS = { sty: ['シンプル', 'キュート', 'アクティブ', 'エレガント', 'ゴージャス', 'クール'],
+        thm: ['デイリー', 'お仕事', 'パーティー', 'フォーマル', 'バカンス', 'リラックス', 'アウトドア', 'スポーツ', 'ステージ', 'メルヘン', 'ホラー'] };
+    const TAGWORD = { sty: 'スタイル', thm: 'テーマ' };
+    const tagList = (s, k) => (s ? s.split(',').sort((a, b) => TAGS[k].indexOf(a) - TAGS[k].indexOf(b)) : []);
     const DATA = {};
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
@@ -60,13 +65,9 @@
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: sty ? sty.split(',') : [], thm: thm ? thm.split(',') : [], marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: tagList(sty, 'sty'), thm: tagList(thm, 'thm'), marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
-    // 服のスタイル（住民の好み）と、ことのテーマ
-    const TAGS = { sty: ['シンプル', 'キュート', 'アクティブ', 'エレガント', 'ゴージャス', 'クール'],
-        thm: ['デイリー', 'お仕事', 'パーティー', 'フォーマル', 'バカンス', 'リラックス', 'アウトドア', 'スポーツ', 'ステージ', 'メルヘン', 'ホラー'] };
-    const TAGWORD = { sty: 'スタイル', thm: 'テーマ' };
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
