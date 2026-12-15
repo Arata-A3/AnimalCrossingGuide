@@ -88,7 +88,7 @@
             const top = avail.filter((c) => c.price >= 8000).sort(SORTS['price-desc']).slice(0, 3).map((c) => c.name);
             const rows = avail.filter((c) => c.price >= view.min).sort(SORTS[view.sort]);
             if (!rows.length) return '<p class="empty">この条件に合うものはありません。</p>';
-            return '<table><thead><tr><th>名前</th><th>場所と時間</th><th class="r">売値（ベル）</th></tr></thead><tbody>' +
+            return '<table class="life"><thead><tr><th>名前</th><th>場所と時間</th><th class="r">売値（ベル）</th></tr></thead><tbody>' +
                 rows.map((c) => {
                     const tags = [];
                     if (top.includes(c.name)) tags.push('<span class="tag top">優先</span>');
@@ -126,7 +126,7 @@
 
     // ---- 図鑑 ----
     function renderZukanPage(root) {
-        root.innerHTML = `${controls(true)}<p class="count" id="z-count"></p><div class="card"><table><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
+        root.innerHTML = `${controls(true)}<p class="count" id="z-count"></p><div class="card"><table class="life"><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
         const rowsEl = root.querySelector('#z-rows');
         const countEl = root.querySelector('#z-count');
         function render() {
