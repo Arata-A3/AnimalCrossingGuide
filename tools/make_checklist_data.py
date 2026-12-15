@@ -30,9 +30,9 @@ def interior(x):
     n, s = jp(x), x['source']
     if "Nook's Cranny" in s: return 'shop', f'タヌキ商店（{x["buy"]:,}ベル）'
     if 'Saharah' in s:
-        c, note = 'saharah', 'ローラン（島に来たとき・ハーヴィの島の商店街）'
+        c, note = 'saharah', 'ローラン（島に来たとき・パニーの島の広場）'
         if 'Nintendo' in s: note += '。Ver1.4 のときに手紙で届いた'
-    elif s == ["Saharah's Co-op"]: c, note = 'saharah', 'ローラン（ハーヴィの島の商店街だけ）'
+    elif s == ["Saharah's Co-op"]: c, note = 'saharah', 'ローラン（パニーの島の広場だけ）'
     elif s == ['Crafting']: return 'diy', 'DIY。レシピ: ' + recipe_note(x)
     elif 'Nook Miles Redemption' in s:
         note = f'マイル交換（{x["exchangePrice"]:,}マイル）'
@@ -48,7 +48,7 @@ def interior(x):
         ev = x['seasonEvent'].split(' (')[0].split(';')[0]
         return 'other', f'たぬきショッピングの季節限定（{SEASONAL[ev]}）'
     elif s == ['Cyrus']: return 'other', f'ジューンブライド（6月）、ハートのクリスタル{x["exchangePrice"]}個'
-    elif s == ['Wardell']: return 'other', f'ハピパラのタクミ（{x["exchangePrice"]:,}ポキ）'
+    elif s == ['Wardell']: return 'other', f'ハピパラのナッティー（{x["exchangePrice"]:,}ポキ）'
     elif s == ['Franklin']: return 'other', FIXED['サンクスギビング']
     else: return 'other', FIXED[s[0]]
     if x.get('vfx'): note = '動く。' + note
@@ -69,7 +69,7 @@ rug.append(f'LEGO®スペースミッションラグ|other|{LEGO}（1,500ベル�
 
 FENCE_OTHER = {'イースターなさく': 'イースター（4月）のタマゴの風船・ビン', 'こおりのさく': 'ゆきのけっしょうの季節（12月中旬～2月）の風船',
     'いけがき': 'みどりの日（4月）のマイル＋の課題、またはレイジから3日買い物', 'マーメイドなさく': 'ラコスケにホタテを渡す',
-    'ハロウィンなさく': 'ハロウィン（10月）、住民のDIY・アメのお礼', 'ウェディングなさく': 'ジューンブライド（6月）、ハーヴィの島'}
+    'ハロウィンなさく': 'ハロウィン（10月）、住民のDIY・アメのお礼', 'ウェディングなさく': 'ジューンブライド（6月）、パニーの島'}
 fence = []
 for x in load('Fencing'):
     n, s = jp(x), x['recipe']['source']
@@ -115,8 +115,8 @@ RSRC2 = dict(RSRC1, **{'Niko': 'ハピパラのニコからもらう（別荘づ
   "Nook's Cranny": 'タヌキ商店で買う', 'Blathers': 'フータからもらう（博物館ができるとき）', 'Custom Fencing in a Flash': 'マイル交換の「サクっと！さくリメイクBOOK」で覚える',
   'Digging up clams': 'はじめてアサリを掘ると覚える', 'Breaking 100 axes': 'オノを100本こわすと届く', 'Completing bug Critterpedia': '虫の図鑑を全部埋めると届く',
   'Completing fish Critterpedia': 'サカナの図鑑を全部埋めると届く', 'Helping Gulliver 30 times': 'ジョニーを30回助けると届く',
-  'Gold balloon': '金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ジョンからもらう',
-  'Harvey': 'ハーヴィからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（かっぺいの船）の浜辺のビン',
+  'Gold balloon': '金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ベルリーナからもらう',
+  'Harvey': 'パニエルからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（かっぺいの船）の浜辺のビン',
   'HHP island bottles': 'ハピパラの島の浜辺のビン', 'Nook Miles Redemption': 'マイル交換（タヌポート）'})
 def recipe_note2(x):
     r = x.get('recipe') or {}
@@ -174,12 +174,12 @@ def furn_src(x):
         elif a == 'Cyrus':
             pr = x.get('exchangePrice') or xprice(x)
             out.append(f'ジューンブライド（6月）、ハートのクリスタル{pr}個' if pr else 'ジューンブライド（6月）、リサとカイゾーの撮影を手伝ったお礼')
-        elif a == 'Pavé': out.append('カーニバル（2月）、ジョンにはねを渡す' if 'feathers' not in notes else 'カーニバル（2月）、ジョンに家具を9つもらったあと、にじいろのはねを3つ渡す')
+        elif a == 'Pavé': out.append('カーニバル（2月）、ベルリーナにはねを渡す' if 'feathers' not in notes else 'カーニバル（2月）、ベルリーナに家具を9つもらったあと、にじいろのはねを3つ渡す')
         elif a == 'Franklin': out.append('サンクスギビング（11月）、フランクリンにレシピを全部作ってもらったお礼' if 'all recipes' in notes else 'サンクスギビング（11月）、フランクリンの頼みを聞く')
         elif a == 'Mom':
             m = next((v for k, v in MOM_M.items() if f'in {k} in the Northern' in notes or f'in {k} in both' in notes), '')
             out.append(f'ママから届く（{m}）' if m else 'ママから届く')
-        elif a == 'Wardell': out.append(f'ハピパラのタクミ（{x.get("exchangePrice") or xprice(x):,}ポキ）')
+        elif a == 'Wardell': out.append(f'ハピパラのナッティー（{x.get("exchangePrice") or xprice(x):,}ポキ）')
         elif a == 'Recycle box': out.append('案内所のリサイクルボックス')
         elif a == 'Nintendo': out.append('アップデートのときに手紙で届いた')
         elif a == 'HHA': out.append('ハッピーホームアカデミーの評価のお礼')
@@ -238,17 +238,17 @@ fossil = [f'{jp(x)}|fossil|化石を掘って、フータに鑑定してもら�
 AKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm'}
 art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。{"にせものもある" if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else "にせものはない"}|{AKIND[x["category"]]}|'
        for x in load('Artwork') if x['genuine']]
-POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはハーヴィの島に呼んだあと',
-               'amiibo': 'たぬきショッピング（1,000ベル）。ハーヴィの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
+POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはパニーの島に呼んだあと',
+               'amiibo': 'たぬきショッピング（1,000ベル）。パニーの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
 poster = []
 for x in load('Posters'):
     notes = ' '.join(x.get('sourceNotes') or [])
     k = 'villager' if 'lives in your town' in notes else 'amiibo' if 'amiibo' in notes else 'plain'
     poster.append(f'{jp(x)}|{"villager" if k == "villager" else "npc"}|{POSTER_NOTE[k]}|wallm|')
-PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレゼントのお返しなどでもらう'), 'Lottie': ('npc', '特別なキャラの amiibo を使って、ハーヴィの島で撮影する'),
+PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレゼントのお返しなどでもらう'), 'Lottie': ('npc', '特別なキャラの amiibo を使って、パニーの島で撮影する'),
          'NookLink': ('npc', 'NookLink（Nintendo Switch Online アプリ）で注文'), 'Blathers': ('npc', '喫茶店のマスターと何日もコーヒーを飲む'),
          'Check Toy Day stockings the day after Toy Day': ('npc', 'トイデーの次の日（12月25日）に靴下を見る'), 'Niko': ('npc', 'ハピパラのニコと仲良くなる'),
-         'Rover': ('npc', 'ラリーと仲良くなる（ゆめみの島など）'), 'Wardell': ('npc', 'ハピパラのタクミと仲良くなる')}
+         'Rover': ('npc', 'みしらぬネコと仲良くなる（ゆめみの島など）'), 'Wardell': ('npc', 'ハピパラのナッティーと仲良くなる')}
 photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}|misc|' for x in load('Photos')]
 gyroid = []
 for x in load('Gyroids'):
@@ -265,9 +265,9 @@ def wear_src(x):
     pr = f'（{buy:,}ベル）' if buy > 0 else ''
     out = []
     for a in s:
-        if a == 'Able Sisters': out.append(f'エイブルシスターズ{pr}' + ('。島に来たあさみの店でも買える' if 'Mabel' in notes else ''))
+        if a == 'Able Sisters': out.append(f'エイブルシスターズ{pr}' + ('。島に来たきぬよの店でも買える' if 'Mabel' in notes else ''))
         elif a == 'Kicks': out.append(f'シャンク{pr}')
-        elif a == "Kicks' Co-op": out.append('ハーヴィの島のシャンク')
+        elif a == "Kicks' Co-op": out.append('パニーの島のシャンク')
         elif a == 'Label': out.append('ことのから、コーディネートのお題のお礼にもらう。次の日からエイブルシスターズでも売る')
         elif a == 'HHP Office': out.append('ハピパラの仕事着')
         elif a == 'HHP Apparel Shop': out.append('ハピパラの服の店（DJ KK のとき）')
@@ -375,7 +375,7 @@ for x in load('Recipes'):
     recipe.append(f'{n}|{rcat(s)}|{"、".join(dict.fromkeys(out))}|{RKIND[x["category"]]}|')
 
 # ---- どうぐ・グッズ（印は色違いごと） ----
-RAFFLE = 'ハーヴィの島の商店街の、つねきちのくじ'
+RAFFLE = 'パニーの島の広場の、つねきちのくじ'
 def tool_src(x):
     s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
     out = []
