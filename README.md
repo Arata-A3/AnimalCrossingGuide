@@ -14,7 +14,7 @@ https://arata-a3.github.io/AnimalCrossingGuide/
 - `lists.js` 月ごと・図鑑の表示、`guide.js` ガイドの「一年の流れ」とおすすめ度の星
 - `style.css` 共通の見た目、`version.json` バージョンと変更の記録（`version-history.js` で一覧を開く）
 
-GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.7` の表示を上げる。
+GranblueGuide（同じ形の読みもの）にならって作っている。直したら `version.json` と、各 HTML の `?v=` と画面の `v2.8` の表示を上げる。
 
 ## チェックリストの同期
 
