@@ -142,11 +142,13 @@ td.name { min-width: 6.5em; }
 table.checklist td.ck, table.checklist th.ck { width: 4.8em; text-align: center; vertical-align: middle; white-space: nowrap; }
 table.checklist td.ck input { width: 22px; height: 22px; accent-color: var(--main); cursor: pointer; margin: 0; }
 table.checklist tr.own td.name { color: var(--sub); }
-.tag.cat-shop { background: var(--ok-soft); color: var(--ok); }
+.clist .tag { background: var(--main-soft); color: var(--main); }
+.clist .tag.kd { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
+.tag.cat-shop, .tag.cat-able, .tag.cat-kicks, .tag.cat-buy { background: var(--ok-soft); color: var(--ok); }
 .tag.cat-saharah { background: var(--warn-soft); color: var(--warn); }
 .tag.cat-diy { background: var(--main-soft); color: var(--main); }
 .tag.cat-miles { background: var(--main-soft); color: var(--main); }
-.tag.cat-other { background: var(--sea-soft); color: var(--sea); }
+.tag.cat-other, .tag.cat-raffle, .tag.cat-celeste { background: var(--sea-soft); color: var(--sea); }
 .tag.cat-cook, .tag.cat-sale, .tag.cat-dig, .tag.cat-fossil, .tag.cat-villager { background: var(--main-soft); color: var(--main); }
 .tag.cat-hhp, .tag.cat-art { background: var(--warn-soft); color: var(--warn); }
 .tag.cat-secret, .tag.cat-npc { background: var(--sea-soft); color: var(--sea); }
@@ -157,8 +159,8 @@ table.checklist tr.own td.name { color: var(--sub); }
 .vars button[aria-pressed="true"] { background: var(--main-soft); border-color: var(--main); color: var(--main); font-weight: 700; }
 .vars button[aria-pressed="true"] .icon { visibility: visible; }
 .vcount { font-size: .75em; color: var(--sub); font-weight: 400; margin-left: 4px; }
-/* チェックリスト: 2段のリスト選び、上に残る絞り込み、見出しごとの一覧 */
-.listgrp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 14px 0 6px; }
+/* チェックリスト: 大きな分類とタブの2段、上に残る絞り込み */
+.listgrp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 14px 0 6px; }
 .listgrp button, .listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 .listgrp button { padding: 8px 2px; border-radius: 10px; line-height: 1.3; }
 .listgrp button small { display: block; font-weight: 400; font-size: .72em; opacity: .8; }
@@ -180,8 +182,6 @@ table.checklist tr.own td.name { color: var(--sub); }
 .seg button + button { border-left: 1px solid var(--main); }
 .seg button[aria-pressed="true"] { background: var(--main); color: var(--card); font-weight: 700; }
 .clist { padding-top: 4px; padding-bottom: 4px; }
-table.checklist tr.sec th { text-align: left; font-size: .9em; font-weight: 700; border-bottom: 0; color: var(--main); background: var(--main-soft); padding: 5px 10px; border-radius: 6px; }
-table.checklist tr.sec th .seccount { float: right; font-weight: 400; color: var(--sub); font-size: .9em; }
 table.checklist td { padding-top: 5px; padding-bottom: 5px; }
 table.checklist td.ck, table.checklist th.ck { width: 2.6em; }
 table.checklist td.name .nm { font-weight: 700; }
@@ -197,7 +197,7 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
     overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 14px; }
   .cside .listgrp { grid-template-columns: 1fr; gap: 4px; margin: 0 0 8px; }
   .cside .listgrp button { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 12px; text-align: left; }
-  .cside .listgrp button small { display: inline; }
+  .cside .listgrp button small { display: inline; white-space: nowrap; margin-left: 6px; }
   .cside .listsub { margin: 0 0 8px; }
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
@@ -210,14 +210,11 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   table.checklist tr td { border-bottom: 0; }
   table.checklist td.ck { flex: none; }
   table.checklist td.name { flex: 1; }
-  table.checklist tr.sec { grid-column: 1 / -1; background: none; border: 0; margin-top: 6px; }
-  table.checklist tr.sec th { flex: 1; display: block; border-radius: 8px; }
-  table.checklist tr.sec:first-child { margin-top: 0; }
   table.checklist td.empty { flex: 1; }
 }
 .loading { text-align: center; color: var(--sub); font-size: .85em; margin: 8px 0; }
 @media (max-width: 640px) {
-  .listgrp { gap: 4px; } .listgrp button { font-size: .82em; padding: 6px 0; }
+  .listgrp { gap: 4px; grid-template-columns: repeat(3, 1fr); } .listgrp button { font-size: .82em; padding: 6px 0; }
   .cbar .controls { padding: 5px 8px; }
   .cbar .count { margin: 0; }
 }

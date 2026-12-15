@@ -1,6 +1,6 @@
 # checklist-data.js を作る。使い方: python gen.py <Norviah の json/data を置いたフォルダ> <出力先>
 import json, sys
-src, out = sys.argv[1], sys.argv[2]
+src, OUT = sys.argv[1], sys.argv[2]
 load = lambda n: json.load(open(f'{src}/{n}.json', encoding='utf-8'))
 # 日本語では同じ名前になる品（おまわりさんが2匹）は、英語名を付けて分ける
 SAME = {"Booker's photo": '（Booker）', "Copper's photo": '（Copper）', "Booker's poster": '（Booker）', "Copper's poster": '（Copper）'}
@@ -110,6 +110,14 @@ RSRC1 = {'All villagers': '住民がDIY中に教えてくれる', 'Celeste': '�
   'Learning all egg outfit DIYs': 'イースター（4月）、タマゴの服のレシピを全部覚える', 'Hitting a rock': '岩をたたいたときに覚えることがある'}
 for e, j in [('earth', 'つちの'), ('leaf', 'はっぱの'), ('sky', 'そらの'), ('stone', 'いしの'), ('water', 'みずの'), ('wood', 'きの')]:
     RSRC1[f'Collecting {e} eggs'] = f'イースター（4月）、{j}タマゴを集めると覚える'
+RSRC2 = dict(RSRC1, **{'Niko': 'ハピパラのニコからもらう（別荘づくりを進めたあと）', 'Egg bottles': 'イースター（4月）、浜辺のビン',
+  'Egg balloons': 'イースター（4月）、タマゴの風船', 'Pretty Good Tools Recipes': 'マイル交換の「ちょっといいDIYレシピ」で覚える',
+  "Nook's Cranny": 'タヌキ商店で買う', 'Blathers': 'フータからもらう（博物館ができるとき）', 'Custom Fencing in a Flash': 'マイル交換の「サクっと！さくリメイクBOOK」で覚える',
+  'Digging up clams': 'はじめてアサリを掘ると覚える', 'Breaking 100 axes': 'オノを100本こわすと届く', 'Completing bug Critterpedia': '虫の図鑑を全部埋めると届く',
+  'Completing fish Critterpedia': 'サカナの図鑑を全部埋めると届く', 'Helping Gulliver 30 times': 'ジョニーを30回助けると届く',
+  'Gold balloon': '金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ジョンからもらう',
+  'Harvey': 'ハーヴィからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（カッパの船）の浜辺のビン',
+  'HHP island bottles': 'ハピパラの島の浜辺のビン', 'Nook Miles Redemption': 'マイル交換（タヌポート）'})
 def recipe_note2(x):
     r = x.get('recipe') or {}
     s = r.get('source') or []
@@ -122,7 +130,7 @@ def recipe_note2(x):
     for a in s:
         if a.endswith(' villagers') and a != 'All villagers': out.append(f'{PERS[a[:-len(" villagers")]]}の性格の住民がDIY中に教えてくれる')
         elif a.startswith('Catching a'): out.append(f'{FISH_EN[a.split(" ", 2)[2]]}を釣ると覚える')
-        else: out.append(RSRC1[a])
+        else: out.append(RSRC2[a] if a in RSRC2 else RSRC1[a])
     return '、'.join(out)
 MONTH = {"Hinamatsuri": '3月、ひなまつり', "Mother's Day": '5月、母の日', "Father's Day": '6月、父の日', "Valentine's Day": '2月、バレンタイン',
   'Obon': '8月、お盆', 'Tanabata': '7月、七夕', "Children's Day": '5月、こどもの日', 'Moon-Viewing Day': '9月、お月見', 'Winter Solstice': '12月、冬至',
@@ -227,7 +235,8 @@ for x in load('Music'):
     elif 'first time' in notes: music.append(f'{n}|secret|とたけけのライブをはじめて聴いたときにもらえる。売っていない')
     else: music.append(f'{n}|sale|とたけけのライブ（土曜の夜）でリクエストする、またはたぬきショッピングの日替わり（{x["buy"]:,}ベル）')
 fossil = [f'{jp(x)}|fossil|化石を掘って、フータに鑑定してもらう' for x in load('Fossils')]
-art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。{"にせものもある" if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else "にせものはない"}'
+AKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm'}
+art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。{"にせものもある" if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else "にせものはない"}|{AKIND[x["category"]]}|'
        for x in load('Artwork') if x['genuine']]
 POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはハーヴィの島に呼んだあと',
                'amiibo': 'たぬきショッピング（1,000ベル）。ハーヴィの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
@@ -235,12 +244,12 @@ poster = []
 for x in load('Posters'):
     notes = ' '.join(x.get('sourceNotes') or [])
     k = 'villager' if 'lives in your town' in notes else 'amiibo' if 'amiibo' in notes else 'plain'
-    poster.append(f'{jp(x)}|{"villager" if k == "villager" else "npc"}|{POSTER_NOTE[k]}')
+    poster.append(f'{jp(x)}|{"villager" if k == "villager" else "npc"}|{POSTER_NOTE[k]}|wallm|')
 PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレゼントのお返しなどでもらう'), 'Lottie': ('npc', '特別なキャラの amiibo を使って、ハーヴィの島で撮影する'),
          'NookLink': ('npc', 'NookLink（Nintendo Switch Online アプリ）で注文'), 'Blathers': ('npc', '喫茶店のマスターと何日もコーヒーを飲む'),
          'Check Toy Day stockings the day after Toy Day': ('npc', 'トイデーの次の日（12月25日）に靴下を見る'), 'Niko': ('npc', 'ハピパラのニコと仲良くなる'),
          'Rover': ('npc', 'ラリーと仲良くなる（ゆめみの島など）'), 'Wardell': ('npc', 'ハピパラのタクミと仲良くなる')}
-photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}' for x in load('Photos')]
+photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}|misc|' for x in load('Photos')]
 gyroid = []
 for x in load('Gyroids'):
     note = '雨の次の日などに出る「はにわのかけら」を埋めて、雨の日のあとに掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
@@ -332,14 +341,68 @@ for note, kind, items in V3W:
         n, price = it.rsplit(' ', 1)
         wear.append(f'{n}|other|{note.format(f"{int(price):,}")}|{kind}|')
 
-LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles), ('furn', furn), ('wear', wear), ('music', music),
+# ---- DIYレシピ（料理を含む）。印は「名前のレシピ」で、作れる品そのものの印とは別 ----
+RKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm', 'Ceiling Decor': 'ceil', 'Wallpaper': 'interior',
+         'Floors': 'interior', 'Rugs': 'interior', 'Equipment': 'wear', 'Tools': 'tool', 'Savory': 'cook', 'Sweet': 'cook', 'Other': 'other'}
+def rcat(s):
+    a = s[0]
+    if 'villagers' in a: return 'villager'
+    if a in ('Balloons', 'Gold balloon', 'Egg balloons'): return 'balloon'
+    if 'bottles' in a: return 'bottle'
+    if a == 'Celeste': return 'celeste'
+    if a in ('Nook Miles Redemption', 'Custom Fencing in a Flash', 'Pretty Good Tools Recipes', "Nook's Cranny") or a in BOOK_NAMES: return 'buy'
+    return 'other'
+BOOK_NAMES = {k for k, v in RSRC1.items() if v == BOOK} | {'Cozy Turkey Day DIY', 'Turkey Day Recipes', 'DIY for Beginners'}
+# 服のレシピは訳が色の名前になっているので、英語名から服の名前を引く
+EN_JP = {y['name']: jp(y) for sh in WKIND for y in load(sh)}
+recipe = []
+for x in load('Recipes'):
+    s = x.get('source') or []
+    out = []
+    for a in s:
+        if a == 'Balloons':
+            se = x.get('seasonEvent')
+            out.append(BAL[se] if se in BAL else '風船')
+        elif a.endswith(' villagers') and a != 'All villagers': out.append(f'{PERS[a[:-len(" villagers")]]}の性格の住民がDIY中に教えてくれる')
+        elif a.startswith('Catching a'): out.append(f'{FISH_EN[a.split(" ", 2)[2]]}を釣ると覚える')
+        elif a == 'Tom Nook' and 'Nook Miles' not in ' '.join(x.get('sourceNotes') or []): out.append('たぬきちからもらう（DIY教室・島の開発）')
+        else: out.append(RSRC2[a])
+    if x.get('exchangePrice') and 'Nook Miles Redemption' in s: out = [f'マイル交換（{x["exchangePrice"]:,}マイル）' if o.startswith('マイル交換（タヌポート') else o for o in out]
+    if x.get('buy', -1) > 0 and "Nook's Cranny" in s: out = [f'タヌキ商店で買う（{x["buy"]:,}ベル）' if o == 'タヌキ商店で買う' else o for o in out]
+    n = EN_JP[x['name']] if x['category'] == 'Equipment' else jp(x)
+    recipe.append(f'{n}|{rcat(s)}|{"、".join(dict.fromkeys(out))}|{RKIND[x["category"]]}|')
+
+# ---- どうぐ・グッズ（印は色違いごと） ----
+RAFFLE = 'ハーヴィの島の商店街の、つねきちのくじ'
+def tool_src(x):
+    s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
+    out = []
+    for a in s:
+        if a in ("Redd's Raffle", "Redd's Co-op Raffle"): out.append(RAFFLE)
+        elif a in ('Wilbur', "Kapp'n"): out.append('離島へ行くときにロドリー・カッパから買える')
+        elif a == 'Isabelle': out.append('12月31日、しずえからもらう')
+        elif a == 'Tom Nook': out.append('カウントダウン（12月31日）、たぬきちからもらう')
+        elif a == 'Brewster': out.append('喫茶店でテイクアウトする')
+        elif a == 'May Day Tour': out.append('メーデー（5月）の迷路のごほうび')
+        elif a == 'Group Stretching': out.append(f'ラジオ体操に{notes.split(" on ")[1].split(" ")[0]}日参加すると届く')
+        else: out.append(furn_src(dict(x, source=[a]))[1])
+    cat = ('shop' if "Nook's Cranny" in s else 'diy' if 'Crafting' in s else 'raffle' if any('Raffle' in a for a in s) else 'other')
+    return cat, '。'.join(dict.fromkeys(o for o in out if o))
+tool = []
+for x in load('Tools-Goods'):
+    n = jp(x)
+    cat, note = tool_src(x)
+    tool.append(f'{n}|{cat}|{note}|tool|{";".join(variants(x))}')
+
+LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('tool', tool), ('miles', miles), ('furn', furn), ('wear', wear), ('recipe', recipe), ('music', music),
          ('fossil', fossil), ('art', art), ('gyroid', gyroid), ('photo', photo), ('poster', poster)]
 # 印の名前（色違いのある品は「名前（色）」）が、違う品どうしでぶつからないか確かめる
 owner = {}
 for key, L in LISTS:
     for l in L:
         f = l.split('|')
-        marks = [f'{f[0]}（{v}）' for v in f[4].split(';')] if len(f) > 4 and f[4] else [f[0]]
+        marks = ([f'{f[0]}のレシピ'] if key == 'recipe' or (key == 'miles' and f[1] == 'recipe')
+                 else [f'{f[0]}（{v}）' for v in f[4].split(';')] if len(f) > 4 and f[4] else [f[0]])
         for m in marks:
             assert owner.get(m, (key, f[0]))[1] == f[0] or key == 'miles' or owner[m][0] == 'miles', (m, key, owner.get(m))
             owner[m] = (key, f[0])
@@ -347,9 +410,10 @@ for key, L in LISTS:
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
       '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
       '// Ver3.0 で増えた壁紙・床・ラグ・家具・服は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（色違いは無し）。\n'
-      '// 同じ名前の品（柵のレシピ・マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
+      '// 同じ名前の品（マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
+      '// DIYレシピ（recipe と、マイル交換の recipe）の印は「名前のレシピ」で、作った品そのものの印とは別。\n'
       'window.ACG_CHECK = {\n' + ''.join(f'  {k}: `\n' + '\n'.join(L) + '\n`,\n' for k, L in LISTS) + '};\n')
-open(out, 'w', encoding='utf-8', newline='\n').write(js)
+open(OUT, 'w', encoding='utf-8', newline='\n').write(js)
 from collections import Counter
 for k, L in LISTS:
     nv = sum(max(1, len(l.split('|')[4].split(';'))) if len(l.split('|')) > 4 and l.split('|')[4] else 1 for l in L)
