@@ -1,6 +1,6 @@
-// チェックリスト（checklist.html）: 壁紙・床・ラグ・柵・マイル交換の品・家具・服・曲・化石・美術品・ハニワ・写真・ポスターに「持っている」の印を付ける。
+// チェックリスト（checklist.html）: 家具・ファッションアイテム・壁紙・床板など（ゲームのカタログと同じ分け方）・DIYレシピ・マイル交換の品に「持っている」の印を付ける。
 // 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに印を付ける。
-// 同じ名前の品（柵のレシピ・マイル交換の家具など）は、どのリストで付けても同じ印になる。
+// 同じ名前の品（マイル交換の家具など）は、どのタブで付けても同じ印になる。DIYレシピの印は「名前のレシピ」で、作った品とは別。
 // 印は文字列で書き出し・読み込みでき、ほかの端末へ移せる。
 // 同期をつなぐと、印の操作を Cloudflare Worker（worker/）へ送り、つないだ端末どうしで同じ印にする。
 (function () {
@@ -8,42 +8,71 @@
     const root = document.getElementById('check-view');
     if (!root || !window.ACG_CHECK) return;
     const INTERIOR = { shop: 'タヌキ商店', saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' };
-    const LISTS = {
-        wall: { label: '壁紙', cats: INTERIOR },
-        floor: { label: '床', cats: INTERIOR },
-        rug: { label: 'ラグ', cats: { saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' } },
-        fence: { label: '柵', cats: { miles: 'マイル交換', other: 'イベント・そのほか' } },
-        miles: { label: 'マイル交換', cats: { furn: '家具・内装', recipe: 'DIYレシピ', book: '本・ライセンス・アプリ', wear: '服・持ち物' } },
-        furn: { label: '家具', cats: { shop: 'タヌキ商店', diy: 'DIY', cook: '料理', hhp: 'ハピパラ', other: 'イベント・そのほか' },
-            kinds: { floor: '床に置く', misc: '小物', wallm: '壁掛け', ceil: '天井' } },
-        wear: { label: '服', cats: { able: 'エイブルシスターズ', kicks: 'シャンク', shop: 'タヌキ商店', diy: 'DIY', other: 'イベント・そのほか' },
-            kinds: { tops: 'トップス', bottoms: 'ボトムス', dress: 'ワンピース', head: 'ぼうし', acc: 'アクセサリー', bag: 'バッグ',
-                shoes: 'くつ', socks: 'くつした', umbrella: 'かさ', wother: 'マリンスーツ' } },
-        music: { label: '曲', cats: { sale: '買える', secret: '売っていない' } },
-        fossil: { label: '化石', cats: { fossil: '化石' } },
-        art: { label: '美術品', cats: { art: 'つねきち' } },
-        gyroid: { label: 'ハニワ', cats: { dig: '掘り出す', other: 'そのほか' } },
-        photo: { label: '写真', cats: { villager: '住民', npc: '特別なキャラ' } },
-        poster: { label: 'ポスター', cats: { villager: '住民', npc: '特別なキャラ' } },
+    // データのリストごとの「手に入れ方」の名前
+    const CATS = {
+        wall: INTERIOR, floor: INTERIOR,
+        rug: { saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' },
+        fence: { miles: 'マイル交換', other: 'イベント・そのほか' },
+        tool: { shop: 'タヌキ商店', diy: 'DIY', raffle: 'つねきちのくじ', other: 'イベント・そのほか' },
+        miles: { furn: '家具・内装', recipe: 'DIYレシピ', book: '本・ライセンス・アプリ', wear: '服・持ち物' },
+        furn: { shop: 'タヌキ商店', diy: 'DIY', cook: '料理', hhp: 'ハピパラ', other: 'イベント・そのほか' },
+        wear: { able: 'エイブルシスターズ', kicks: 'シャンク', shop: 'タヌキ商店', diy: 'DIY', other: 'イベント・そのほか' },
+        recipe: { villager: '住民のDIY', balloon: '風船', bottle: '浜辺のビン', celeste: 'フーコ', buy: '買う・本', other: 'イベント・そのほか' },
+        music: { sale: '買える', secret: '売っていない' },
+        fossil: { fossil: '化石' },
+        art: { art: '美術品' },
+        gyroid: { dig: 'ハニワ（掘り出す）', other: 'ハニワ（そのほか）' },
+        photo: { villager: '写真（住民）', npc: '写真（特別なキャラ）' },
+        poster: { villager: 'ポスター（住民）', npc: 'ポスター（特別なキャラ）' },
     };
-    // 上の段の大きな分類と、その中のリスト
+    // 上の段の大きな分類と、その中のタブ（ゲームのカタログに合わせる）。parts は [データのリスト, 種類] の組
+    const FURN_KINDS = { floor: 'かぐ', misc: 'こもの', wallm: 'かべかけ', ceil: 'てんじょう' };
+    const WEAR_KINDS = { tops: 'トップス', bottoms: 'ボトムス', dress: 'ワンピース', head: 'かぶりもの', acc: 'アクセサリー',
+        socks: 'くつした', shoes: 'くつ', bag: 'バッグ', umbrella: 'かさ', wother: 'そのほか' };
+    const RECIPE_KINDS = { tool: 'どうぐ', floor: 'かぐ', misc: 'こもの', wallm: 'かべかけ', ceil: 'てんじょう',
+        interior: 'かべがみ・ゆかいた・ラグ', wear: 'ファッション', cook: 'りょうり', other: 'そのほか' };
+    const kindTabs = (g, lists, kinds) => Object.entries(kinds).map(([k, label]) => ({ key: `${g}-${k}`, label, parts: lists.map((l) => [l, k]) }));
+    const listTabs = (pre, pairs) => pairs.map(([l, label]) => ({ key: pre + l, label, parts: [[l]] }));
     const GROUPS = [
-        { label: '内装', lists: ['wall', 'floor', 'rug', 'fence'] },
-        { label: '家具', lists: ['furn', 'gyroid'] },
-        { label: '服', lists: ['wear'] },
-        { label: '集めるもの', lists: ['music', 'fossil', 'art', 'photo', 'poster'] },
-        { label: 'マイル交換', lists: ['miles'] },
+        { key: 'furn', label: '家具', all: true, tabs: kindTabs('furn', ['furn', 'art', 'gyroid', 'photo', 'poster'], FURN_KINDS) },
+        { key: 'wear', label: 'ファッションアイテム', all: true, tabs: kindTabs('wear', ['wear'], WEAR_KINDS) },
+        { key: 'interior', label: '壁紙・床板など', all: true, tabs: listTabs('', [['tool', 'どうぐ・グッズ'], ['fence', 'さく'], ['wall', 'かべがみ'],
+            ['floor', 'ゆかいた'], ['rug', 'ラグ'], ['fossil', 'かせき'], ['music', 'ミュージック']]) },
+        { key: 'recipe', label: 'DIYレシピ', all: true, tabs: kindTabs('recipe', ['recipe'], RECIPE_KINDS) },
+        { key: 'collect', label: '集めるもの', tabs: listTabs('c-', [['art', '美術品'], ['photo', '写真'], ['poster', 'ポスター'], ['gyroid', 'ハニワ']]) },
+        { key: 'miles', label: 'マイル交換', tabs: listTabs('', [['miles', 'マイル交換']]) },
     ];
-    const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
-    const ITEMS = {};
-    Object.keys(LISTS).forEach((k) => {
-        ITEMS[k] = window.ACG_CHECK[k].trim().split('\n').map((line) => {
+    GROUPS.forEach((g) => {
+        if (g.all) g.tabs.unshift({ key: `${g.key}-all`, label: 'ぜんぶ', all: true, parts: g.tabs.flatMap((t) => t.parts) });
+        g.tabs.forEach((t) => { t.group = g; });
+    });
+    const TABS = Object.fromEntries(GROUPS.flatMap((g) => g.tabs).map((t) => [t.key, t]));
+
+    // ゲームの並び: 日本語 → 英語 → 数字、日本語はあいうえお順
+    const coll = new Intl.Collator('ja');
+    const rank = (s) => (/^[0-9０-９]/.test(s) ? 2 : /^[A-Za-zＡ-Ｚａ-ｚ]/.test(s) ? 1 : 0);
+    const gameOrder = (a, b) => rank(a.name) - rank(b.name) || coll.compare(a.name, b.name);
+    const DATA = {};
+    Object.keys(CATS).forEach((l) => {
+        DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
             const [name, cat, note, kind, vars] = line.split('|');
             const vs = vars ? vars.split(';') : [];
-            return { name, cat, note, kind, vars: vs, marks: vs.length ? vs.map((v) => `${name}（${v}）`) : [name] };
-        }).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+            // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
+            const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
+                : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
+            return { name, cat, note, kind, vars: vs, marks, catLabel: CATS[l][cat], sub: {} };
+        });
     });
-    const ALL_NAMES = new Set(Object.values(ITEMS).flat().flatMap((it) => it.marks));
+    const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
+    const ITEMS = {};
+    Object.values(TABS).forEach((t) => {
+        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort(gameOrder);
+        if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; });
+        // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
+        const has = new Set(ITEMS[t.key].map((it) => it.catLabel));
+        t.cats = [...new Set(t.parts.flatMap(([l]) => Object.values(CATS[l])))].filter((c) => has.has(c));
+    });
+    const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
     const hasAll = (it) => ownN(it) === it.marks.length;
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,6 +80,7 @@
     // 保存の形: { own: [名前, ...] }（v2.2 までの { wall: [...], fence: [...] } も読める）
     const OWN_KEY = 'animalCrossingGuide.owned';
     const VIEW_KEY = 'animalCrossingGuide.checkView';
+    const MIG_KEY = 'animalCrossingGuide.checkMigrated';
     const owned = new Set();
     function readOwned(obj) {
         const names = Array.isArray(obj) ? obj : Array.isArray(obj && obj.own) ? obj.own
@@ -63,59 +93,72 @@
     // v2.5 まではマイル交換の家具を名前だけで印を付けていた: 色違いの印がまだ1つも無ければ、最初の色に印を移す
     function migrate() {
         const add = [];
-        ITEMS.furn.forEach((it) => {
+        DATA.furn.forEach((it) => {
             if (it.vars.length && owned.has(it.name) && !ownN(it)) { owned.add(it.marks[0]); add.push(it.marks[0]); }
         });
         if (add.length) saveOwned();
         return add;
     }
-    const migrated = migrate();
+    // v2.8 まではマイル交換のレシピ（柵など）を品の名前で印を付けていた: 一度だけ、同じ名前のレシピにも印を付ける
+    function migrateRecipe() {
+        const add = [];
+        try { if (localStorage.getItem(MIG_KEY)) return add; } catch (_) { return add; }
+        DATA.miles.forEach((it) => {
+            if (it.cat === 'recipe' && owned.has(it.name) && !owned.has(it.marks[0])) { owned.add(it.marks[0]); add.push(it.marks[0]); }
+        });
+        try { localStorage.setItem(MIG_KEY, '2.9'); } catch (_) {}
+        if (add.length) saveOwned();
+        return add;
+    }
+    const migrated = migrate().concat(migrateRecipe());
 
-    const view = { list: 'wall', cat: 'all', kind: 'all', show: 'all', q: '' };
-    try { Object.assign(view, JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'), { q: '' }); } catch (_) {}
-    if (!LISTS[view.list]) view.list = 'wall';
-    if (view.cat !== 'all' && !LISTS[view.list].cats[view.cat]) view.cat = 'all';
-    if (view.kind !== 'all' && !(LISTS[view.list].kinds || {})[view.kind]) view.kind = 'all';
+    const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
+    const view = { tab: 'furn-all', cat: 'all', show: 'all', q: '', lastIn: {} };
+    try {
+        const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
+        if (!saved.tab && saved.list) saved.tab = OLD_LIST[saved.list] || saved.list; // v2.8 までの保存
+        Object.assign(view, saved, { q: '' });
+    } catch (_) {}
+    if (!TABS[view.tab]) view.tab = 'furn-all';
+    delete view.list; delete view.kind;
+    if (view.cat !== 'all' && !TABS[view.tab].cats.includes(view.cat)) view.cat = 'all';
     let shown = PAGE;
     const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
 
-    const opt = (v, cur, t) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`;
-    const groupOf = (k) => GROUPS.find((g) => g.lists.includes(k));
-    // 行は見出し（種類のあるリストは種類、ないリストは手に入れ方）ごとにまとめる
-    const secKey = (it) => (LISTS[view.list].kinds ? it.kind : it.cat);
-    const secTitles = () => LISTS[view.list].kinds || LISTS[view.list].cats;
+    const opt = (v, cur, t) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
+    const cur = () => ITEMS[view.tab];
+    const groupCount = (g) => new Set(g.tabs.flatMap((t) => ITEMS[t.key])).size;
     let entries = [], rendered = 0, io = null;
 
     function renderShell() {
-        const L = LISTS[view.list];
-        const G = groupOf(view.list);
-        const seg = (k, cur, t) => `<button type="button" data-show="${k}" aria-pressed="${k === cur}">${t}</button>`;
+        const T = TABS[view.tab], G = T.group;
+        const seg = (k, c, t) => `<button type="button" data-show="${k}" aria-pressed="${k === c}">${t}</button>`;
+        const word = view.tab === 'miles' ? '種類' : '手に入れ方';
         root.innerHTML = `
   <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類">${GROUPS.map((g) =>
-            `<button type="button" data-grp="${g.lists[0]}" aria-pressed="${g === G}">${g.label}<small>${g.lists.reduce((a, k) => a + ITEMS[k].length, 0).toLocaleString()}種類</small></button>`).join('')}</div>
-  ${G.lists.length > 1 ? `<div class="listsub" role="group" aria-label="リストを選ぶ">${G.lists.map((k) =>
-            `<button type="button" data-list="${k}" aria-pressed="${k === view.list}">${LISTS[k].label}<small>${ITEMS[k].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
+            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}">${g.label}<small>${groupCount(g).toLocaleString()}種類</small></button>`).join('')}</div>
+  ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
+            `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
   <div class="cbar" id="c-bar-wrap">
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
       <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}</div>
       <input type="search" data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす">
-      ${L.kinds ? `<select data-v="kind" aria-label="種類">${opt('all', view.kind, '種類: すべて')}${Object.entries(L.kinds).map(([k, t]) => opt(k, view.kind, t)).join('')}</select>` : ''}
-      ${Object.keys(L.cats).length > 1 ? `<select data-v="cat" aria-label="手に入れ方">${opt('all', view.cat, (view.list === 'miles' ? '種類' : view.list === 'photo' || view.list === 'poster' ? 'だれの' : '手に入れ方') + ': すべて')}${Object.entries(L.cats).map(([k, t]) => opt(k, view.cat, t)).join('')}</select>` : ''}
+      ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}">${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
   </div>
   </div>
   <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
-        const pick = (k) => { shown = PAGE; view.list = k; view.cat = 'all'; view.kind = 'all'; view.q = ''; saveView(); renderShell(); toList(); };
+        const pick = (k) => { shown = PAGE; view.tab = k; view.cat = 'all'; view.q = ''; saveView(); renderShell(); toList(); };
         root.querySelectorAll('[data-grp]').forEach((b) => b.addEventListener('click', () => {
-            const g = groupOf(b.dataset.grp);
-            if (g !== groupOf(view.list)) pick(g.lists.includes(view.lastIn && view.lastIn[g.label]) ? view.lastIn[g.label] : g.lists[0]);
+            const g = GROUPS.find((x) => x.key === b.dataset.grp);
+            if (g !== G) pick(TABS[view.lastIn[g.key]] && TABS[view.lastIn[g.key]].group === g ? view.lastIn[g.key] : g.tabs[0].key);
         }));
-        root.querySelectorAll('[data-list]').forEach((b) => b.addEventListener('click', () => {
-            view.lastIn = Object.assign({}, view.lastIn, { [G.label]: b.dataset.list }); pick(b.dataset.list);
+        root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+            view.lastIn = Object.assign({}, view.lastIn, { [G.key]: b.dataset.tab }); pick(b.dataset.tab);
         }));
         root.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
             view.show = b.dataset.show; saveView();
@@ -132,13 +175,13 @@
             if (on) owned.add(m); else owned.delete(m);
             sync.push(m, on);
         };
-        const after = (tr, it) => { saveOwned(); updateRow(tr, it); updateSec(secKey(it)); renderProgress(); };
+        const after = (tr, it) => { saveOwned(); updateRow(tr, it); renderProgress(); };
         // 印は左のチェックと色のボタンだけで付ける（名前を押しても付かないので、スクロール中に触れても変わらない）
         // 左のチェック: 色違いのある品は、全色をまとめて付ける・外す
         rowsEl.addEventListener('change', (e) => {
             const cb = e.target.closest('input[data-i]');
             if (!cb) return;
-            const it = ITEMS[view.list][cb.dataset.i];
+            const it = cur()[cb.dataset.i];
             it.marks.forEach((m) => setMark(m, cb.checked));
             after(cb.closest('tr'), it);
         });
@@ -147,7 +190,7 @@
             const b = e.target.closest('button[data-m]');
             if (!b) return;
             const tr = b.closest('tr');
-            const it = ITEMS[view.list][tr.querySelector('input').dataset.i];
+            const it = cur()[tr.querySelector('input').dataset.i];
             setMark(it.marks[b.dataset.m], !owned.has(it.marks[b.dataset.m]));
             after(tr, it);
         });
@@ -170,18 +213,18 @@
     const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
     const stickTop = () => { const t = document.querySelector('.tabs'); return t ? t.offsetHeight : 0; };
     function renderProgress() {
-        const all = ITEMS[view.list];
+        const T = TABS[view.tab], all = cur();
         const n = all.filter(hasAll).length;
         let t = `${n.toLocaleString()} / ${all.length.toLocaleString()}種類`;
         const marks = all.reduce((a, it) => a + it.marks.length, 0);
-        let pct = n / all.length;
+        let pct = all.length ? n / all.length : 0;
         if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
             t = `全色そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・色違いを含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
             pct = m / marks;
         }
         root.querySelector('#c-bar').style.width = `${pct * 100}%`;
-        root.querySelector('#c-prog').textContent = `${LISTS[view.list].label}: ${t}`;
+        root.querySelector('#c-prog').textContent = `${T.group.tabs.length > 1 ? `${T.group.label}・${T.label}` : T.label}: ${t}`;
     }
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     function updateRow(tr, it) {
@@ -193,43 +236,29 @@
         const vc = tr.querySelector('.vcount');
         if (vc) vc.textContent = `${n}/${it.marks.length}色`;
     }
-    // 見出しの「持っている数 / その分類の数」（絞り込みに関係なく、その分類の全部で数える）
-    function secCount(key) {
-        const its = ITEMS[view.list].filter((it) => secKey(it) === key);
-        return `${its.filter(hasAll).length.toLocaleString()} / ${its.length.toLocaleString()}`;
-    }
-    function updateSec(key) {
-        const h = root.querySelector(`tr.sec[data-sec="${key}"] .seccount`);
-        if (h) h.textContent = secCount(key);
-    }
     function rowHtml(i) {
-        const L = LISTS[view.list], it = ITEMS[view.list][i];
+        const T = TABS[view.tab], it = cur()[i];
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の色">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${CHECK}${esc(v)}</button>`).join('')}</div>` : '';
-        const tag = Object.keys(L.cats).length > 1 ? `<span class="tag cat-${it.cat}">${L.cats[it.cat]}</span>` : '';
+        // 「ぜんぶ」では、どのタブの品かも出す
+        const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
+        const tag = T.cats.length > 1 ? `<span class="tag cat-${it.cat}">${esc(it.catLabel)}</span>` : '';
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? '（全色）' : ''}"></td>` +
-            `<td class="name"><div class="nm">${esc(it.name)}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
+            `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
-    const secHtml = (key) => `<tr class="sec" data-sec="${key}"><th colspan="2">${esc(secTitles()[key] || key)}<span class="seccount">${secCount(key)}</span></th></tr>`;
-    // 条件に合う行を見出しごとに並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
+    // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
     function renderRows() {
         const q = view.q.trim();
-        const list = ITEMS[view.list];
-        const order = Object.keys(secTitles());
-        const bySec = {};
-        let total = 0;
-        list.forEach((it, i) => {
-            if ((view.cat === 'all' || it.cat === view.cat) && (view.kind === 'all' || it.kind === view.kind) &&
+        entries = [];
+        cur().forEach((it, i) => {
+            if ((view.cat === 'all' || it.catLabel === view.cat) &&
                 (view.show === 'all' || (view.show === 'yes') === hasAll(it)) &&
-                (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) { (bySec[secKey(it)] = bySec[secKey(it)] || []).push(i); total++; }
+                (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) entries.push(i);
         });
-        const keys = order.filter((k) => bySec[k]).concat(Object.keys(bySec).filter((k) => !order.includes(k)));
-        const heads = keys.length > 1 || order.length > 1;
-        entries = keys.flatMap((k) => (heads ? [{ sec: k }] : []).concat(bySec[k].map((i) => ({ i }))));
-        root.querySelector('#c-count').textContent = `${total.toLocaleString()}種類`;
+        root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');
         rendered = 0;
-        tbody.innerHTML = total ? '' : '<tr><td colspan="2" class="empty">この条件に合うものはありません。</td></tr>';
+        tbody.innerHTML = entries.length ? '' : '<tr><td colspan="2" class="empty">この条件に合うものはありません。</td></tr>';
         append(Math.max(shown, PAGE));
         renderProgress();
     }
@@ -237,8 +266,8 @@
         const tbody = root.querySelector('#c-rows');
         const part = entries.slice(rendered, rendered + n);
         if (!part.length) return;
-        tbody.insertAdjacentHTML('beforeend', part.map((e) => (e.sec ? secHtml(e.sec) : rowHtml(e.i))).join(''));
-        [...tbody.children].slice(rendered).forEach((tr) => { const cb = tr.querySelector('input'); if (cb) updateRow(tr, ITEMS[view.list][cb.dataset.i]); });
+        tbody.insertAdjacentHTML('beforeend', part.map(rowHtml).join(''));
+        [...tbody.children].slice(rendered).forEach((tr) => { const cb = tr.querySelector('input'); if (cb) updateRow(tr, cur()[cb.dataset.i]); });
         rendered += part.length;
         shown = Math.max(shown, rendered);
         const more = root.querySelector('#c-more');
