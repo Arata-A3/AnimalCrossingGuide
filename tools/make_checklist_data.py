@@ -12,7 +12,7 @@ SEASON = {'cherry-blossom petals': 'さくらの季節（4月上旬）の風船'
 PERS = {'Big Sister': 'アネキ', 'Peppy': '元気', 'Smug': 'キザ', 'Normal': '普通', 'Jock': 'ハキハキ', 'Cranky': 'コワイ', 'Snooty': 'オトナ', 'Lazy': 'ぼんやり'}
 RSRC = {('Celeste',): 'フーコ（流れ星の夜）にもらう', ('Pascal',): 'ラコスケにホタテを渡す',
         ('Snowboy',): 'ゆきだるま（12～2月）を上手に作る', ('Fishing',): '釣りでゴミを釣ったときに覚えることがある',
-        ("Kapp'n island bottles", 'HHP island bottles'): '離島（カッパの船・ハピパラ）のビン',
+        ("Kapp'n island bottles", 'HHP island bottles'): '離島（かっぺいの船・ハピパラ）のビン',
         ('Egg bottles', 'Egg balloons'): 'イースターのタマゴの風船・ビン',
         ('All villagers', 'Balloons'): '12月、住民のDIY・オーナメントの風船'}
 def recipe_note(x):
@@ -106,7 +106,7 @@ RSRC1 = {'All villagers': '住民がDIY中に教えてくれる', 'Celeste': '�
   'Daisy Mae': 'ウリからもらう（カブを買った日曜日）', 'Jingle': 'トイデー（12月24日）、ジングルからもらう', 'Jack': 'ハロウィン（10月31日）、パンプキングからもらう',
   'Brewster': '喫茶店のマスターからもらう', 'Leif': 'レイジからもらう', 'Cozy Turkey Day DIY': 'サンクスギビング（11月）のレシピの本',
   'Turkey Day Recipes': 'サンクスギビング（11月）のレシピの本', 'Wildest Dreams DIY': BOOK, 'Test Your DIY Skills': BOOK,
-  'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう', "Kapp'n island bottles": 'カッパのボートで行く島の浜辺のビン', 'HHP island bottles': 'ハピパラの島の浜辺のビン',
+  'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう', "Kapp'n island bottles": 'かっぺいのボートで行く島の浜辺のビン', 'HHP island bottles': 'ハピパラの島の浜辺のビン',
   'Learning all egg outfit DIYs': 'イースター（4月）、タマゴの服のレシピを全部覚える', 'Hitting a rock': '岩をたたいたときに覚えることがある'}
 for e, j in [('earth', 'つちの'), ('leaf', 'はっぱの'), ('sky', 'そらの'), ('stone', 'いしの'), ('water', 'みずの'), ('wood', 'きの')]:
     RSRC1[f'Collecting {e} eggs'] = f'イースター（4月）、{j}タマゴを集めると覚える'
@@ -116,7 +116,7 @@ RSRC2 = dict(RSRC1, **{'Niko': 'ハピパラのニコからもらう（別荘づ
   'Digging up clams': 'はじめてアサリを掘ると覚える', 'Breaking 100 axes': 'オノを100本こわすと届く', 'Completing bug Critterpedia': '虫の図鑑を全部埋めると届く',
   'Completing fish Critterpedia': 'サカナの図鑑を全部埋めると届く', 'Helping Gulliver 30 times': 'ジョニーを30回助けると届く',
   'Gold balloon': '金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ジョンからもらう',
-  'Harvey': 'ハーヴィからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（カッパの船）の浜辺のビン',
+  'Harvey': 'ハーヴィからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（かっぺいの船）の浜辺のビン',
   'HHP island bottles': 'ハピパラの島の浜辺のビン', 'Nook Miles Redemption': 'マイル交換（タヌポート）'})
 def recipe_note2(x):
     r = x.get('recipe') or {}
@@ -381,7 +381,7 @@ def tool_src(x):
     out = []
     for a in s:
         if a in ("Redd's Raffle", "Redd's Co-op Raffle"): out.append(RAFFLE)
-        elif a in ('Wilbur', "Kapp'n"): out.append('ツアーの離島で、飛行場のロドリー（モーリーの相棒のパイロット）や船のカッパから買える')
+        elif a in ('Wilbur', "Kapp'n"): out.append('ツアーの離島で、飛行場のロドリー（モーリーの相棒のパイロット）や船のかっぺいから買える')
         elif a == 'Isabelle': out.append('12月31日、しずえからもらう')
         elif a == 'Tom Nook': out.append('カウントダウン（12月31日）、たぬきちからもらう')
         elif a == 'Brewster': out.append('喫茶店でテイクアウトする')
