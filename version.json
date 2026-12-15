@@ -1,6 +1,13 @@
 {
-  "version": "2.10",
+  "version": "2.11",
   "history": [
+    {
+      "version": "2.11",
+      "date": "2026-12-15",
+      "changes": [
+        "軽微な修正"
+      ]
+    },
     {
       "version": "2.10",
       "date": "2026-12-15",
