@@ -222,6 +222,18 @@ def variants(x):
         if t and t not in vs: vs.append(t)
     for t in vs: assert ';' not in t and '|' not in t, t
     return vs
+# カタログの色（色違いごとに2つ）を1文字ずつにしたもの。画面ではボタンの前の色の丸になる
+COLOR = {'White': 'W', 'Black': 'K', 'Green': 'G', 'Yellow': 'Y', 'Blue': 'B', 'Red': 'R', 'Brown': 'N', 'Gray': 'A',
+         'Pink': 'P', 'Beige': 'E', 'Aqua': 'Q', 'Orange': 'O', 'Colorful': 'C', 'Purple': 'V'}
+def vfield(x):
+    """色違いの欄: `色1;色2;…`。カタログの色があれば `|WK;GG;…` を続ける"""
+    vs, raw = variants(x), x.get('variations') or []
+    named = any(v.get('variation') for v in raw)
+    cols = []
+    for t in vs:
+        v = next(v for v in raw if ((v.get('variantTranslations') or {}).get('jPja') if v.get('variation') else 'なし' if named else None) == t)
+        cols.append(''.join(COLOR[c] for c in (v.get('colors') or [])[:2]))
+    return ';'.join(vs) + ('|' + ';'.join(cols) if any(cols) else '')
 KINDS = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm', 'Ceiling Decor': 'ceil'}
 furn, VAR = [], {}
 for sheet, kind in KINDS.items():
@@ -229,9 +241,9 @@ for sheet, kind in KINDS.items():
         n = jp(x)
         cat, note = furn_src(x)
         if x.get('vfx'): note = '動く。' + note
-        vs = variants(x)
+        vs = vfield(x)
         VAR[n] = vs
-        furn.append(f'{n}|{cat}|{note}|{kind}|{";".join(vs)}')
+        furn.append(f'{n}|{cat}|{note}|{kind}|{vs}')
 
 # ---- 曲・化石・美術品・ポスター・写真・ハニワ ----
 music = []
@@ -246,8 +258,36 @@ for x in load('Music'):
 fossil = [f'{jp(x)}|fossil|化石を掘って、フータに鑑定してもらう' for x in load('Fossils')]
 AKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm'}
 # 偽物のある品は、本物と偽物が別にカタログに載るので「本物;偽物」の2つに分けて印を付ける
+# 偽物の見分け方（Nookipedia の Forgery/New Horizons から）
+FAKE = {'academic painting': '偽物は右上にコーヒーのしみがある',
+  'amazing painting': '偽物はまん中の黒い服の男が帽子をかぶっていない',
+  'basic painting': '偽物は少年に前髪がある',
+  'detailed painting': '偽物は花が紫色で、左のはしに印とサインが無い（本物は花が青い）',
+  'famous painting': '偽物は女性のまゆが上がっている',
+  'graceful painting': '偽物は首の白いえりが無く、女性が絵いっぱいに大きい。ときどき違う向きを見る',
+  'jolly painting': '偽物は胸のアーティチョークが無い',
+  'moving painting': '偽物は右の女性の後ろが木ではなく空になっている',
+  'quaint painting': '偽物は注いでいる牛乳が太い',
+  'scary painting': '偽物はまゆが内側に上がって悲しそうな顔。ときどき笑う（本物は怒った顔）',
+  'scenic painting': '偽物は左下の狩人が1人（本物は2人）',
+  'serene painting': '偽物は抱いているオコジョが白と黒のまだら（本物は真っ白）',
+  'solemn painting': '偽物は奥の男が手を振るように右腕を上げている',
+  'wild painting left half': '偽物は雷神が緑色（本物は白）',
+  'wild painting right half': '偽物は風神が白色（本物は緑）',
+  'wistful painting': '偽物は耳かざりが星の形（本物は丸）。ときどきまばたきする',
+  'ancient statue': '偽物は頭にアンテナがあり、夜に目が光る',
+  'beautiful statue': '偽物は首かざりを付けている',
+  'gallant statue': '偽物は腕と腰の間に本をはさんでいる',
+  'informative statue': '偽物は青くて夜に光る（本物は灰色）',
+  'motherly statue': '偽物は舌を出している',
+  'mystic statue': '偽物は右耳に耳かざりがある',
+  'robust statue': '偽物は右の手首に腕時計をしている',
+  'rock-head statue': '偽物は口もとが少し笑っている',
+  'tremendous statue': '偽物は頭の上にふたがある（本物は上が開いている）',
+  'valiant statue': '偽物は左右が逆で、左足が前に出ている',
+  'warrior statue': '偽物はシャベルを持っている'}
 art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。' + (
-           f'偽物も別にカタログに載る|{AKIND[x["category"]]}|本物;偽物'
+           f'偽物も別にカタログに載る。見分け方: {FAKE[x["name"]]}|{AKIND[x["category"]]}|本物;偽物'
            if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else f'偽物はない|{AKIND[x["category"]]}|')
        for x in load('Artwork') if x['genuine']]
 POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはパニーの島に呼んだあと',
@@ -265,7 +305,7 @@ photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}|misc|' 
 gyroid = []
 for x in load('Gyroids'):
     note = '雨の次の日などに出る「はにわのかけら」を埋めて、雨の日のあとに掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
-    gyroid.append(f'{jp(x)}|{"dig" if x["source"] == ["Dig Spot"] else "other"}|{note}|floor|{";".join(variants(x))}')
+    gyroid.append(f'{jp(x)}|{"dig" if x["source"] == ["Dig Spot"] else "other"}|{note}|floor|{vfield(x)}')
 
 # ---- 服（種類ごと。印は色違いごと） ----
 WKIND = {'Tops': 'tops', 'Bottoms': 'bottoms', 'Dress-Up': 'dress', 'Headwear': 'head', 'Accessories': 'acc', 'Bags': 'bag',
@@ -298,12 +338,12 @@ for sheet, kind in WKIND.items():
     for x in load(sheet):
         n = jp(x)
         cat, note = wear_src(x)
-        vs = variants(x)
+        vs = vfield(x)
         VAR.setdefault(n, vs)
-        wear.append(f'{n}|{cat}|{note}|{kind}|{";".join(vs)}')
+        wear.append(f'{n}|{cat}|{note}|{kind}|{vs}')
 
 # マイル交換の家具にも色違いを付ける（家具のリストと同じ印になる）
-miles = [l + ('|furn|' + ';'.join(VAR[l.split('|')[0]]) if VAR.get(l.split('|')[0]) else '') for l in miles]
+miles = [l + ('|furn|' + VAR[l.split('|')[0]] if VAR.get(l.split('|')[0]) else '') for l in miles]
 
 # Ver3.0 で増えた家具（攻略大百科 gamepedia.jp/ac-switch/archives/62505・61840・62381・62093・61785 から）。
 # 色違いはどのページにも無いので、1種類1つの印にする。種類（床置き・小物・壁掛け）は名前からの見立て
@@ -407,7 +447,7 @@ tool = []
 for x in load('Tools-Goods'):
     n = jp(x)
     cat, note = tool_src(x)
-    tool.append(f'{n}|{cat}|{note}|tool|{";".join(variants(x))}')
+    tool.append(f'{n}|{cat}|{note}|tool|{vfield(x)}')
 
 LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('tool', tool), ('miles', miles), ('furn', furn), ('wear', wear), ('recipe', recipe), ('music', music),
          ('fossil', fossil), ('art', art), ('gyroid', gyroid), ('photo', photo), ('poster', poster)]

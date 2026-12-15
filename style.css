@@ -169,9 +169,19 @@ table.checklist tr.own td.name { color: var(--sub); }
 .vars { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
 .vars button { font: inherit; font-size: .78em; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
-.vars button .icon { width: 12px; height: 12px; visibility: hidden; }
+.vars button .icon { width: 12px; height: 12px; display: none; }
 .vars button[aria-pressed="true"] { background: var(--main-soft); border-color: var(--main); color: var(--main); font-weight: 700; }
-.vars button[aria-pressed="true"] .icon { visibility: visible; }
+.vars button[aria-pressed="true"] .icon { display: block; }
+/* 色の丸（左右にカタログの色）。印を付けると白いチェックを重ねる */
+.vars .sw { position: relative; width: 14px; height: 14px; border-radius: 50%; overflow: hidden; display: flex; flex: none;
+  border: 1px solid rgba(0,0,0,.3); }
+@media (prefers-color-scheme: dark) { .vars .sw { border-color: rgba(255,255,255,.5); } }
+.vars .sw i { flex: 1; }
+.vars .sw .icon { position: absolute; inset: 0; width: 12px; height: 12px; color: #fff; filter: drop-shadow(0 0 1.5px #000); }
+.c-W { background: #ffffff; } .c-K { background: #2b2b2b; } .c-A { background: #9b9b9b; } .c-E { background: #e5d2a6; }
+.c-N { background: #8b5a2b; } .c-R { background: #d93b3b; } .c-O { background: #f18a2c; } .c-Y { background: #f3d23a; }
+.c-G { background: #3fa34d; } .c-Q { background: #46c4cf; } .c-B { background: #3a6fd3; } .c-V { background: #8b55c9; }
+.c-P { background: #f28cb5; } .c-C { background: conic-gradient(#e44 0 25%, #fc3 0 50%, #4b6 0 75%, #48e 0); }
 .vcount { font-size: .75em; color: var(--sub); font-weight: 400; margin-left: 4px; }
 /* チェックリスト: 大きな分類とタブの2段、上に残る絞り込み */
 .listgrp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 14px 0 6px; }
