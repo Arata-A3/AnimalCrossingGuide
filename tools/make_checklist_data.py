@@ -106,7 +106,10 @@ RSRC1 = {'All villagers': '住民がDIY中に教えてくれる', 'Celeste': '�
   'Daisy Mae': 'ウリからもらう（カブを買った日曜日）', 'Jingle': 'トイデー（12月24日）、ジングルからもらう', 'Jack': 'ハロウィン（10月31日）、パンプキングからもらう',
   'Brewster': '喫茶店のマスターからもらう', 'Leif': 'レイジからもらう', 'Cozy Turkey Day DIY': 'サンクスギビング（11月）のレシピの本',
   'Turkey Day Recipes': 'サンクスギビング（11月）のレシピの本', 'Wildest Dreams DIY': BOOK, 'Test Your DIY Skills': BOOK,
-  'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう'}
+  'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう', "Kapp'n island bottles": 'カッパのボートで行く島の浜辺のビン', 'HHP island bottles': 'ハピパラの島の浜辺のビン',
+  'Learning all egg outfit DIYs': 'イースター（4月）、タマゴの服のレシピを全部覚える', 'Hitting a rock': '岩をたたいたときに覚えることがある'}
+for e, j in [('earth', 'つちの'), ('leaf', 'はっぱの'), ('sky', 'そらの'), ('stone', 'いしの'), ('water', 'みずの'), ('wood', 'きの')]:
+    RSRC1[f'Collecting {e} eggs'] = f'イースター（4月）、{j}タマゴを集めると覚える'
 def recipe_note2(x):
     r = x.get('recipe') or {}
     s = r.get('source') or []
@@ -243,6 +246,41 @@ for x in load('Gyroids'):
     note = '雨の次の日などに出る「はにわのかけら」を埋めて、雨の日のあとに掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
     gyroid.append(f'{jp(x)}|{"dig" if x["source"] == ["Dig Spot"] else "other"}|{note}|floor|{";".join(variants(x))}')
 
+# ---- 服（種類ごと。印は色違いごと） ----
+WKIND = {'Tops': 'tops', 'Bottoms': 'bottoms', 'Dress-Up': 'dress', 'Headwear': 'head', 'Accessories': 'acc', 'Bags': 'bag',
+         'Shoes': 'shoes', 'Socks': 'socks', 'Umbrellas': 'umbrella', 'Clothing Other': 'wother'}
+MOM_M['December'] = '12月'
+def wear_src(x):
+    s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
+    buy = x.get('buy') if (x.get('buy') or -1) > 0 else next((v.get('buy') for v in x.get('variations', []) if (v.get('buy') or -1) > 0), -1)
+    pr = f'（{buy:,}ベル）' if buy > 0 else ''
+    out = []
+    for a in s:
+        if a == 'Able Sisters': out.append(f'エイブルシスターズ{pr}' + ('。島に来たあさみの店でも買える' if 'Mabel' in notes else ''))
+        elif a == 'Kicks': out.append(f'シャンク{pr}')
+        elif a == "Kicks' Co-op": out.append('ハーヴィの島のシャンク')
+        elif a == 'Label': out.append('ことのから、コーディネートのお題のお礼にもらう。次の日からエイブルシスターズでも売る')
+        elif a == 'HHP Office': out.append('ハピパラの仕事着')
+        elif a == 'HHP Apparel Shop': out.append('ハピパラの服の店（DJ KK のとき）')
+        elif a == 'Jack': out.append('ハロウィン（10月31日）、パンプキングにアメをあげる')
+        elif a == 'Isabelle': out.append('しずえからもらう')
+        elif a == 'Tom Nook': out.append('たぬきちからもらう')
+        elif a == 'Pascal': out.append('ラコスケにホタテを渡す')
+        elif a == 'Group Stretching': out.append('ラジオ体操に3日参加すると届く')
+        else: out.append(furn_src(dict(x, source=[a]))[1])
+    if 'fireworks' in notes.lower(): out.append('花火大会（8月）')
+    cat = ('able' if 'Able Sisters' in s or 'Label' in s else 'kicks' if 'Kicks' in s else 'shop' if "Nook's Cranny" in s
+           else 'diy' if 'Crafting' in s else 'other')
+    return cat, '。'.join(dict.fromkeys(o for o in out if o))
+wear = []
+for sheet, kind in WKIND.items():
+    for x in load(sheet):
+        n = jp(x)
+        cat, note = wear_src(x)
+        vs = variants(x)
+        VAR.setdefault(n, vs)
+        wear.append(f'{n}|{cat}|{note}|{kind}|{";".join(vs)}')
+
 # マイル交換の家具にも色違いを付ける（家具のリストと同じ印になる）
 miles = [l + ('|furn|' + ';'.join(VAR[l.split('|')[0]]) if VAR.get(l.split('|')[0]) else '') for l in miles]
 
@@ -275,7 +313,26 @@ for note, kind, items in V3:
         n, price = it.rsplit(' ', 1)
         furn.append(f'{n}|other|{note.format(f"{int(price):,}")}|{kind}|')
 
-LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles), ('furn', furn), ('music', music),
+# Ver3.0 で増えた服（同じページから。色違いは無し。種類はページの分類からの見立て）
+ZEL = 'ゼルダの伝説のコラボ（Ver3.0）。ゼルダの伝説のamiiboを読み込み、たぬきショッピングで注文（{}ベル）'
+SPL = 'スプラトゥーンのコラボ（Ver3.0）。スプラトゥーンのamiiboを読み込み、たぬきショッピングで注文（{}ベル）'
+V3W = [(HOTEL, 'head', 'ホテルのバンダナ 8'), (HOTEL, 'umbrella', 'ホテルのかさ 15'),
+       (HOTEL, 'tops', 'ホテルのTシャツ・ブルー 10,ホテルのTシャツ・ホワイト 10,ホテルのアロハ・オレンジ 15,ホテルのアロハ・ブルー 15,'
+        'ホテルのカーディガン・オレンジ 15,ホテルのカーディガン・ブルー 15'),
+       (LEGO + '（{}ベル）', 'tops', 'LEGO®ブロックＴシャツ 2000,LEGO®ミニフィギュアＴシャツ 2000,LEGO®ロゴＴシャツ 2000'),
+       (ZEL, 'head', 'トリィのカチューシャ 1500,えいけつのかみ 2000,こだいのひめぎみのかみ 2000,リンクのぼうし 2000'),
+       (ZEL, 'acc', 'ムジュラのかめん 2500'), (ZEL, 'bottoms', 'ハイリアのズボン 1800'),
+       (ZEL, 'tops', 'えいけつのふく 2300,チューリのふく 1200,リンクのふく 2300'), (ZEL, 'dress', 'ミネルのふく 1200,こだいのひめぎみのふく 3000'),
+       (ZEL, 'shoes', 'こだいのひめぎみのサンダル 1600,ハイリアのブーツ 1600'), (ZEL, 'bag', 'ゆうしゃのけんとたて 5000'),
+       (SPL, 'head', 'コジャケのカチューシャ 1500,インクリングのあたま 2000,オクトリングのあたま 2000'), (SPL, 'bottoms', 'インクリングのボトムス 1200'),
+       (SPL, 'tops', 'イカバッテンスウェット 2000,ウツホのふく 1200,サキイカホワイト 2000,ヒーロースーツレプリカ 3333,フウカのふく 1200,ヤコナイロンヴィンテージ 2300'),
+       (SPL, 'shoes', 'シアンビーンズ 1800,ピンクビーンズ 1800,パワーリセットHi 2000,ヒーローブーツレプリカ 3333'), (SPL, 'bag', 'インクタンク 2500')]
+for note, kind, items in V3W:
+    for it in items.split(','):
+        n, price = it.rsplit(' ', 1)
+        wear.append(f'{n}|other|{note.format(f"{int(price):,}")}|{kind}|')
+
+LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles), ('furn', furn), ('wear', wear), ('music', music),
          ('fossil', fossil), ('art', art), ('gyroid', gyroid), ('photo', photo), ('poster', poster)]
 # 印の名前（色違いのある品は「名前（色）」）が、違う品どうしでぶつからないか確かめる
 owner = {}
@@ -289,7 +346,7 @@ for key, L in LISTS:
     assert len({l.split('|')[0] for l in L}) == len(L), key
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
       '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
-      '// Ver3.0 で増えた壁紙・床・ラグ・家具は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（家具の色違いは無し）。\n'
+      '// Ver3.0 で増えた壁紙・床・ラグ・家具・服は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（色違いは無し）。\n'
       '// 同じ名前の品（柵のレシピ・マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
       'window.ACG_CHECK = {\n' + ''.join(f'  {k}: `\n' + '\n'.join(L) + '\n`,\n' for k, L in LISTS) + '};\n')
 open(out, 'w', encoding='utf-8', newline='\n').write(js)

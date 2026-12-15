@@ -141,17 +141,12 @@ td.name { min-width: 6.5em; }
 .progress p { margin: 4px 0 0; font-size: .9em; font-weight: 700; }
 table.checklist td.ck, table.checklist th.ck { width: 4.8em; text-align: center; vertical-align: middle; white-space: nowrap; }
 table.checklist td.ck input { width: 22px; height: 22px; accent-color: var(--main); cursor: pointer; margin: 0; }
-table.checklist td.name label { cursor: pointer; display: block; }
 table.checklist tr.own td.name { color: var(--sub); }
 .tag.cat-shop { background: var(--ok-soft); color: var(--ok); }
 .tag.cat-saharah { background: var(--warn-soft); color: var(--warn); }
 .tag.cat-diy { background: var(--main-soft); color: var(--main); }
 .tag.cat-miles { background: var(--main-soft); color: var(--main); }
 .tag.cat-other { background: var(--sea-soft); color: var(--sea); }
-.listsel { grid-template-columns: repeat(6, 1fr); }
-.listsel button { line-height: 1.3; }
-.listsel button small { display: block; font-weight: 400; font-size: .75em; opacity: .8; }
-@media (max-width: 640px) { .listsel { grid-template-columns: repeat(4, 1fr); gap: 4px; } .listsel button { font-size: .85em; padding: 6px 0; } }
 .tag.cat-cook, .tag.cat-sale, .tag.cat-dig, .tag.cat-fossil, .tag.cat-villager { background: var(--main-soft); color: var(--main); }
 .tag.cat-hhp, .tag.cat-art { background: var(--warn-soft); color: var(--warn); }
 .tag.cat-secret, .tag.cat-npc { background: var(--sea-soft); color: var(--sea); }
@@ -162,8 +157,41 @@ table.checklist tr.own td.name { color: var(--sub); }
 .vars button[aria-pressed="true"] { background: var(--main-soft); border-color: var(--main); color: var(--main); font-weight: 700; }
 .vars button[aria-pressed="true"] .icon { visibility: visible; }
 .vcount { font-size: .75em; color: var(--sub); font-weight: 400; margin-left: 4px; }
-.more { display: block; width: 100%; font: inherit; font-weight: 700; padding: 10px; margin: 10px 0 0; border-radius: 10px;
-  border: 1px solid var(--main); background: var(--card); color: var(--main); cursor: pointer; }
+/* チェックリスト: 2段のリスト選び、上に残る絞り込み、見出しごとの一覧 */
+.listgrp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 14px 0 6px; }
+.listgrp button, .listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.listgrp button { padding: 8px 2px; border-radius: 10px; line-height: 1.3; }
+.listgrp button small { display: block; font-weight: 400; font-size: .72em; opacity: .8; }
+.listgrp button[aria-pressed="true"] { background: var(--main); color: var(--card); border-color: var(--main); }
+.listsub { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.listsub button { font-size: .88em; padding: 3px 12px; border-radius: 99px; }
+.listsub button small { font-weight: 400; font-size: .8em; opacity: .75; margin-left: 4px; }
+.listsub button[aria-pressed="true"] { background: var(--main-soft); color: var(--main); border-color: var(--main); }
+.cbar { position: sticky; top: var(--stick, 49px); z-index: 5; background: var(--bg); padding: 6px 0 2px; margin: 0 0 8px; }
+.cbar .progress { margin: 0; }
+.cbar .progress .bar { height: 6px; }
+.cbar .progress p { font-size: .8em; margin: 2px 0 0; }
+.cbar .controls { margin: 6px 0 0; padding: 6px 10px; gap: 6px 8px; font-size: .85em; }
+.cbar .controls select, .cbar .controls input[type=search] { margin: 0; }
+.cbar .controls input[type=search] { flex: 1; min-width: 8em; width: auto; }
+.cbar .count { margin: 0 0 0 auto; }
+.seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; padding: 3px 10px; border: 0; background: var(--card); color: var(--main); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--main); }
+.seg button[aria-pressed="true"] { background: var(--main); color: var(--card); font-weight: 700; }
+.clist { padding-top: 4px; padding-bottom: 4px; }
+table.checklist tr.sec th { text-align: left; font-size: .9em; font-weight: 700; border-bottom: 0; color: var(--main); background: var(--main-soft); padding: 5px 10px; border-radius: 6px; }
+table.checklist tr.sec th .seccount { float: right; font-weight: 400; color: var(--sub); font-size: .9em; }
+table.checklist td { padding-top: 5px; padding-bottom: 5px; }
+table.checklist td.ck, table.checklist th.ck { width: 2.6em; }
+table.checklist td.name .nm { font-weight: 700; }
+table.checklist td.name small { display: block; font-size: .78em; color: var(--sub); line-height: 1.4; }
+.loading { text-align: center; color: var(--sub); font-size: .85em; margin: 8px 0; }
+@media (max-width: 640px) {
+  .listgrp { gap: 4px; } .listgrp button { font-size: .82em; padding: 6px 0; }
+  .cbar .controls { padding: 5px 8px; }
+  .cbar .count { margin: 0; }
+}
 #backup textarea { width: 100%; font: inherit; font-size: .85em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--bg); color: var(--text); resize: vertical; }
 .bk-btns { display: flex; gap: 10px; margin-top: 8px; }
