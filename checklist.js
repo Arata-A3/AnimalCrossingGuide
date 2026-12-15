@@ -55,12 +55,12 @@
     const DATA = {};
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
-            const [name, cat, note, kind, vars] = line.split('|');
+            const [name, cat, note, kind, vars, cols] = line.split('|');
             const vs = vars ? vars.split(';') : [];
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
@@ -250,10 +250,12 @@
         const vc = tr.querySelector('.vcount');
         if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake ? '' : '色'}`;
     }
+    // 色違いのボタンの前の丸: カタログの色（2つ）を左右に塗る。印を付けると上にチェックを重ねる
+    const swatch = (c) => (c ? `<span class="sw" aria-hidden="true">${[...c.padEnd(2, c[0])].map((k) => `<i class="c-${k}"></i>`).join('')}${CHECK}</span>` : CHECK);
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : '色'}">${it.vars.map((v, j) =>
-            `<button type="button" data-m="${j}" aria-pressed="false">${CHECK}${esc(v)}</button>`).join('')}</div>` : '';
+            `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
         // 手に入れ方が複数ある品は、全部をタグにする
