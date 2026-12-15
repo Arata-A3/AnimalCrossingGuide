@@ -145,6 +145,12 @@ def seasonal(x):
     return f'たぬきショッピングの季節限定（{MONTH[ev]}）' if ev in MONTH else 'たぬきショッピングの季節限定'
 MOM_M = {'January': '1月', 'February': '2月', 'March': '3月', 'April': '4月', 'July': '7月', 'August': '8月', 'September': '9月', 'October': '10月'}
 xprice = lambda x: next((v['exchangePrice'] for v in x.get('variations', []) if v.get('exchangePrice')), None) or (x.get('recipe') or {}).get('exchangePrice')
+# 手に入れ方の分類（タグ）。手に入れ方が複数ある品は「shop,hhp」のように全部を order の順に並べる。
+# アップデートの手紙（Nintendo）は過去の配布なので、ほかの手に入れ方があるときは数えない
+def tags(s, order, kind):
+    s = [a for a in s if a != 'Nintendo'] or s
+    got = {kind(a) for a in s} or {order[-1]}
+    return ','.join(c for c in order if c in got)
 BREW = '喫茶店のマスターと{}日コーヒーを飲む'
 def furn_src(x):
     s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
@@ -200,11 +206,12 @@ def furn_src(x):
             out.append({'bugs': '博物館に虫を全部寄贈する', 'fish': '博物館にサカナを全部寄贈する', 'art': '博物館に美術品を全部寄贈する',
                         'fossils': '博物館に化石を全部寄贈する', 'sea': '博物館に海の幸を全部寄贈する'}[a.split()[2]])
         else: raise KeyError(a)
-    if 'Crafting' in s and 'All villagers' in s: out = [o for o in out if not o.startswith('ハロウィン')] if 'candy' in notes or 'lollipop' in notes else out
+    if 'Crafting' in s and 'All villagers' in s and ('candy' in notes or 'lollipop' in notes):
+        out, s = [o for o in out if not o.startswith('ハロウィン')], [a for a in s if a != 'All villagers']
     if 'Nintendo' in s and 'Online' not in notes and 'Nook Shopping Daily Selection' in s:
         out = [o for o in out if not o.startswith('アップデート')] + ['アップデートのときに手紙で届いた']
-    cat = ('shop' if "Nook's Cranny" in s else 'diy' if 'Crafting' in s else 'cook' if 'Cooking' in s
-           else 'hhp' if set(s) <= {'HHP Office', 'HHP Café', 'Wardell'} else 'other')
+    cat = tags(s, ['shop', 'diy', 'cook', 'hhp', 'other'], lambda a: 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting'
+               else 'cook' if a == 'Cooking' else 'hhp' if a in ('HHP Office', 'HHP Café', 'Wardell') else 'other')
     return cat, '。'.join(dict.fromkeys(out))
 def variants(x):
     vs, raw = [], x.get('variations') or []
@@ -283,8 +290,8 @@ def wear_src(x):
         elif a == 'Group Stretching': out.append('ラジオ体操に3日参加すると届く')
         else: out.append(furn_src(dict(x, source=[a]))[1])
     if 'fireworks' in notes.lower(): out.append('花火大会（8月）')
-    cat = ('able' if 'Able Sisters' in s or 'Label' in s else 'kicks' if 'Kicks' in s else 'shop' if "Nook's Cranny" in s
-           else 'diy' if 'Crafting' in s else 'other')
+    cat = tags(s, ['able', 'kicks', 'shop', 'diy', 'other'], lambda a: 'able' if a in ('Able Sisters', 'Label') else 'kicks' if a in ('Kicks', "Kicks' Co-op")
+               else 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting' else 'other')
     return cat, '。'.join(dict.fromkeys(o for o in out if o))
 wear = []
 for sheet, kind in WKIND.items():
@@ -351,14 +358,14 @@ for note, kind, items in V3W:
 # ---- DIYレシピ（料理を含む）。印は「名前のレシピ」で、作れる品そのものの印とは別 ----
 RKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm', 'Ceiling Decor': 'ceil', 'Wallpaper': 'interior',
          'Floors': 'interior', 'Rugs': 'interior', 'Equipment': 'wear', 'Tools': 'tool', 'Savory': 'cook', 'Sweet': 'cook', 'Other': 'other'}
-def rcat(s):
-    a = s[0]
+def rcat1(a):
     if 'villagers' in a: return 'villager'
     if a in ('Balloons', 'Gold balloon', 'Egg balloons'): return 'balloon'
     if 'bottles' in a: return 'bottle'
     if a == 'Celeste': return 'celeste'
     if a in ('Nook Miles Redemption', 'Custom Fencing in a Flash', 'Pretty Good Tools Recipes', "Nook's Cranny") or a in BOOK_NAMES: return 'buy'
     return 'other'
+rcat = lambda s: tags(s, ['villager', 'balloon', 'bottle', 'celeste', 'buy', 'other'], rcat1)
 BOOK_NAMES = {k for k, v in RSRC1.items() if v == BOOK} | {'Cozy Turkey Day DIY', 'Turkey Day Recipes', 'DIY for Beginners'}
 # 服のレシピは訳が色の名前になっているので、英語名から服の名前を引く
 EN_JP = {y['name']: jp(y) for sh in WKIND for y in load(sh)}
@@ -393,7 +400,8 @@ def tool_src(x):
         elif a == 'May Day Tour': out.append('メーデー（5月）の迷路のごほうび')
         elif a == 'Group Stretching': out.append(f'ラジオ体操に{notes.split(" on ")[1].split(" ")[0]}日参加すると届く')
         else: out.append(furn_src(dict(x, source=[a]))[1])
-    cat = ('shop' if "Nook's Cranny" in s else 'diy' if 'Crafting' in s else 'raffle' if any('Raffle' in a for a in s) else 'other')
+    cat = tags(s, ['shop', 'diy', 'raffle', 'other'], lambda a: 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting'
+               else 'raffle' if 'Raffle' in a else 'other')
     return cat, '。'.join(dict.fromkeys(o for o in out if o))
 tool = []
 for x in load('Tools-Goods'):
@@ -415,6 +423,7 @@ for key, L in LISTS:
             owner[m] = (key, f[0])
     assert len({l.split('|')[0] for l in L}) == len(L), key
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
+      '// 分類（手に入れ方）が複数ある品は `shop,hhp` のようにカンマで並べる。\n'
       '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
       '// Ver3.0 で増えた壁紙・床・ラグ・家具・服は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（色違いは無し）。\n'
       '// 同じ名前の品（マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
