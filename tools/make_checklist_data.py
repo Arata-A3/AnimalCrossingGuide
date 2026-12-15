@@ -207,9 +207,11 @@ def furn_src(x):
            else 'hhp' if set(s) <= {'HHP Office', 'HHP Café', 'Wardell'} else 'other')
     return cat, '。'.join(dict.fromkeys(out))
 def variants(x):
-    vs = []
-    for v in x.get('variations') or []:
-        t = (v.get('variantTranslations') or {}).get('jPja') if v.get('variation') else None
+    vs, raw = [], x.get('variations') or []
+    # 名前のある種類にまじる名前の無い種類は、何ものっていない状態（チェーフィングディッシュ・なべなど）
+    named = any(v.get('variation') for v in raw)
+    for v in raw:
+        t = (v.get('variantTranslations') or {}).get('jPja') if v.get('variation') else 'なし' if named else None
         if t and t not in vs: vs.append(t)
     for t in vs: assert ';' not in t and '|' not in t, t
     return vs
