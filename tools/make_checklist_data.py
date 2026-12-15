@@ -321,6 +321,8 @@ for note, kind, items in V3:
     for it in items.split(','):
         n, price = it.rsplit(' ', 1)
         furn.append(f'{n}|other|{note.format(f"{int(price):,}")}|{kind}|')
+# Ver3.0.2（2026年4月）の配布（gamewith.jp/gamedb/4215/articles/56308）。種類（床置き）は見立て
+furn.append('はっぱのオブジェ|other|Ver3.0.2 の配布（2026年4月）。アップデートすると家のポストに届く|floor|')
 
 # Ver3.0 で増えた服（同じページから。色違いは無し。種類はページの分類からの見立て）
 ZEL = 'ゼルダの伝説のコラボ（Ver3.0）。ゼルダの伝説のamiiboを読み込み、たぬきショッピングで注文（{}ベル）'
@@ -379,7 +381,7 @@ def tool_src(x):
     out = []
     for a in s:
         if a in ("Redd's Raffle", "Redd's Co-op Raffle"): out.append(RAFFLE)
-        elif a in ('Wilbur', "Kapp'n"): out.append('離島へ行くときにロドリー・カッパから買える')
+        elif a in ('Wilbur', "Kapp'n"): out.append('ツアーの離島で、飛行場のロドリー（モーリーの相棒のパイロット）や船のカッパから買える')
         elif a == 'Isabelle': out.append('12月31日、しずえからもらう')
         elif a == 'Tom Nook': out.append('カウントダウン（12月31日）、たぬきちからもらう')
         elif a == 'Brewster': out.append('喫茶店でテイクアウトする')
