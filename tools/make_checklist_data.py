@@ -431,12 +431,13 @@ for x in load('Recipes'):
     recipe.append(f'{n}|{rcat(s)}|{"、".join(dict.fromkeys(out))}|{RKIND[x["category"]]}|')
 
 # ---- どうぐ・グッズ（印は色違いごと） ----
-RAFFLE = 'パニーの島の広場の、つねきちのくじ'
+RAFFLE = {"Redd's Raffle": '花火大会（8月の日曜の夜）の、つねきちのいなりくじ（1回500ベル）',
+          "Redd's Co-op Raffle": 'パニーの島の広場の、つねきちのいなりくじ'}
 def tool_src(x):
     s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
     out = []
     for a in s:
-        if a in ("Redd's Raffle", "Redd's Co-op Raffle"): out.append(RAFFLE)
+        if a in RAFFLE: out.append(RAFFLE[a])
         elif a in ('Wilbur', "Kapp'n"): out.append('ツアーの離島で、飛行場のロドリー（モーリーの相棒のパイロット）や船のかっぺいから買える')
         elif a == 'Isabelle': out.append('12月31日、しずえからもらう')
         elif a == 'Tom Nook': out.append('カウントダウン（12月31日）、たぬきちからもらう')
@@ -446,6 +447,7 @@ def tool_src(x):
         else: out.append(furn_src(dict(x, source=[a]))[1])
     cat = tags(s, ['shop', 'diy', 'raffle', 'other'], lambda a: 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting'
                else 'raffle' if 'Raffle' in a else 'other')
+    if 'outside of August' in notes: out = [o.replace('タヌキ商店（', 'タヌキ商店（8月以外、') for o in out]
     return cat, '。'.join(dict.fromkeys(o for o in out if o))
 tool = []
 for x in load('Tools-Goods'):
@@ -453,7 +455,34 @@ for x in load('Tools-Goods'):
     cat, note = tool_src(x)
     tool.append(f'{n}|{cat}|{note}|tool|{vfield(x)}')
 
-LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('tool', tool), ('miles', miles), ('furn', furn), ('wear', wear), ('recipe', recipe), ('music', music),
+# ---- いなりくじ（景品の番号の順。印はどうぐ・グッズと同じ名前で共通） ----
+KUJI = {
+    'fw': ['あかいてもちはなび', 'あおいてもちはなび', 'おきはなび', 'シャボンだま', 'うちわ', 'かざぐるま', 'ふきもどし',
+           'あおいふうせん', 'あかいふうせん', 'きいろのふうせん', 'みどりのふうせん', 'ピンクのふうせん',
+           'ソーダアイスキャンディー', 'オレンジアイスキャンディー', 'チョコレートアイスキャンディー',
+           'わたあめ', 'メロンのわたあめ', 'ラムネのわたあめ', 'イチゴのわたあめ',
+           'タピオカミルクティー', 'タピオカミルクコーヒー', 'タピオカいちごミルク', 'タピオカマンゴーミルク', 'タピオカまっちゃミルク'],
+    'plaza': ['もものせんす', 'そらいろのせんす', 'わかくさのせんす', 'だいだいのせんす',
+              'バニラアイスクリーム', 'チョコレートアイスクリーム', 'ストロベリーアイスクリーム',
+              'ソーダ&レモンのダブルアイス', 'メロン&チーズのダブルアイス', 'オレンジ&ミントのダブルアイス',
+              'バニラソフトクリーム', 'チョコレートソフトクリーム', 'まっちゃ&バニラソフト', 'ストロベリー＆バニラソフト', 'レインボーソフトクリーム',
+              'オレンジのかんジュース', 'グレープのかんジュース', 'リンゴのかんジュース', 'りょくちゃのかんドリンク', 'こうちゃのかんドリンク',
+              'かんコーヒー', 'かんのスポーツドリンク', 'ソーダのかんジュース',
+              'チョコドーナツ', 'まっちゃドーナツ', 'ストロベリードーナツ', 'ホワイトチョコドーナツ',
+              'ポケットブック', 'ポケットマガジン', 'カラフルスティックライト'],
+}
+TOOL = {l.split('|')[0]: l.split('|') for l in tool}
+# おきはなびは元データでは「Other」のシートにあり、どうぐのリストに無い
+for x in load('Other'):
+    if x['name'] == 'fountain firework':
+        TOOL[jp(x)] = f'{jp(x)}|{tool_src(x)[0]}|{tool_src(x)[1]}|tool|{vfield(x)}'.split('|')
+kuji = []
+for c, names in KUJI.items():
+    for i, n in enumerate(names, 1):
+        f = TOOL[n]
+        kuji.append(f'{n}|{c}|{f[2]}|{c}|{f[4]}|{f[5] if len(f) > 5 else ""}|{i}')
+
+LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('tool', tool), ('kuji', kuji), ('miles', miles), ('furn', furn), ('wear', wear), ('recipe', recipe), ('music', music),
          ('fossil', fossil), ('art', art), ('gyroid', gyroid), ('photo', photo), ('poster', poster)]
 # 印の名前（色違いのある品は「名前（色）」）が、違う品どうしでぶつからないか確かめる
 owner = {}
@@ -468,7 +497,7 @@ for key, L in LISTS:
     assert len({l.split('|')[0] for l in L}) == len(L), key
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
       '// 分類（手に入れ方）が複数ある品は `shop,hhp` のようにカンマで並べる。\n'
-      '// 色違いの後ろはカタログの色（2文字ずつ）。服はさらに後ろに、スタイルとことのテーマ（どちらもカンマで並べる）。\n'
+      '// 色違いの後ろはカタログの色（2文字ずつ）。服はさらに後ろに、スタイルとことのテーマ（どちらもカンマで並べる）。いなりくじは7番目が景品の番号。\n'
       '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
       '// Ver3.0 で増えた壁紙・床・ラグ・家具・服は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（色違いは無し）。\n'
       '// 同じ名前の品（マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
