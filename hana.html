@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.19">
+<link rel="stylesheet" href="style.css?v=2.20">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -24,12 +24,47 @@
 </nav>
 <main id="top">
   <h1>花の交配</h1>
-  <p class="lead">花は、親の組み合わせによって咲く色が決まります。ここでは、いちばん難しい青いバラを咲かせる手順をまとめています。</p>
+  <p class="lead">花は、親の組み合わせによって咲く色が決まります。花の種類を選ぶと、店の種から作れるすべての色の作り方が出ます。</p>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="0 0 24 24"><g fill="currentColor" stroke="rgba(0,0,0,.4)" stroke-width="1"><circle cx="12" cy="6.6" r="4.6"/><circle cx="17.1" cy="10.3" r="4.6"/><circle cx="15.2" cy="16.4" r="4.6"/><circle cx="8.8" cy="16.4" r="4.6"/><circle cx="6.9" cy="10.3" r="4.6"/></g><circle cx="12" cy="12" r="3" fill="#e9c94a" stroke="rgba(0,0,0,.35)" stroke-width="1"/></symbol></svg>
+  <div class="card">
+    <h3>交配のしかた</h3>
+    <ul>
+      <li>親にする2本を隣どうしに植え、ほかの同じ種類の花と触れないようにする</li>
+      <li>毎日水をやると、空いているマスに子の花が咲くことがある</li>
+      <li>咲いた子はすぐに掘って、別の場所へ移す</li>
+      <li>同じ色でも、親が違うと中身の遺伝子が違う。「赤×黄のオレンジ」のように、どの親から咲いたかで分けておく</li>
+      <li>店の種から始める。島に初めから咲いている花や、離島の花は中身が違うことがある</li>
+      <li>欲しい色が1本できたら、1本だけで植えて水をやると、同じ花が増える</li>
+    </ul>
+  </div>
+  <nav class="toc ftoc" aria-label="花の種類">
+    <a href="#f-rose">バラ</a>
+    <a href="#f-tulip">チューリップ</a>
+    <a href="#f-pansy">パンジー</a>
+    <a href="#f-cosmos">コスモス</a>
+    <a href="#f-lily">ユリ</a>
+    <a href="#f-hyacinth">ヒヤシンス</a>
+    <a href="#f-windflower">アネモネ</a>
+    <a href="#f-mum">キク</a>
+  </nav>
+  <section class="fsec" id="f-rose">
+    <h2>バラ</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">50%</span></div></div><p>残りは赤</p></li>
+      <li><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl purple"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl black"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黒</span><span class="pct">25%</span></div></div><p>ピンクも25%で咲く</p></li>
+      <li><div class="cross"><div class="par"><span class="fl black"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黒</span><span class="op">+</span><span>金のジョウロで水やり</span></div><div class="kid"><span class="op">→</span><span class="fl gold"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>金</span><span class="pct">50%</span></div></div><p>黒いバラの真正面に立って、1本ずつ水をやる。金のバラが咲くまで、何日でも続けてよい</p></li>
+      <li><div class="cross"><div class="par"><span>下の手順</span></div><div class="kid"><span class="op">→</span><span class="fl blue goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青</span><span class="pct">25%</span></div></div><p>7回の交配で、青いバラが25%で咲く組み合わせができる</p></li>
+    </ul>
+    </div>
   <div class="card trick">
     <h3><span class="lv safe">安定</span>青いバラを25%で咲かせる交配</h3>
     <p>ふつうのやり方では青いバラは1%前後しか咲きませんが、次の順に掛け合わせると、最後の交配で<b>25%</b>の確率で咲きます。</p>
     <p>同じ色でも、<b>どの親から生まれたかで中身（遺伝子）が違います</b>。そこで花は「赤×黄のオレンジ」のように<b>親の色で呼び</b>、作った花は親ごとに別の場所へ分けておきます。</p>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="0 0 24 24"><g fill="currentColor" stroke="rgba(0,0,0,.4)" stroke-width="1"><circle cx="12" cy="6.6" r="4.6"/><circle cx="17.1" cy="10.3" r="4.6"/><circle cx="15.2" cy="16.4" r="4.6"/><circle cx="8.8" cy="16.4" r="4.6"/><circle cx="6.9" cy="10.3" r="4.6"/></g><circle cx="12" cy="12" r="3" fill="#e9c94a" stroke="rgba(0,0,0,.35)" stroke-width="1"/></symbol></svg>
     <ol class="breed">
       <li><div class="crosses"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div></div><p><b>赤・白・黄の種</b>をタヌキ商店で買って植える。島に自生しているバラ・離島のバラは遺伝子が違うので<b>使わない</b></p></li>
       <li><div class="crosses"><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span></div></div><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl purple"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白×白の紫</span></div></div></div><p>咲いたオレンジ・紫は、どれもそのまま使える</p></li>
@@ -41,20 +76,105 @@
     </ol>
     <p>青いバラは1本できれば、水をやって増やせます。</p>
   </div>
+  </section>
+  <section class="fsec" id="f-tulip">
+    <h2>チューリップ</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl black"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黒</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span><span class="op">×</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span></div><div class="kid"><span class="op">→</span><span class="fl purple goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">約6%</span></div></div><p>黒も約19%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-pansy">
+    <h2>パンジー</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">100%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl blue"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl blue"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白×白の青</span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span><span class="pct">100%</span></div></div><p>種の赤と見た目が同じなので、別の場所に分けておく</p></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span></div><div class="kid"><span class="op">→</span><span class="fl purple goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">約6%</span></div></div><p>青も約19%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-cosmos">
+    <h2>コスモス</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">100%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">100%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span><span class="op">×</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span></div><div class="kid"><span class="op">→</span><span class="fl black goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黒</span><span class="pct">約6%</span></div></div></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-lily">
+    <h2>ユリ</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl black"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黒</span><span class="pct">25%</span></div></div><p>ピンクも25%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-hyacinth">
+    <h2>ヒヤシンス</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">50%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl blue"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span><span class="op">×</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄のオレンジ</span></div><div class="kid"><span class="op">→</span><span class="fl purple goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">約6%</span></div></div><p>青も約13%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-windflower">
+    <h2>アネモネ</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl orange"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>オレンジ<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">100%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl blue"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl blue"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白×白の青</span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span><span class="pct">100%</span></div></div><p>種の赤と見た目が同じなので、別の場所に分けておく</p></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span><span class="op">×</span><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>青×赤の赤</span></div><div class="kid"><span class="op">→</span><span class="fl purple goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">約6%</span></div></div><p>青も約19%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
+  <section class="fsec" id="f-mum">
+    <h2>キク</h2>
+    <div class="card">
+    <p class="seeds">タヌキ商店で買える種: <span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></p>
+    <ul class="recipes">
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl pink"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>ピンク</span><span class="pct">100%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span><span class="op">×</span><span class="fl white"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>白<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl purple"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>紫</span><span class="pct">25%</span></div></div></li>
+      <li><div class="cross"><div class="par"><span class="fl red"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤<small>種</small></span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>黄<small>種</small></span></div><div class="kid"><span class="op">→</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄の黄</span><span class="pct">100%</span></div></div><p>種の黄と見た目が同じなので、別の場所に分けておく</p></li>
+      <li><div class="cross"><div class="par"><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄の黄</span><span class="op">×</span><span class="fl yellow"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>赤×黄の黄</span></div><div class="kid"><span class="op">→</span><span class="fl green goal"><svg class="fl-i" aria-hidden="true"><use href="#fl"/></svg>緑</span><span class="pct">約6%</span></div></div><p>紫も25%で咲く</p></li>
+    </ul>
+    </div>
+  </section>
   <h2>調べた資料</h2>
   <div class="card">
     <ul class="src">
-      <li><a href="https://gamepedia.jp/ac-switch/archives/14541" target="_blank" rel="noopener">攻略大百科の青いバラの記事</a>と、バラの遺伝子の表 <a href="https://aiterusawato.github.io/satogu/acnh/flowers/genotypes.html" target="_blank" rel="noopener">Flower Genotypes</a> から、各手順で咲く花を計算して確かめた</li>
+      <li>花の遺伝子の表 <a href="https://aiterusawato.github.io/satogu/acnh/flowers/genotypes.html" target="_blank" rel="noopener">Flower Genotypes</a> と、交配の解説 <a href="https://aiterusawato.github.io/satogu/acnh/flowers/simple.html" target="_blank" rel="noopener">Simple Guide</a> から、各組み合わせで咲く花の確率を計算して確かめた</li>
+      <li>青いバラの手順: <a href="https://gamepedia.jp/ac-switch/archives/14541" target="_blank" rel="noopener">攻略大百科の青いバラの記事</a></li>
     </ul>
   </div>
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.19</button>
+  <button type="button" id="ver">v2.20</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.19"></script>
+<script src="version-history.js?v=2.20"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="update.js?v=2.19"></script>
+<script src="update.js?v=2.20"></script>
+<script src="hana.js?v=2.20"></script>
 </body>
 </html>
