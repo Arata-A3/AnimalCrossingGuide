@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.7">
+<link rel="stylesheet" href="style.css?v=2.8">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -21,20 +21,26 @@
   <a href="zukan.html">図鑑</a>
   <a href="checklist.html" aria-current="page">チェック</a>
 </nav>
-<main id="top">
+<main id="top" class="check">
   <h1>持っているものチェックリスト</h1>
   <p class="lead">壁紙・床・ラグ・柵・マイル交換の品・家具・服・曲・化石・美術品・ハニワ・写真・ポスターのうち、持っているものに印を付けると、まだ持っていないものだけを出せます。印はこの端末のブラウザに保存されます。「PC とスマホで印をそろえる」でつなぐと、どの端末で付けた印も同じになります。</p>
   <p><span class="checked">壁紙312・床215・ラグ210・柵30・マイル交換145・家具2,008（色違いを含めると6,670）・服1,527（色違いを含めると5,540）・曲107・化石73・美術品43・ハニワ36・写真475・ポスター483</span><span class="checked">内容を確かめた日: 2026年12月15日</span></p>
   <details class="card fold" id="sync">
     <summary>PC とスマホで印をそろえる（同期）<span class="sy-badge" id="sy-badge"></span></summary>
     <div id="sy-off">
-      <p>合言葉を入れて「つなぐ」を押すと、印がインターネット上に保存され、つないだ端末どうしで同じ印になります。合言葉は、すでにつないだ端末の「ほかの端末をつなぐ」で出るリンク・QR コードからも入れられます。</p>
+      <p>この端末はまだつながっていません。つなぐと、印がインターネット上に保存され、つないだ端末どうしで同じ印になります。</p>
+      <ol class="steps">
+        <li>1台目（たとえば PC）: 下の欄に合言葉を入れて「つなぐ」を押す。</li>
+        <li>1台目で、この欄に出る「スマホをつなぐ（QR コードを出す）」を押す。</li>
+        <li>2台目（スマホ）のカメラで QR コードを読み取る。合言葉を入れなくてもつながります。</li>
+      </ol>
+      <p class="mnote">QR コードは、つないだ端末でしか出せません。すでにつないだ端末があるときは、その端末で QR コードを出して読み取ってください。</p>
       <input type="text" id="sy-key" autocomplete="off" spellcheck="false" placeholder="合言葉、またはつなぐためのリンク" aria-label="合言葉">
       <div class="bk-btns"><button type="button" id="sy-connect">つなぐ</button></div>
     </div>
     <div id="sy-on" hidden>
-      <p>この端末はつながっています。印を付けたり外したりすると、すぐにほかの端末にも送られます（ほかの端末は、開いたときや画面に戻ったときに読み直します）。つながらないときは、この端末に貯めておき、あとで送ります。</p>
-      <div class="bk-btns"><button type="button" id="sy-qr">ほかの端末をつなぐ</button><button type="button" class="alt" id="sy-now">今すぐ読み直す</button><button type="button" class="alt" id="sy-off-btn">同期をやめる</button></div>
+      <p>この端末はつながっています。ほかの端末をつなぐときは、下の「スマホをつなぐ（QR コードを出す）」を押して、その端末のカメラで読み取ってください。印を付けたり外したりすると、すぐにほかの端末にも送られます（ほかの端末は、開いたときや画面に戻ったときに読み直します）。つながらないときは、この端末に貯めておき、あとで送ります。</p>
+      <div class="bk-btns"><button type="button" id="sy-qr">スマホをつなぐ（QR コードを出す）</button><button type="button" class="alt" id="sy-now">今すぐ読み直す</button><button type="button" class="alt" id="sy-off-btn">同期をやめる</button></div>
       <div id="sy-qrbox" hidden>
         <p>スマホのカメラでこの QR コードを読み取ると、合言葉を入れずにつながります。このリンクを知っている人は印を書き換えられるので、ほかの人には教えないでください。</p>
         <div class="qr" id="sy-qrimg"></div>
@@ -56,13 +62,13 @@
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.7</button>
+  <button type="button" id="ver">v2.8</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.7"></script>
+<script src="version-history.js?v=2.8"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="qrcode.js?v=2.7"></script>
-<script src="checklist-data.js?v=2.7"></script>
-<script src="checklist.js?v=2.7"></script>
+<script src="qrcode.js?v=2.8"></script>
+<script src="checklist-data.js?v=2.8"></script>
+<script src="checklist.js?v=2.8"></script>
 </body>
 </html>

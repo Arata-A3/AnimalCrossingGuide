@@ -91,6 +91,7 @@
         const G = groupOf(view.list);
         const seg = (k, cur, t) => `<button type="button" data-show="${k}" aria-pressed="${k === cur}">${t}</button>`;
         root.innerHTML = `
+  <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類">${GROUPS.map((g) =>
             `<button type="button" data-grp="${g.lists[0]}" aria-pressed="${g === G}">${g.label}<small>${g.lists.reduce((a, k) => a + ITEMS[k].length, 0).toLocaleString()}種類</small></button>`).join('')}</div>
   ${G.lists.length > 1 ? `<div class="listsub" role="group" aria-label="リストを選ぶ">${G.lists.map((k) =>
@@ -104,6 +105,7 @@
       ${Object.keys(L.cats).length > 1 ? `<select data-v="cat" aria-label="手に入れ方">${opt('all', view.cat, (view.list === 'miles' ? '種類' : view.list === 'photo' || view.list === 'poster' ? 'だれの' : '手に入れ方') + ': すべて')}${Object.entries(L.cats).map(([k, t]) => opt(k, view.cat, t)).join('')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
+  </div>
   </div>
   <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
@@ -162,9 +164,10 @@
     // 絞り込みを変えたとき、一覧がもう上に流れていたら、一覧の先頭が見えるところまで戻す
     function toList() {
         const bar = root.querySelector('#c-bar-wrap'), list = root.querySelector('.clist');
-        const top = list.getBoundingClientRect().top - bar.offsetHeight - stickTop() - 8;
+        const top = list.getBoundingClientRect().top - (WIDE.matches ? 0 : bar.offsetHeight) - stickTop() - 8;
         if (top < 0) window.scrollBy(0, top);
     }
+    const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
     const stickTop = () => { const t = document.querySelector('.tabs'); return t ? t.offsetHeight : 0; };
     function renderProgress() {
         const all = ITEMS[view.list];
