@@ -1,5 +1,5 @@
 // チェックリスト（checklist.html）: 家具・ファッションアイテム・壁紙・床板など（ゲームのカタログと同じ分け方）・DIYレシピ・マイル交換の品に「持っている」の印を付ける。
-// 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに印を付ける。
+// 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに、にせもののある美術品は「名前（本物）」「名前（にせもの）」ごとに印を付ける。
 // 同じ名前の品（マイル交換の家具など）は、どのタブで付けても同じ印になる。DIYレシピの印は「名前のレシピ」で、作った品とは別。
 // 印は文字列で書き出し・読み込みでき、ほかの端末へ移せる。
 // 同期をつなぐと、印の操作を Cloudflare Worker（worker/）へ送り、つないだ端末どうしで同じ印にする。
@@ -60,7 +60,7 @@
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, marks, catLabel: CATS[l][cat], sub: {} };
+            return { name, cat, note, kind, vars: vs, marks, fake: l === 'art' && vs.length > 0, catLabel: CATS[l][cat], sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
@@ -90,10 +90,10 @@
     try { readOwned(JSON.parse(localStorage.getItem(OWN_KEY) || '{}')).forEach((n) => owned.add(n)); } catch (_) {}
     const saveOwned = () => { try { localStorage.setItem(OWN_KEY, JSON.stringify({ own: [...owned] })); } catch (_) {} };
 
-    // v2.5 まではマイル交換の家具を名前だけで印を付けていた: 色違いの印がまだ1つも無ければ、最初の色に印を移す
+    // v2.5 まではマイル交換の家具を、v2.20 までは美術品を名前だけで印を付けていた: 色違い・本物の印がまだ1つも無ければ、最初（本物）に印を移す
     function migrate() {
         const add = [];
-        DATA.furn.forEach((it) => {
+        DATA.furn.concat(DATA.art).forEach((it) => {
             if (it.vars.length && owned.has(it.name) && !ownN(it)) { owned.add(it.marks[0]); add.push(it.marks[0]); }
         });
         if (add.length) saveOwned();
@@ -220,7 +220,9 @@
         let pct = all.length ? n / all.length : 0;
         if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
-            t = `全色そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・色違いを含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
+            const fake = all.some((it) => it.fake), vary = all.some((it) => it.vars.length && !it.fake);
+            const what = vary && fake ? '色違い・にせもの' : fake ? 'にせもの' : '色違い';
+            t = `${vary ? '全色' : 'すべて'}そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・${what}を含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
             pct = m / marks;
         }
         root.querySelector('#c-bar').style.width = `${pct * 100}%`;
@@ -234,16 +236,16 @@
         tr.classList.toggle('own', all);
         tr.querySelectorAll('button[data-m]').forEach((b) => b.setAttribute('aria-pressed', owned.has(it.marks[b.dataset.m])));
         const vc = tr.querySelector('.vcount');
-        if (vc) vc.textContent = `${n}/${it.marks.length}色`;
+        if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake ? '' : '色'}`;
     }
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
-        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の色">${it.vars.map((v, j) =>
+        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・にせもの' : '色'}">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${CHECK}${esc(v)}</button>`).join('')}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
         const tag = T.cats.length > 1 ? `<span class="tag cat-${it.cat}">${esc(it.catLabel)}</span>` : '';
-        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? '（全色）' : ''}"></td>` +
+        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・にせもの）' : '（全色）') : ''}"></td>` +
             `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
