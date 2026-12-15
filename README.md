@@ -9,7 +9,7 @@ https://arata-a3.github.io/AnimalCrossingGuide/
 - `index.html` ガイド（上から読む説明の文章。3つの決まり、毎日やること、一年の流れ、お金の稼ぎ方、裏技・小技、よくある疑問、用語の説明）
 - `months.html` 月ごとのイベントと、その月に取れる生き物
 - `zukan.html` 図鑑（サカナ80・虫80・海の幸40）
-- `hana.html` 花の交配（青いバラを25%で咲かせる手順）
+- `hana.html` 花の交配（8種類の花の、店の種から作れる色の作り方と、青いバラを25%で咲かせる手順。確率は Satogu の遺伝子の表から計算して確かめた）、`hana.js` 花の種類のタブ
 - `checklist.html` 壁紙・床・ラグ・柵・マイル交換の品・家具・服（色違いごと）・曲・化石・美術品・ハニワ・写真・ポスターのチェックリスト（印は localStorage に名前ごとに保存。書き出し・読み込みでほかの端末へ移せる）。データは `checklist-data.js`（`名前|分類|入手方法`、家具などは後ろに `|種類|色1;色2`。Norviah/animal-crossing のデータ（Ver2.0まで）に、Ver3.0 の追加分（壁紙・床・ラグ・家具・服）を攻略大百科から足して作った）、表示は `checklist.js`。データは `tools/make_checklist_data.py` で作り直せる（Norviah/animal-crossing の `json/data` の JSON を置いたフォルダと、出力先を渡す）
 - `data.js` 生き物・月ごとのイベント・月ごとのポイントのデータ（`名前|売値|場所|時間|出る月` の形）
 - `lists.js` 月ごと・図鑑の表示、`guide.js` ガイドの「一年の流れ」とおすすめ度の星

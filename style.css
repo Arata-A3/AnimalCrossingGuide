@@ -299,3 +299,18 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
 /* 小技・疑問のカードの箱: 広い画面では段組みにする */
 .cardgrid { columns: 440px; column-gap: 14px; }
 .cardgrid > .card { break-inside: avoid; margin: 0 0 14px; }
+
+/* 花の交配のページ */
+.fl.pink { --fl: #ef86ad; } .fl.black { --fl: #4a4a52; } .fl.green { --fl: #5fb548; } .fl.gold { --fl: #d9a92a; }
+.fl.black { border-color: #8a8a90; }
+.ftoc { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+@media (max-width: 480px) { .ftoc { grid-template-columns: repeat(3, 1fr); } .ftoc a { padding: 8px 4px; font-size: .88em; } }
+.fsec > h2 { margin-top: 18px; }
+.seeds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.recipes { list-style: none; padding: 0 !important; margin: 8px 0 0 !important; }
+.recipes > li { padding: 10px 0; border-top: 1px solid var(--line); }
+.recipes > li > p { margin: 4px 0 0; font-size: .9em; color: var(--sub); }
+.recipes .fl { margin-right: 0; }
+.pct { margin-left: 4px; font-weight: 700; font-size: .9em; padding: 0 8px; border-radius: 6px; background: var(--main-soft); color: var(--main); }
+.fl.black .fl-i { filter: drop-shadow(0 0 .7px #d0d0d4) drop-shadow(0 0 .7px #d0d0d4); }
+@media (min-width: 700px) { .recipes .cross { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } }
