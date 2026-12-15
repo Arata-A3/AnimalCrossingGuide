@@ -250,8 +250,8 @@
         const vc = tr.querySelector('.vcount');
         if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake ? '' : '色'}`;
     }
-    // 色違いのボタンの前の丸: カタログの色（2つ）を左右に塗る。印を付けると上にチェックを重ねる
-    const swatch = (c) => (c ? `<span class="sw" aria-hidden="true">${[...c.padEnd(2, c[0])].map((k) => `<i class="c-${k}"></i>`).join('')}${CHECK}</span>` : CHECK);
+    // 色違いのボタンの前の丸: カタログの色（2つ）を左右に塗る（色が無ければ透明の丸）。印を付けると上にチェックを重ねる
+    const swatch = (c) => (c ? `<span class="sw" aria-hidden="true">${[...c.padEnd(2, c[0])].map((k) => `<i class="c-${k}"></i>`).join('')}${CHECK}</span>` : `<span class="sw none" aria-hidden="true">${CHECK}</span>`);
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : '色'}">${it.vars.map((v, j) =>
