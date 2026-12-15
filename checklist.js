@@ -60,7 +60,7 @@
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, marks, fake: l === 'art' && vs.length > 0, catLabel: CATS[l][cat], sub: {} };
+            return { name, cat, note, kind, vars: vs, marks, fake: l === 'art' && vs.length > 0, catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
@@ -69,7 +69,7 @@
         ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort(gameOrder);
         if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; });
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
-        const has = new Set(ITEMS[t.key].map((it) => it.catLabel));
+        const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
         t.cats = [...new Set(t.parts.flatMap(([l]) => Object.values(CATS[l])))].filter((c) => has.has(c));
     });
     const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
@@ -256,7 +256,8 @@
             `<button type="button" data-m="${j}" aria-pressed="false">${CHECK}${esc(v)}</button>`).join('')}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
-        const tag = T.cats.length > 1 ? `<span class="tag cat-${it.cat}">${esc(it.catLabel)}</span>` : '';
+        // 手に入れ方が複数ある品は、全部をタグにする
+        const tag = T.cats.length > 1 ? it.catLabels.map((c) => `<span class="tag">${esc(c)}</span>`).join('') : '';
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}"></td>` +
             `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
@@ -265,7 +266,7 @@
         const q = view.q.trim();
         entries = [];
         cur().forEach((it, i) => {
-            if ((view.cat === 'all' || it.catLabel === view.cat) &&
+            if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
                 (view.show === 'all' || (view.show === 'yes') === hasAll(it)) &&
                 (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) entries.push(i);
         });
