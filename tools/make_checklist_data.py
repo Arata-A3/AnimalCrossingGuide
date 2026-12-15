@@ -2,7 +2,9 @@
 import json, sys
 src, out = sys.argv[1], sys.argv[2]
 load = lambda n: json.load(open(f'{src}/{n}.json', encoding='utf-8'))
-jp = lambda x: x['translations']['jPja']
+# 日本語では同じ名前になる品（おまわりさんが2匹）は、英語名を付けて分ける
+SAME = {"Booker's photo": '（Booker）', "Copper's photo": '（Copper）', "Booker's poster": '（Booker）', "Copper's poster": '（Copper）'}
+jp = lambda x: x['translations']['jPja'] + SAME.get(x['name'], '')
 SEASON = {'cherry-blossom petals': 'さくらの季節（4月上旬）の風船', 'maple leaves': 'もみじの季節（11月中旬～12月上旬）の風船',
   'mushrooms': 'キノコの季節（11月）の風船', 'snowflakes': 'ゆきのけっしょうの季節（12月中旬～2月）の風船',
   'young spring bamboo': 'はるのタケノコの季節（3～5月）の風船', 'summer shells': 'なつのかいがらの季節（6～8月）の風船',
@@ -92,19 +94,206 @@ for sheet in ['Housewares', 'Wallpaper', 'Floors', 'Rugs', 'Recipes', 'Other', '
         if x.get('sourceNotes') and 'Online' in x['sourceNotes'][0]: note += '。Nintendo Switch Online に入っているとき'
         miles.append(f'{n}|{k}|{note}')
 
-names = {}
-for key, L in [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence)]:
+
+# ---- 家具（床置き・小物・壁掛け・天井）。印は色違いごと（模様は数えない）。内装パーツ（柱・しきり）は持ち物にならないので入れない ----
+FISH = {jp(x).replace('　',''): None for x in load('Fish')}
+FISH_EN = {x['name']: jp(x) for x in load('Fish')}
+BAL = dict(SEASON, ornaments='オーナメントの季節（12月）の風船')
+BOOK = 'レシピの本で覚える（タヌキ商店・マイル交換など）'
+RSRC1 = {'All villagers': '住民がDIY中に教えてくれる', 'Celeste': 'フーコ（流れ星の夜）にもらう', 'Snowboy': 'ゆきだるま（12～2月）を上手に作る',
+  'Pascal': 'ラコスケにホタテを渡す', 'Fishing': '釣りでゴミを釣ったときに覚えることがある', 'Nook Miles Redemption': 'マイル交換（タヌポート）',
+  'Tom Nook': 'たぬきちからもらう', 'DIY for Beginners': 'はじめに、たぬきちからもらう', 'Zipper': 'イースター（4月）、ぴょんたろうからもらう',
+  'Daisy Mae': 'ウリからもらう（カブを買った日曜日）', 'Jingle': 'トイデー（12月24日）、ジングルからもらう', 'Jack': 'ハロウィン（10月31日）、パンプキングからもらう',
+  'Brewster': '喫茶店のマスターからもらう', 'Leif': 'レイジからもらう', 'Cozy Turkey Day DIY': 'サンクスギビング（11月）のレシピの本',
+  'Turkey Day Recipes': 'サンクスギビング（11月）のレシピの本', 'Wildest Dreams DIY': BOOK, 'Test Your DIY Skills': BOOK,
+  'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう'}
+def recipe_note2(x):
+    r = x.get('recipe') or {}
+    s = r.get('source') or []
+    t = tuple(s)
+    if t in RSRC and t != ('All villagers',): return RSRC[t]
+    if 'Balloons' in s:
+        se = r.get('seasonEvent') or x.get('seasonEvent') or next((v.get('seasonEvent') for v in x.get('variations', []) if v.get('seasonEvent')), None)
+        return BAL[se] if se in BAL else '風船'
+    out = []
+    for a in s:
+        if a.endswith(' villagers') and a != 'All villagers': out.append(f'{PERS[a[:-len(" villagers")]]}の性格の住民がDIY中に教えてくれる')
+        elif a.startswith('Catching a'): out.append(f'{FISH_EN[a.split(" ", 2)[2]]}を釣ると覚える')
+        else: out.append(RSRC1[a])
+    return '、'.join(out)
+MONTH = {"Hinamatsuri": '3月、ひなまつり', "Mother's Day": '5月、母の日', "Father's Day": '6月、父の日', "Valentine's Day": '2月、バレンタイン',
+  'Obon': '8月、お盆', 'Tanabata': '7月、七夕', "Children's Day": '5月、こどもの日', 'Moon-Viewing Day': '9月、お月見', 'Winter Solstice': '12月、冬至',
+  'Summer Solstice': '6月、夏至', "New Year's Eve": '12月31日', "New Year's Day": '1月、お正月', 'Shōgatsu': '1月、お正月', 'Nanakusa Gayu': '1月、七草がゆ',
+  'Lunar New Year': '1～2月、旧正月', 'Shamrock Day': '3月、セント・パトリックの日', 'Marine Day': '7月、海の日', "April Fools' Day": '4月1日',
+  'Nature Day': '4月、みどりの日', 'π Day': '3月14日', 'Groundhog Day': '2月2日', 'Day of the Dead': '11月はじめ', 'Silvester': '12月31日',
+  'Nochevieja': '12月31日', 'Wedding Season': '6月、ジューンブライド', 'Big Game Celebration': '2月、アメフトの日', 'Prom': 'プロム'}
+def seasonal(x):
+    se = x.get('seasonEvent') or next((v.get('seasonEvent') for v in x.get('variations', []) if v.get('seasonEvent')), '') or ''
+    ev = se.split(' (')[0].split(';')[0]
+    if 'Year of the' in se: return 'たぬきショッピングの季節限定（その年の干支のお正月）'
+    return f'たぬきショッピングの季節限定（{MONTH[ev]}）' if ev in MONTH else 'たぬきショッピングの季節限定'
+MOM_M = {'January': '1月', 'February': '2月', 'March': '3月', 'April': '4月', 'July': '7月', 'August': '8月', 'September': '9月', 'October': '10月'}
+xprice = lambda x: next((v['exchangePrice'] for v in x.get('variations', []) if v.get('exchangePrice')), None) or (x.get('recipe') or {}).get('exchangePrice')
+BREW = '喫茶店のマスターと{}日コーヒーを飲む'
+def furn_src(x):
+    s, notes = x.get('source') or [], ' '.join(x.get('sourceNotes') or [])
+    buy = x.get('buy') if x.get('buy', -1) > 0 else next((v.get('buy') for v in x.get('variations', []) if (v.get('buy') or -1) > 0), -1)
+    out = []
+    for a in s:
+        if a == "Nook's Cranny":
+            where = '改築後のタヌキ商店' if 'upgraded only' in notes else 'タヌキ商店'
+            if 'seasonal slot' in notes: where += 'の季節もの'
+            elif 're-buyable' in notes: where += 'の定番（いつでも買える）'
+            out.append(f'{where}（{buy:,}ベル）' if buy > 0 else where)
+        elif a == 'Crafting': out.append('DIY。レシピ: ' + recipe_note2(x))
+        elif a == 'Cooking': out.append('料理。レシピ: ' + recipe_note2(x))
+        elif a == 'HHP Office': out.append('ハピパラの事務所（ポキで買える）')
+        elif a == 'HHP Café': out.append('ハピパラのカフェ')
+        elif a == 'Flick': out.append('レックスに虫を3匹渡すと模型が届く' if 'insects' in notes else '虫取り大会でレックスと交換')
+        elif a == 'C.J.': out.append('ジャスティンにサカナを3匹渡すと模型が届く' if 'fish' in notes else '釣り大会でジャスティンと交換')
+        elif a == 'Nook Shopping Seasonal': out.append(seasonal(x))
+        elif a == 'Nook Shopping Daily Selection': out.append('たぬきショッピングの日替わり' + ('（Nintendo Switch Online に入っているとき）' if 'Online' in notes else ''))
+        elif a == 'Nook Shopping Promotion':
+            out.append('サンリオのamiiboカードを読み込む' if 'Sanrio' in notes else 'ポケットキャンプと連携して、番号を引き換える' if 'Pocket Camp' in notes
+                       else 'スーパーマリオのコラボ（たぬきショッピング）')
+        elif a == 'Nook Miles Redemption': out.append(f'マイル交換（{x.get("exchangePrice") or xprice(x):,}マイル）')
+        elif a == "Katrina's Cleansing Service": out.append('ハッケミィにお祓いしてもらう')
+        elif a == 'Gulliver': out.append('ジョニーを助けたお礼')
+        elif a == 'Gullivarrr': out.append('ジョニー（海賊）を助けたお礼')
+        elif a == 'Cyrus':
+            pr = x.get('exchangePrice') or xprice(x)
+            out.append(f'ジューンブライド（6月）、ハートのクリスタル{pr}個' if pr else 'ジューンブライド（6月）、リサとカイゾーの撮影を手伝ったお礼')
+        elif a == 'Pavé': out.append('カーニバル（2月）、ジョンにはねを渡す' if 'feathers' not in notes else 'カーニバル（2月）、ジョンに家具を9つもらったあと、にじいろのはねを3つ渡す')
+        elif a == 'Franklin': out.append('サンクスギビング（11月）、フランクリンにレシピを全部作ってもらったお礼' if 'all recipes' in notes else 'サンクスギビング（11月）、フランクリンの頼みを聞く')
+        elif a == 'Mom':
+            m = next((v for k, v in MOM_M.items() if f'in {k} in the Northern' in notes or f'in {k} in both' in notes), '')
+            out.append(f'ママから届く（{m}）' if m else 'ママから届く')
+        elif a == 'Wardell': out.append(f'ハピパラのタクミ（{x.get("exchangePrice") or xprice(x):,}ポキ）')
+        elif a == 'Recycle box': out.append('案内所のリサイクルボックス')
+        elif a == 'Nintendo': out.append('アップデートのときに手紙で届いた')
+        elif a == 'HHA': out.append('ハッピーホームアカデミーの評価のお礼')
+        elif a == 'NookLink': out.append('NookLink（Nintendo Switch Online アプリ）で注文')
+        elif a == 'Birthday': out.append('自分の誕生日にもらう')
+        elif a == 'Brewster': out.append(BREW.format(notes.split(' on ')[1].split(' ')[0]))
+        elif a == 'Blathers': out.append('国際博物館の日（5月）のスタンプラリー')
+        elif a == 'Starting items': out.append('はじめから持っている')
+        elif a == 'All villagers': out.append('ハロウィン（10月31日）に住民とアメを交換')
+        elif a == 'Jingle': out.append('トイデー（12月24日）、ジングルの頼みを聞く')
+        elif a == 'Jack': out.append('ハロウィン（10月31日）、パンプキングからもらう')
+        elif a == 'Dodo Airlines': out.append(f'飛行機で{notes.split("after ")[1].split(" ")[0]}回出かけると届く')
+        elif a == 'Luna': out.append('ゆめみから手紙で届く')
+        elif a == 'Group Stretching': out.append('ラジオ体操に10日参加すると届く')
+        elif a == 'Zipper': out.append('イースター（4月）、ぴょんたろうにタマゴを全種類渡す')
+        elif a == 'Rover': out.append('メーデー（5月）の迷路のごほうび')
+        elif a.startswith('Donating all'):
+            out.append({'bugs': '博物館に虫を全部寄贈する', 'fish': '博物館にサカナを全部寄贈する', 'art': '博物館に美術品を全部寄贈する',
+                        'fossils': '博物館に化石を全部寄贈する', 'sea': '博物館に海の幸を全部寄贈する'}[a.split()[2]])
+        else: raise KeyError(a)
+    if 'Crafting' in s and 'All villagers' in s: out = [o for o in out if not o.startswith('ハロウィン')] if 'candy' in notes or 'lollipop' in notes else out
+    if 'Nintendo' in s and 'Online' not in notes and 'Nook Shopping Daily Selection' in s:
+        out = [o for o in out if not o.startswith('アップデート')] + ['アップデートのときに手紙で届いた']
+    cat = ('shop' if "Nook's Cranny" in s else 'diy' if 'Crafting' in s else 'cook' if 'Cooking' in s
+           else 'hhp' if set(s) <= {'HHP Office', 'HHP Café', 'Wardell'} else 'other')
+    return cat, '。'.join(dict.fromkeys(out))
+def variants(x):
+    vs = []
+    for v in x.get('variations') or []:
+        t = (v.get('variantTranslations') or {}).get('jPja') if v.get('variation') else None
+        if t and t not in vs: vs.append(t)
+    for t in vs: assert ';' not in t and '|' not in t, t
+    return vs
+KINDS = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm', 'Ceiling Decor': 'ceil'}
+furn, VAR = [], {}
+for sheet, kind in KINDS.items():
+    for x in load(sheet):
+        n = jp(x)
+        cat, note = furn_src(x)
+        if x.get('vfx'): note = '動く。' + note
+        vs = variants(x)
+        VAR[n] = vs
+        furn.append(f'{n}|{cat}|{note}|{kind}|{";".join(vs)}')
+
+# ---- 曲・化石・美術品・ポスター・写真・ハニワ ----
+music = []
+for x in load('Music'):
+    n = jp(x)
+    if n.startswith('はずれ'): continue
+    notes = ' '.join(x.get('sourceNotes') or [])
+    if 'Hidden' in notes: music.append(f'{n}|secret|とたけけのライブ（土曜の夜）で曲名をリクエストしたときだけもらえる。売っていない')
+    elif 'birthday' in notes: music.append(f'{n}|secret|自分の誕生日に、とたけけのライブを聴くともらえる。売っていない')
+    elif 'first time' in notes: music.append(f'{n}|secret|とたけけのライブをはじめて聴いたときにもらえる。売っていない')
+    else: music.append(f'{n}|sale|とたけけのライブ（土曜の夜）でリクエストする、またはたぬきショッピングの日替わり（{x["buy"]:,}ベル）')
+fossil = [f'{jp(x)}|fossil|化石を掘って、フータに鑑定してもらう' for x in load('Fossils')]
+art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。{"にせものもある" if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else "にせものはない"}'
+       for x in load('Artwork') if x['genuine']]
+POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはハーヴィの島に呼んだあと',
+               'amiibo': 'たぬきショッピング（1,000ベル）。ハーヴィの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
+poster = []
+for x in load('Posters'):
+    notes = ' '.join(x.get('sourceNotes') or [])
+    k = 'villager' if 'lives in your town' in notes else 'amiibo' if 'amiibo' in notes else 'plain'
+    poster.append(f'{jp(x)}|{"villager" if k == "villager" else "npc"}|{POSTER_NOTE[k]}')
+PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレゼントのお返しなどでもらう'), 'Lottie': ('npc', '特別なキャラの amiibo を使って、ハーヴィの島で撮影する'),
+         'NookLink': ('npc', 'NookLink（Nintendo Switch Online アプリ）で注文'), 'Blathers': ('npc', '喫茶店のマスターと何日もコーヒーを飲む'),
+         'Check Toy Day stockings the day after Toy Day': ('npc', 'トイデーの次の日（12月25日）に靴下を見る'), 'Niko': ('npc', 'ハピパラのニコと仲良くなる'),
+         'Rover': ('npc', 'ラリーと仲良くなる（ゆめみの島など）'), 'Wardell': ('npc', 'ハピパラのタクミと仲良くなる')}
+photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}' for x in load('Photos')]
+gyroid = []
+for x in load('Gyroids'):
+    note = '雨の次の日などに出る「はにわのかけら」を埋めて、雨の日のあとに掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
+    gyroid.append(f'{jp(x)}|{"dig" if x["source"] == ["Dig Spot"] else "other"}|{note}|floor|{";".join(variants(x))}')
+
+# マイル交換の家具にも色違いを付ける（家具のリストと同じ印になる）
+miles = [l + ('|furn|' + ';'.join(VAR[l.split('|')[0]]) if VAR.get(l.split('|')[0]) else '') for l in miles]
+
+# Ver3.0 で増えた家具（攻略大百科 gamepedia.jp/ac-switch/archives/62505・61840・62381・62093・61785 から）。
+# 色違いはどのページにも無いので、1種類1つの印にする。種類（床置き・小物・壁掛け）は名前からの見立て
+HOTEL = 'リゾートホテル（Ver3.0）。ホテルの入り口でホテルクーポン{}枚と交換'
+V3 = [(HOTEL, 'misc', 'ホテルのマグカップ 10,ホテルのスノーグローブ 50,アイスペール 40,カトラリー 40,ガラスピッチャー 60,ねこのぬいぐるみ 120,マグカップシェルフ 150'),
+      (HOTEL, 'wallm', 'ホテルのペナント 15,ホテルのかべかけどけい 30,ホテルのタオルラック 40,かべかけほんだな 100,だいりせきのかべかけどけい 200'),
+      (HOTEL, 'floor', 'まるいクッション 20,オーガスタ 80,パンパスグラス 80,スーツケース 100,はなちょうず 150,シンプルながいとう 300,カラフルランタンのアーチ 400,'
+       'ワイヤーなマガジンラック 100,ワイヤーなランプ 100,ワイヤーなチェア 150,ワイヤーなシェルフ 200,ワイヤーなテーブル 250,'
+       'わふうモダンなついたて 80,わふうモダンなフロアランプ 100,わふうモダンなざいす 150,わふうモダンなかざりだな 200,わふうモダンなベッド 250,'
+       'キッズパーテーション 80,キッズカー 250,キッズシーソー 250,キッズスライダー 300,キッズハウス 400,'
+       'だいりせきのテーブル 300,だいりせきのせんめんだい 450,だいりせきのキッチン 500,だいりせきのだんろ 500'),
+      ('任天堂のコラボ（Ver3.0）。ホテルの条件を満たしたあと、ホテルクーポン{}枚と交換', 'misc',
+       'ウルトラハンド 200,ウルトラマシン 200,ラブテスター 200,Nintendo Switch 2 222,ファミリーコンピュータ 500,NES 500,ディスクシステム 500,'
+       'ゲームボーイ 500,スーパーファミコン 500,Super NES（US） 500,Super NES 500'),
+      (LEGO + '（{}ベル）', 'floor', 'LEGO®アーケードゲーム 3500,LEGO®ウメのはな 2500,LEGO®ソファ 1800,LEGO®だんろ 5000,LEGO®テーブル 2500,'
+       'LEGO®パーテーション 1200,LEGO®ベッド 2800,LEGO®DIYさぎょうだい 2200'),
+      ('ゼルダの伝説のコラボ（Ver3.0）。ゼルダの伝説のamiiboを読み込み、たぬきショッピングで注文（{}ベル）', 'floor',
+       'くちたガーディアン 3000,ゾナウのにんしょうもん 3000,トライフォース 3333,マスターソード 5000,めがみぞう 2500,トリィロッド 13330'),
+      ('ゼルダの伝説のコラボ（Ver3.0）。ゼルダの伝説のamiiboを読み込み、たぬきショッピングで注文（{}ベル）', 'misc',
+       'ハート 350,ハートのうつわ 2000,ひめしずか 700,ようせいのビン 1000,ルピー 350,ときのオカリナ 2500'),
+      ('スプラトゥーンのコラボ（Ver3.0）。スプラトゥーンのamiiboを読み込み、たぬきショッピングで注文（{}ベル）', 'floor',
+       'イカすロッカー 1350,イカのジュークボックス 2000,イカバンカー 1000,カニタンク 2500,マンタローなベンチ 3330,'
+       'フェスかんばん・ひだり 1000,フェスかんばん・まんなか 1000,フェスかんばん・みぎ 1000'),
+      ('スプラトゥーンのコラボ（Ver3.0）。スプラトゥーンのamiiboを読み込み、たぬきショッピングで注文（{}ベル）', 'misc',
+       'きんイクラ 1500,スーパーサザエ 1500,スプラシューター 700')]
+for note, kind, items in V3:
+    for it in items.split(','):
+        n, price = it.rsplit(' ', 1)
+        furn.append(f'{n}|other|{note.format(f"{int(price):,}")}|{kind}|')
+
+LISTS = [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles), ('furn', furn), ('music', music),
+         ('fossil', fossil), ('art', art), ('gyroid', gyroid), ('photo', photo), ('poster', poster)]
+# 印の名前（色違いのある品は「名前（色）」）が、違う品どうしでぶつからないか確かめる
+owner = {}
+for key, L in LISTS:
     for l in L:
-        n = l.split('|')[0]
-        assert n not in names, (n, key, names.get(n))
-        names[n] = key
-js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。\n'
-      '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日に取得。\n'
-      '// Ver3.0 で増えた壁紙・床・ラグは攻略大百科（gamepedia.jp/ac-switch/archives/62505）から足した。\n'
-      '// 同じ名前の品（柵のレシピなど）は、どのリストで印を付けても同じ印になる。\n'
-      'window.ACG_CHECK = {\n' + ''.join(f'  {k}: `\n' + '\n'.join(L) + '\n`,\n' for k, L in
-      [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles)]) + '};\n')
+        f = l.split('|')
+        marks = [f'{f[0]}（{v}）' for v in f[4].split(';')] if len(f) > 4 and f[4] else [f[0]]
+        for m in marks:
+            assert owner.get(m, (key, f[0]))[1] == f[0] or key == 'miles' or owner[m][0] == 'miles', (m, key, owner.get(m))
+            owner[m] = (key, f[0])
+    assert len({l.split('|')[0] for l in L}) == len(L), key
+js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
+      '// 元のデータ: Norviah/animal-crossing（コミュニティのデータシートを JSON にしたもの、Ver2.0 まで）。2026年12月6日・15日に取得。\n'
+      '// Ver3.0 で増えた壁紙・床・ラグ・家具は攻略大百科（gamepedia.jp/ac-switch/archives/62505 など）から足した（家具の色違いは無し）。\n'
+      '// 同じ名前の品（柵のレシピ・マイル交換の家具など）は、どのリストで印を付けても同じ印になる。\n'
+      'window.ACG_CHECK = {\n' + ''.join(f'  {k}: `\n' + '\n'.join(L) + '\n`,\n' for k, L in LISTS) + '};\n')
 open(out, 'w', encoding='utf-8', newline='\n').write(js)
 from collections import Counter
-for k, L in [('wall', wall), ('floor', floor), ('rug', rug), ('fence', fence), ('miles', miles)]:
-    print(k, len(L), dict(Counter(l.split('|')[1] for l in L)))
+for k, L in LISTS:
+    nv = sum(max(1, len(l.split('|')[4].split(';'))) if len(l.split('|')) > 4 and l.split('|')[4] else 1 for l in L)
+    print(k, len(L), 'marks', nv, dict(Counter(l.split('|')[1] for l in L)))
