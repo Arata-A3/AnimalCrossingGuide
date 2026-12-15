@@ -144,9 +144,9 @@ table.checklist tr.own td.name { color: var(--sub); }
 .clist .tag { background: var(--main-soft); color: var(--main); }
 .clist .tag.kd { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
 /* 手に入れ方のタグ: 色相（--h）と鮮やかさ（--s）を手に入れ方ごとのイメージカラーにする */
-.clist .tag[class*="cat-"] { --s: 55%; background: hsl(var(--h) var(--s) 91%); color: hsl(var(--h) var(--s) 30%); }
+.clist .tag[class*="cat-"] { background: hsl(var(--h) var(--s, 55%) 91%); color: hsl(var(--h) var(--s, 55%) 30%); }
 @media (prefers-color-scheme: dark) {
-  .clist .tag[class*="cat-"] { background: hsl(var(--h) calc(var(--s) * .45) 24%); color: hsl(var(--h) var(--s) 76%); }
+  .clist .tag[class*="cat-"] { background: hsl(var(--h) calc(var(--s, 55%) * .45) 24%); color: hsl(var(--h) var(--s, 55%) 76%); }
 }
 .tag.cat-shop, .tag.cat-buy, .tag.cat-sale, .tag.cat-furn { --h: 140; }      /* タヌキ商店: 葉っぱの緑 */
 .tag.cat-hhp { --h: 24; --s: 80%; }                                          /* ハピパラ: 南国のオレンジ */
@@ -166,6 +166,12 @@ table.checklist tr.own td.name { color: var(--sub); }
 .tag.cat-art { --h: 45; --s: 75%; }                                          /* 美術品: 額縁の金 */
 .tag.cat-dig { --h: 15; --s: 50%; }                                          /* ハニワ: 素焼きのれんが色 */
 .tag.cat-other { --h: 50; --s: 8%; }                                         /* イベント・そのほか: 灰色 */
+/* 服のスタイル（枠の色で6種を分ける）と、ことのテーマ（灰色の枠） */
+.clist .tag.sty { background: none; border: 1px solid hsl(var(--h) var(--s, 55%) 50%); color: hsl(var(--h) var(--s, 55%) 32%); }
+.clist .tag.thm { background: none; border: 1px solid var(--line); color: var(--sub); }
+@media (prefers-color-scheme: dark) { .clist .tag.sty { border-color: hsl(var(--h) var(--s, 55%) 60%); color: hsl(var(--h) var(--s, 55%) 76%); } }
+.tag.sty-0 { --h: 210; --s: 12%; } .tag.sty-1 { --h: 335; } .tag.sty-2 { --h: 25; --s: 75%; }
+.tag.sty-3 { --h: 275; --s: 45%; } .tag.sty-4 { --h: 45; --s: 75%; } .tag.sty-5 { --h: 215; --s: 60%; }
 .vars { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
 .vars button { font: inherit; font-size: .78em; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
