@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.12">
+<link rel="stylesheet" href="style.css?v=2.13">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -161,6 +161,25 @@
     </ul>
   </div>
 
+  <h3 style="margin-top:20px" id="t-bluerose">花の交配</h3>
+  <div class="card trick">
+    <h3><span class="lv safe">安定</span>青いバラを25%で咲かせる交配</h3>
+    <p>ふつうのやり方では青いバラは1%前後しか咲きませんが、次の順に掛け合わせると、最後の交配で<b>25%</b>の確率で咲きます。種はタヌキ商店で買えます。<b>島に自生しているバラや離島のバラは遺伝子が違うので使いません。</b>見た目が同じでも中身（遺伝子）が違う花があるので、作った花は別の場所に分けておきます（a・b・c はその区別の印）。</p>
+    <table>
+      <thead><tr><th>手順</th><th>掛け合わせる花</th><th>できる花</th><th>注意</th></tr></thead>
+      <tbody>
+        <tr><td class="name">1. 種まき</td><td>赤・白・黄の種を買って植える</td><td>赤(種)・白(種)・黄(種)</td><td>自生・離島のバラは使わない</td></tr>
+        <tr><td class="name">2.</td><td>赤(種) × 黄(種)<br>白(種) × 白(種)</td><td>オレンジa<br>紫a</td><td>咲いたオレンジ・紫は、どれも目当ての花</td></tr>
+        <tr><td class="name">3.</td><td>紫a × 黄(種)<br>オレンジa × オレンジa</td><td>白a<br>オレンジb</td><td>オレンジaは1本だけで置かず、必ず2本並べる（1本だと同じ花が増えるだけで、オレンジbと見分けられない）</td></tr>
+        <tr><td class="name">4.</td><td>紫a × 白a</td><td>紫b</td><td>紫aも同じくらい咲き、見た目では分からない（次の手順で選ぶ）</td></tr>
+        <tr><td class="name">5.</td><td>オレンジb × 紫b</td><td>オレンジc</td><td>オレンジがいつまでも咲かない組は、紫bが実は紫aか、オレンジbが外れなので、入れ替える</td></tr>
+        <tr><td class="name">6.</td><td>オレンジc × オレンジc</td><td>赤a</td><td>ここで青いバラがまれに直接咲くこともある</td></tr>
+        <tr><td class="name">7.</td><td>赤a × 赤a</td><td>青いバラ</td><td>25%で青いバラが咲く</td></tr>
+      </tbody>
+    </table>
+    <p>オレンジbは、見た目は同じでも手順5でオレンジcを作れるものが3本に1本ほどしかありません。手順5でオレンジが咲いたら、その親の組をそのまま使い続けます。青いバラは1本できれば、水をやって増やせます。</p>
+  </div>
+
   <h3 style="margin-top:20px">お金の小技</h3>
   <div class="card trick" id="t-rock">
     <h3><span class="lv safe">安定</span>お金の岩は、後ろに穴を掘ってからたたく</h3>
@@ -279,18 +298,19 @@
     <ul class="src">
       <li><a href="https://gamepedia.jp/ac-switch/" target="_blank" rel="noopener">攻略大百科（あつ森）</a>の魚・虫・海の幸の図鑑、イベント、金策の記事</li>
       <li>AppMedia の金策の記事</li>
+      <li>青いバラの交配: <a href="https://gamepedia.jp/ac-switch/archives/14541" target="_blank" rel="noopener">攻略大百科の青いバラの記事</a>と、バラの遺伝子の表（<a href="https://aiterusawato.github.io/satogu/acnh/flowers/genotypes.html" target="_blank" rel="noopener">Flower Genotypes</a>）から、各手順で咲く花を計算して確かめた</li>
     </ul>
     <p>2027年のカーニバル（2月8日）・イースター（3月28日）は、ゲームの決まり（イースターは春分の後の最初の満月の次の日曜、カーニバルはその48日前の月曜）から計算した日付です。1時間あたりの稼ぎの目安は、攻略サイトに数値がないため、このページで見積もったものです。</p>
   </div>
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.12</button>
+  <button type="button" id="ver">v2.13</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.12"></script>
+<script src="version-history.js?v=2.13"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="data.js?v=2.12"></script>
-<script src="guide.js?v=2.12"></script>
+<script src="data.js?v=2.13"></script>
+<script src="guide.js?v=2.13"></script>
 </body>
 </html>
