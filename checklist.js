@@ -1,5 +1,5 @@
 // チェックリスト（checklist.html）: 家具・ファッションアイテム・壁紙・床板など（ゲームのカタログと同じ分け方）・DIYレシピ・マイル交換の品に「持っている」の印を付ける。
-// 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに、にせもののある美術品は「名前（本物）」「名前（にせもの）」ごとに印を付ける。
+// 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに、偽物のある美術品は「名前（本物）」「名前（偽物）」ごとに印を付ける。
 // 同じ名前の品（マイル交換の家具など）は、どのタブで付けても同じ印になる。DIYレシピの印は「名前のレシピ」で、作った品とは別。
 // 印は文字列で書き出し・読み込みでき、ほかの端末へ移せる。
 // 同期をつなぐと、印の操作を Cloudflare Worker（worker/）へ送り、つないだ端末どうしで同じ印にする。
@@ -81,6 +81,7 @@
     const OWN_KEY = 'animalCrossingGuide.owned';
     const VIEW_KEY = 'animalCrossingGuide.checkView';
     const MIG_KEY = 'animalCrossingGuide.checkMigrated';
+    const FAKE_KEY = 'animalCrossingGuide.fakeMigrated';
     const owned = new Set();
     function readOwned(obj) {
         const names = Array.isArray(obj) ? obj : Array.isArray(obj && obj.own) ? obj.own
@@ -110,7 +111,18 @@
         if (add.length) saveOwned();
         return add;
     }
-    const migrated = migrate().concat(migrateRecipe());
+    // v2.21 では偽物の印を「名前（にせもの）」で付けていた: 一度だけ「名前（偽物）」に移す
+    function migrateFake() {
+        const add = [];
+        try { if (localStorage.getItem(FAKE_KEY)) return add; } catch (_) { return add; }
+        DATA.art.forEach((it) => {
+            if (it.fake && owned.has(`${it.name}（にせもの）`) && !owned.has(it.marks[1])) { owned.add(it.marks[1]); add.push(it.marks[1]); }
+        });
+        try { localStorage.setItem(FAKE_KEY, '2.22'); } catch (_) {}
+        if (add.length) saveOwned();
+        return add;
+    }
+    const migrated = migrate().concat(migrateRecipe(), migrateFake());
 
     const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
     const view = { tab: 'furn-all', cat: 'all', show: 'all', q: '', lastIn: {} };
@@ -221,7 +233,7 @@
         if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
             const fake = all.some((it) => it.fake), vary = all.some((it) => it.vars.length && !it.fake);
-            const what = vary && fake ? '色違い・にせもの' : fake ? 'にせもの' : '色違い';
+            const what = vary && fake ? '色違い・偽物' : fake ? '偽物' : '色違い';
             t = `${vary ? '全色' : 'すべて'}そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・${what}を含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
             pct = m / marks;
         }
@@ -240,12 +252,12 @@
     }
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
-        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・にせもの' : '色'}">${it.vars.map((v, j) =>
+        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : '色'}">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${CHECK}${esc(v)}</button>`).join('')}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
         const tag = T.cats.length > 1 ? `<span class="tag cat-${it.cat}">${esc(it.catLabel)}</span>` : '';
-        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・にせもの）' : '（全色）') : ''}"></td>` +
+        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}"></td>` +
             `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す

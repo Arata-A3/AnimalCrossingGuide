@@ -236,10 +236,10 @@ for x in load('Music'):
     else: music.append(f'{n}|sale|とたけけのライブ（土曜の夜）でリクエストする、またはたぬきショッピングの日替わり（{x["buy"]:,}ベル）')
 fossil = [f'{jp(x)}|fossil|化石を掘って、フータに鑑定してもらう' for x in load('Fossils')]
 AKIND = {'Housewares': 'floor', 'Miscellaneous': 'misc', 'Wall-mounted': 'wallm'}
-# にせもののある品は、本物とにせものが別にカタログに載るので「本物;にせもの」の2つに分けて印を付ける
+# 偽物のある品は、本物と偽物が別にカタログに載るので「本物;偽物」の2つに分けて印を付ける
 art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。' + (
-           f'にせものも別にカタログに載る|{AKIND[x["category"]]}|本物;にせもの'
-           if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else f'にせものはない|{AKIND[x["category"]]}|')
+           f'偽物も別にカタログに載る|{AKIND[x["category"]]}|本物;偽物'
+           if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else f'偽物はない|{AKIND[x["category"]]}|')
        for x in load('Artwork') if x['genuine']]
 POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはパニーの島に呼んだあと',
                'amiibo': 'たぬきショッピング（1,000ベル）。パニーの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
