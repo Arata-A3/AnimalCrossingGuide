@@ -13,7 +13,8 @@
         wall: INTERIOR, floor: INTERIOR,
         rug: { saharah: 'ローラン', diy: 'DIY', other: 'イベント・そのほか' },
         fence: { miles: 'マイル交換', other: 'イベント・そのほか' },
-        tool: { shop: 'タヌキ商店', diy: 'DIY', raffle: 'つねきちのくじ', other: 'イベント・そのほか' },
+        tool: { shop: 'タヌキ商店', diy: 'DIY', raffle: 'いなりくじ', other: 'イベント・そのほか' },
+        kuji: { fw: '花火大会', plaza: 'パニーの島の広場' },
         miles: { furn: '家具・内装', recipe: 'DIYレシピ', book: '本・ライセンス・アプリ', wear: '服・持ち物' },
         furn: { shop: 'タヌキ商店', diy: 'DIY', cook: '料理', hhp: 'ハピパラ', other: 'イベント・そのほか' },
         wear: { able: 'エイブルシスターズ', kicks: 'シャンク', shop: 'タヌキ商店', diy: 'DIY', other: 'イベント・そのほか' },
@@ -39,7 +40,8 @@
         { key: 'interior', label: '壁紙・床板など', all: true, tabs: listTabs('', [['tool', 'どうぐ・グッズ'], ['fence', 'さく'], ['wall', 'かべがみ'],
             ['floor', 'ゆかいた'], ['rug', 'ラグ'], ['fossil', 'かせき'], ['music', 'ミュージック']]) },
         { key: 'recipe', label: 'DIYレシピ', all: true, tabs: kindTabs('recipe', ['recipe'], RECIPE_KINDS) },
-        { key: 'collect', label: '集めるもの', tabs: listTabs('c-', [['art', '美術品'], ['photo', '写真'], ['poster', 'ポスター'], ['gyroid', 'ハニワ']]) },
+        { key: 'collect', label: '集めるもの', tabs: listTabs('c-', [['art', '美術品'], ['photo', '写真'], ['poster', 'ポスター'], ['gyroid', 'ハニワ']]).concat(
+            [{ key: 'c-kuji-fw', label: 'いなりくじ（花火大会）', parts: [['kuji', 'fw']] }, { key: 'c-kuji-plaza', label: 'いなりくじ（パニーの広場）', parts: [['kuji', 'plaza']] }]) },
         { key: 'miles', label: 'マイル交換', tabs: listTabs('', [['miles', 'マイル交換']]) },
     ];
     GROUPS.forEach((g) => {
@@ -60,18 +62,20 @@
     const DATA = {};
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
+            // いなりくじは7番目が景品の番号（服はスタイル）
             const [name, cat, note, kind, vars, cols, sty, thm] = line.split('|');
+            const no = l === 'kuji' ? Number(sty) : 0;
             const vs = vars ? vars.split(';') : [];
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: tagList(sty, 'sty'), thm: tagList(thm, 'thm'), marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
-        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort(gameOrder);
+        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || gameOrder(a, b));
         if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; });
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
         const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
@@ -272,7 +276,7 @@
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}"></td>` +
-            `<td class="name"><div class="nm">${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
+            `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
     function renderRows() {

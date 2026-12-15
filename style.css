@@ -218,6 +218,7 @@ table.checklist tr.own td.name { color: var(--sub); }
 table.checklist td { padding-top: 5px; padding-bottom: 5px; }
 table.checklist td.ck, table.checklist th.ck { width: 2.6em; }
 table.checklist td.name .nm { font-weight: 700; }
+table.checklist td.name .nm .no { display: inline-block; min-width: 2.8em; margin-right: .3em; color: var(--sub); font-variant-numeric: tabular-nums; }
 table.checklist td.name small { display: block; font-size: .78em; color: var(--sub); line-height: 1.4; }
 /* スマホ・タブレット: メニューは包みを無くして、絞り込みの段だけ画面の上に残す */
 .cside { display: contents; }
