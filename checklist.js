@@ -1,4 +1,4 @@
-// チェックリスト（checklist.html）: 家具・ファッションアイテム・壁紙・床板など（ゲームのカタログと同じ分け方）・DIYレシピ・マイル交換の品に「持っている」の印を付ける。
+// チェックリスト（checklist.html）: 家具・ファッションアイテム・壁紙・床板など（ゲームのカタログと同じ分け方）・DIYレシピ・マイル交換の品・生き物に「持っている」の印を付ける。
 // 印は名前ごとにこの端末（localStorage）に保存する。色違いのある品は「名前（色）」ごとに、偽物のある美術品は「名前（本物）」「名前（偽物）」ごとに印を付ける。
 // 同じ名前の品（マイル交換の家具など）は、どのタブで付けても同じ印になる。DIYレシピの印は「名前のレシピ」で、作った品とは別。
 // 印は文字列で書き出し・読み込みでき、ほかの端末へ移せる。
@@ -16,6 +16,7 @@
         tool: { shop: 'タヌキ商店', diy: 'DIY', raffle: 'いなりくじ', other: 'イベント・そのほか' },
         kuji: { fw: '花火大会', plaza: 'パニーの島の広場' },
         miles: { furn: '家具・内装', recipe: 'DIYレシピ', book: '本・ライセンス・アプリ', wear: '服・持ち物' },
+        zukan: { z: '生き物' },
         furn: { shop: 'タヌキ商店', diy: 'DIY', cook: '料理', hhp: 'ハピパラ', other: 'イベント・そのほか' },
         wear: { able: 'エイブルシスターズ', kicks: 'シャンク', shop: 'タヌキ商店', diy: 'DIY', other: 'イベント・そのほか' },
         recipe: { villager: '住民のDIY', balloon: '風船', bottle: '浜辺のビン', celeste: 'フーコ', buy: '買う・本', other: 'イベント・そのほか' },
@@ -43,6 +44,7 @@
         { key: 'collect', label: '集めるもの', tabs: listTabs('c-', [['art', '美術品'], ['photo', '写真'], ['poster', 'ポスター'], ['gyroid', 'ハニワ']]).concat(
             [{ key: 'c-kuji-fw', label: 'いなりくじ（花火大会）', parts: [['kuji', 'fw']] }, { key: 'c-kuji-plaza', label: 'いなりくじ（パニーの広場）', parts: [['kuji', 'plaza']] }]) },
         { key: 'miles', label: 'マイル交換', tabs: listTabs('', [['miles', 'マイル交換']]) },
+        { key: 'zukan', label: '生き物', all: true, tabs: kindTabs('zukan', ['zukan'], { fish: 'サカナ', bug: '虫', sea: '海の幸' }) },
     ];
     GROUPS.forEach((g) => {
         if (g.all) g.tabs.unshift({ key: `${g.key}-all`, label: 'ぜんぶ', all: true, parts: g.tabs.flatMap((t) => t.parts) });
@@ -59,6 +61,15 @@
         thm: ['デイリー', 'お仕事', 'パーティー', 'フォーマル', 'バカンス', 'リラックス', 'アウトドア', 'スポーツ', 'ステージ', 'メルヘン', 'ホラー'] };
     const TAGWORD = { sty: 'スタイル', thm: 'テーマ' };
     const tagList = (s, k) => (s ? s.split(',').sort((a, b) => TAGS[k].indexOf(a) - TAGS[k].indexOf(b)) : []);
+    // 生き物（data.js）: 図鑑と同じ「名前（つかまえた）」「名前（寄贈）」の印。説明は場所・時間・出る月・売値
+    const RAW = window.ACG_DATA ? window.ACG_DATA.RAW : {};
+    window.ACG_CHECK.zukan = Object.entries(RAW).flatMap(([kind, text]) => text.trim().split('\n').map((line) => {
+        const [name, price, place, time, months] = line.split('|');
+        const where = kind === 'sea' ? '潜る' : place.split('/')[0];
+        const tm = time === '終日' ? '一日中' : time.split('・').map((x) => x.replace('-', '～') + '時').join('・');
+        const mo = months === '通年' ? '一年中' : months.split('・').map((x) => x.replace('-', '～') + '月').join('・');
+        return `${name}|z|${where}　${tm}　出る月: ${mo}　${Number(price).toLocaleString()}ベル|${kind}|つかまえた;寄贈`;
+    })).join('\n');
     const DATA = {};
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
@@ -69,7 +80,7 @@
             // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
             const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
@@ -83,10 +94,7 @@
         // 服のスタイル・テーマの選択肢は、決まった順（そのタブにある品のものだけ）
         t.tags = Object.fromEntries(Object.entries(TAGS).map(([k, all]) => { const h = new Set(ITEMS[t.key].flatMap((it) => it[k])); return [k, all.filter((c) => h.has(c))]; }));
     });
-    // 図鑑（data.js）の生き物の印も、つなぐとき・書き出すときに含める
     const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
-    if (window.ACG_DATA) Object.values(window.ACG_DATA.RAW).forEach((text) => text.trim().split('\n')
-        .forEach((line) => window.ACGMarks.creatureMarks(line.split('|')[0]).forEach((m) => ALL_NAMES.add(m))));
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
     const hasAll = (it) => ownN(it) === it.marks.length;
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -160,8 +168,6 @@
     const GRP_HUE = { furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215 };
     const grpIcon = (k) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GRP_ICON[k]}</svg>`;
     const grpInner = (k, label) => `${grpIcon(k)}<span class="gl">${label}<small data-gn="${k}"></small></span><b class="gp" data-gp="${k}"></b><i class="gf" data-gf="${k}" aria-hidden="true"></i>`;
-    // 生き物（図鑑の「寄贈」の印）。ボタンは図鑑のページへのリンク
-    const CREATURE_NAMES = window.ACG_DATA ? Object.values(window.ACG_DATA.RAW).flatMap((text) => text.trim().split('\n').map((line) => line.split('|')[0])) : [];
     function renderGroups() {
         const set = (k, n, all) => {
             const pct = all ? Math.floor(n / all * 100) : 0;
@@ -172,7 +178,6 @@
             root.querySelector(`[data-gf="${k}"]`).style.width = `${all ? n / all * 100 : 0}%`;
         };
         GROUPS.forEach((g) => { const its = groupItems(g); set(g.key, its.filter(hasAll).length, its.length); });
-        if (CREATURE_NAMES.length) set('zukan', CREATURE_NAMES.filter((n) => owned.has(window.ACGMarks.creatureMarks(n)[1])).length, CREATURE_NAMES.length);
     }
     let entries = [], rendered = 0, io = null;
 
@@ -183,8 +188,7 @@
         root.innerHTML = `
   <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類（数はそろった種類 / 全部の種類）">${GROUPS.map((g) =>
-            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label)}</button>`).join('')}${CREATURE_NAMES.length
-            ? `<a href="zukan.html" style="--h:${GRP_HUE.zukan}" title="図鑑で付けた「寄贈」の印の数。押すと図鑑を開きます">${grpInner('zukan', '生き物の寄贈')}</a>` : ''}</div>
+            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label)}</button>`).join('')}</div>
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
   <div class="cbar" id="c-bar-wrap">
@@ -239,7 +243,11 @@
             if (!b) return;
             const tr = b.closest('tr');
             const it = cur()[tr.querySelector('input').dataset.i];
-            setMark(it.marks[b.dataset.m], !owned.has(it.marks[b.dataset.m]));
+            const j = +b.dataset.m, on = !owned.has(it.marks[j]);
+            setMark(it.marks[j], on);
+            // 生き物: 寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる（図鑑と同じ）
+            if (it.crit && j === 1 && on) setMark(it.marks[0], true);
+            if (it.crit && j === 0 && !on) setMark(it.marks[1], false);
             after(tr, it);
         });
         // 下のほうまでスクロールしたら続きを出す
@@ -266,7 +274,10 @@
         let t = `${n.toLocaleString()} / ${all.length.toLocaleString()}種類`;
         const marks = all.reduce((a, it) => a + it.marks.length, 0);
         let pct = all.length ? n / all.length : 0;
-        if (marks > all.length) {
+        if (all.some((it) => it.crit)) {
+            const n0 = all.filter((it) => owned.has(it.marks[0])).length;
+            t = `寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`;
+        } else if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
             const fake = all.some((it) => it.fake), vary = all.some((it) => it.vars.length && !it.fake);
             const what = vary && fake ? '色違い・偽物' : fake ? '偽物' : '色違い';
@@ -285,13 +296,13 @@
         tr.classList.toggle('own', all);
         tr.querySelectorAll('button[data-m]').forEach((b) => b.setAttribute('aria-pressed', owned.has(it.marks[b.dataset.m])));
         const vc = tr.querySelector('.vcount');
-        if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake ? '' : '色'}`;
+        if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake || it.crit ? '' : '色'}`;
     }
     // 色違いのボタンの前の丸: カタログの色（2つ）を左右に塗る（色が無ければ透明の丸）。印を付けると上にチェックを重ねる
     const swatch = (c) => (c ? `<span class="sw" aria-hidden="true">${[...c.padEnd(2, c[0])].map((k) => `<i class="c-${k}"></i>`).join('')}${CHECK}</span>` : `<span class="sw none" aria-hidden="true">${CHECK}</span>`);
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
-        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : '色'}">${it.vars.map((v, j) =>
+        const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : it.crit ? '印' : '色'}">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
@@ -299,7 +310,7 @@
         const tag = (T.cats.length > 1 ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
-        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}"></td>` +
+        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}`}"></td>` +
             `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
