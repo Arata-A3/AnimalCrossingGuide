@@ -113,7 +113,7 @@ function initSections() {
 
 // ---- 今日 ----
 // 毎日やることの印は日ごとに付け直す。ゲームの1日は朝5時に変わるので、5時より前は前の日として扱う。
-const DAILY_KEY = 'animalCrossingGuide.daily';
+const DAILY_KEY = 'animalCrossingGuide.daily'; // v2.36 の保存（この端末だけ）
 // g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: 昼までだけ出す
 const DAILY_GROUPS = { money: 'お金', get: 'もらう・拾う', island: '島のこと' };
 const DAILY = [
@@ -126,11 +126,9 @@ const DAILY = [
     { g: 'money', id: 'kogaku', t: '高額買取品', s: 'タヌキ商店で2倍の品を見る', p: '<path d="M4 9h16l-1.5 11h-13Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2M10 14h4"/>' },
     { g: 'get', id: 'tree', t: '木をゆする', s: '家具が1日2つ落ちる', p: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M9 21h6M3 6l1.5 1M21 6l-1.5 1"/>' },
     { g: 'get', id: 'bottle', t: 'メッセージボトル', s: '浜辺に1本。DIYレシピ', p: '<path d="M10 3h4v4l2 3v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10l2-3Z"/><path d="M8 13h8"/>' },
-    { g: 'get', id: 'balloon', t: '風船', s: 'パチンコで落としてプレゼント', p: '<path d="M12 3a5.5 6 0 0 1 5.5 6c0 3.5-3 6.5-5.5 6.5S6.5 12.5 6.5 9A5.5 6 0 0 1 12 3Z"/><path d="M12 15.5 11 17h2l-1 1.5c-1 1.5 1 2 0 3.5"/>' },
     { g: 'get', id: 'login', t: 'タヌポート', s: 'ログインでマイル。続けるほど増える', p: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/>' },
     { g: 'get', id: 'milesplus', t: 'マイレージ+', s: '最初の5つはマイル2倍', p: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/>' },
     { g: 'island', id: 'villager', t: '住民と話す', s: '頼みごとやプレゼントがある', p: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>' },
-    { g: 'island', id: 'visitor', t: '広場の訪問者', s: 'ローラン・つねきち・レックスなど', p: '<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/>' },
     { g: 'island', id: 'stones', t: '岩の素材', s: '6つの岩から石・鉄鉱石・粘土', p: '<path d="M4 18l3-8 6-3 6 4 1 7Z"/><path d="M9 12l3 2 4-2"/>' },
     { g: 'island', id: 'wood', t: '木を切る', s: '1本から木材3つ', p: '<path d="M14 4 20 10M4 20l10-10M14 4l-4 4 6 6 4-4"/>' },
     { g: 'island', id: 'water', t: '花に水', s: '交配した子が咲く', p: '<path d="M4 11h11l3-3M15 11v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6M20 6l1-1M19 10l2 1"/>' },
@@ -148,8 +146,27 @@ function initToday() {
         const d = new Date(Date.now() - 5 * 3600e3);
         return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd: d.getDay() };
     }
+    // 印は図鑑・チェックと同じ保存先（marks.js）に「毎日 日付 項目」の名前で置き、同期でほかの端末とそろえる
+    const M = window.ACGMarks;
+    const P = M.DAILY_PREFIX;
+    const markName = (key, id) => `${P}${key} ${id}`;
+    const push = (n, on) => { if (M.sync) M.sync.push(n, on); };
+    // v2.36 の、この端末だけの保存から移す
+    try {
+        const v = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+        if (v && v.day === gameDay().key) v.done.forEach((id) => { const n = markName(v.day, id); if (!M.owned.has(n)) { M.owned.add(n); push(n, true); } });
+        localStorage.removeItem(DAILY_KEY);
+        M.saveOwned();
+    } catch (_) {}
+    // 前の日までの印を外す（保存先に残り続けないように）
+    function dropOld(key) {
+        let changed = false;
+        [...M.owned].forEach((n) => { if (n.startsWith(P) && !n.startsWith(markName(key, ''))) { M.owned.delete(n); push(n, false); changed = true; } });
+        if (changed) M.saveOwned();
+    }
     function readDone(key) {
-        try { const v = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}'); return new Set(v.day === key ? v.done : []); } catch (_) { return new Set(); }
+        dropOld(key);
+        return new Set(DAILY.map((x) => x.id).filter((id) => M.owned.has(markName(key, id))));
     }
 
     function renderHead() {
@@ -168,11 +185,13 @@ function initToday() {
     dailyEl.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-id]');
         if (!b) return;
-        const day = gameDay(), done = readDone(day.key);
-        if (done.has(b.dataset.id)) done.delete(b.dataset.id); else done.add(b.dataset.id);
-        try { localStorage.setItem(DAILY_KEY, JSON.stringify({ day: day.key, done: [...done] })); } catch (_) {}
+        const day = gameDay(), n = markName(day.key, b.dataset.id), on = !M.owned.has(n);
+        if (on) M.owned.add(n); else M.owned.delete(n);
+        M.saveOwned();
+        push(n, on);
         renderDaily();
     });
+    document.addEventListener('acg-marks', () => renderDaily());
 
     function renderEvents() {
         const D = window.ACG_DATA, today = dayStart(new Date()), m = today.getMonth() + 1;

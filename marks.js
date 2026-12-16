@@ -15,6 +15,8 @@ window.ACGMarks = (function () {
 
     // 図鑑の生き物の印の名前
     const creatureMarks = (name) => [`${name}（つかまえた）`, `${name}（寄贈）`];
+    // 毎日やることの印の名前の頭（「毎日 2026-12-17 rock」の形。日付はゲームの1日）
+    const DAILY_PREFIX = '毎日 ';
 
     // ---- 同期（PC とスマホで印をそろえる） ----
     // 操作は、まずこの端末に保存してから queue に積み、少し待ってまとめて Worker へ送る。
@@ -199,5 +201,5 @@ window.ACGMarks = (function () {
         return { push, init };
     }
 
-    return { owned, readOwned, saveOwned, creatureMarks, createSync };
+    return { owned, readOwned, saveOwned, creatureMarks, DAILY_PREFIX, createSync };
 })();
