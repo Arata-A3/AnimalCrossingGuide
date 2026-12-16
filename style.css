@@ -123,6 +123,7 @@ ul.todo li:last-child { border-bottom: none; }
 .tag.end { background: var(--ng-soft); color: var(--ng); }
 .tag.new { background: var(--ok-soft); color: var(--ok); }
 .tag.top { background: var(--warn-soft); color: var(--warn); }
+.tag.now { background: var(--sea-soft); color: var(--sea); }
 .tag.kind-fish { background: var(--ok-soft); color: var(--ok); }
 .tag.kind-bug { background: var(--main-soft); color: var(--main); }
 .tag.kind-sea { background: var(--sea-soft); color: var(--sea); }

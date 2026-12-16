@@ -43,13 +43,59 @@
             monthsText: fmtMonths(months), months: parseMonths(months), note };
     }));
 
+    // ---- 印 ----
+    // 「つかまえた」「寄贈」の印は marks.js（チェックリストと同じ保存先・同期）。寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる
+    const M = window.ACGMarks;
+    const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    const MARK_LABEL = ['つかまえた', '寄贈'];
+    const markOf = (c, i) => M.creatureMarks(c.name)[i];
+    const has = (c, i) => M.owned.has(markOf(c, i));
+    function marksHtml(c) {
+        return `<div class="vars" role="group" aria-label="${c.name}の印">${MARK_LABEL.map((t, i) =>
+            `<button type="button" data-k="${i}" aria-pressed="${has(c, i)}"><span class="sw none" aria-hidden="true">${CHECK}</span>${t}</button>`).join('')}</div>`;
+    }
+
+    // 印のボタンを押したとき: 押した行は、条件に合わなくなってもその場では消さない（次に条件を変えたときに消える）
+    let sync = null;
+    const byName = Object.fromEntries(CREATURES.map((c) => [c.name, c]));
+    function setMark(c, i, on) {
+        const m = markOf(c, i);
+        if (M.owned.has(m) === on) return;
+        if (on) M.owned.add(m); else M.owned.delete(m);
+        sync.push(m, on);
+    }
+    function bindMarks(el, after) {
+        el.addEventListener('click', (ev) => {
+            const b = ev.target.closest('button[data-k]');
+            if (!b) return;
+            const tr = b.closest('tr'), c = byName[tr.dataset.name], i = +b.dataset.k, on = !has(c, i);
+            setMark(c, i, on);
+            if (i === 1 && on) setMark(c, 0, true);
+            if (i === 0 && !on) setMark(c, 1, false);
+            M.saveOwned();
+            tr.querySelectorAll('button[data-k]').forEach((x) => x.setAttribute('aria-pressed', has(c, +x.dataset.k)));
+            after();
+        });
+    }
+    // 同期: ほかの端末の印を読んだら rerender で出し直す
+    function startSync(rerender) {
+        sync = M.createSync({ allNames: new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name))), migrate: () => [], onChange: rerender });
+        sync.init();
+    }
+    // 時が変わったら呼ぶ（「今の時間」の絞り込み・「今いる」の印を出し直す）
+    function everyHour(fn) {
+        let hour = new Date().getHours();
+        setInterval(() => { const h = new Date().getHours(); if (h !== hour) { hour = h; if (document.visibilityState === 'visible') fn(); } }, 30000);
+    }
+    const markFilter = (c) => !M || view.mark === 'all' || !has(c, view.mark === 'caught' ? 0 : 1);
+
     const SORTS = {
         'price-desc': (a, b) => b.price - a.price || a.name.localeCompare(b.name, 'ja'),
         'price-asc': (a, b) => a.price - b.price || a.name.localeCompare(b.name, 'ja'),
         name: (a, b) => a.name.localeCompare(b.name, 'ja'),
     };
     const KEY = 'animalCrossingGuide.view';
-    const view = { sort: 'price-desc', min: 0, kind: 'all', when: 'all', mark: 'all', q: '' };
+    const view = { sort: 'price-desc', min: 0, kind: 'all', when: 'all', mark: 'all', monthNow: false, q: '' };
     try {
         const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
         if (saved.onlyNow && !saved.when) saved.when = 'month'; // v2.31 までは「今月取れるものだけ」のチェック
@@ -58,14 +104,17 @@
     } catch (_) {}
     const saveView = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
 
-    function controls(full) {
+    // full: 図鑑の項目も出す。nowBox: 「今の時間に取れるものだけ」のチェックを出す（月ごとで今月を開いているとき）
+    function controls(full, nowBox) {
+        const markSelect = () => (M ? `<label>印<select data-v="mark">${opt('all', view.mark, 'すべて')}${opt('caught', view.mark, 'まだつかまえていない')}${opt('donated', view.mark, 'まだ寄贈していない')}</select></label>` : '');
         const opt = (v, cur, t) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
         return `<div class="controls">
     <label>並べ順<select data-v="sort">${opt('price-desc', view.sort, '値段の高い順')}${opt('price-asc', view.sort, '値段の安い順')}${opt('name', view.sort, '名前順')}</select></label>
     <label>値段<select data-v="min">${opt(0, view.min, 'すべて')}${opt(1000, view.min, '1,000ベル以上')}${opt(3000, view.min, '3,000ベル以上')}${opt(8000, view.min, '8,000ベル以上')}</select></label>
+    ${full ? '' : `${nowBox ? `<label class="chk"><input type="checkbox" data-v="monthNow"${view.monthNow ? ' checked' : ''}>今の時間に取れるものだけ</label>` : ''}${markSelect()}`}
     ${full ? `<label>種類<select data-v="kind">${opt('all', view.kind, 'すべて')}${opt('fish', view.kind, 'サカナ')}${opt('bug', view.kind, '虫')}${opt('sea', view.kind, '海の幸')}</select></label>
     <label>いつ<select data-v="when">${opt('all', view.when, 'いつでも')}${opt('month', view.when, '今月取れる')}${opt('now', view.when, '今の時間に取れる')}</select></label>
-    ${M ? `<label>印<select data-v="mark">${opt('all', view.mark, 'すべて')}${opt('caught', view.mark, 'まだつかまえていない')}${opt('donated', view.mark, 'まだ寄贈していない')}</select></label>` : ''}
+    ${markSelect()}
     <label>名前<input type="search" data-v="q" value="${view.q}" placeholder="さがす"></label>` : ''}
   </div>`;
     }
@@ -96,21 +145,23 @@
         function table(kind, m) {
             const avail = CREATURES.filter((c) => c.kind === kind && c.months.includes(m));
             const top = avail.filter((c) => c.price >= 8000).sort(SORTS['price-desc']).slice(0, 3).map((c) => c.name);
-            const rows = avail.filter((c) => c.price >= view.min).sort(SORTS[view.sort]);
+            const now = m === thisMonth;
+            const rows = avail.filter((c) => c.price >= view.min && (!now || !view.monthNow || isNow(c)) && markFilter(c)).sort(SORTS[view.sort]);
             if (!rows.length) return '<p class="empty">この条件に合うものはありません。</p>';
             return '<table class="life"><thead><tr><th>名前</th><th>場所と時間</th><th class="r">売値（ベル）</th></tr></thead><tbody>' +
                 rows.map((c) => {
                     const tags = [];
+                    if (now && !view.monthNow && isNow(c)) tags.push('<span class="tag now">今いる</span>');
                     if (top.includes(c.name)) tags.push('<span class="tag top">優先</span>');
                     if (c.months.length < 12 && !c.months.includes(next(m))) tags.push('<span class="tag end">今月まで</span>');
                     if (c.months.length < 12 && !c.months.includes(prev(m))) tags.push('<span class="tag new">今月から</span>');
-                    return rowHtml(c, tags.join(''), false);
+                    return rowHtml(c, tags.join(''), false, M ? marksHtml(c) : '');
                 }).join('') + '</tbody></table>';
         }
 
         function render() {
             const m = selected;
-            const count = (k) => CREATURES.filter((c) => c.kind === k && c.months.includes(m)).length;
+            const count = (k) => CREATURES.filter((c) => c.kind === k && c.months.includes(m)).length + `種類<span class="done" data-kind="${k}"></span>`;
             const ev = D.EVENTS[m].map(([w, t]) => `<li><span class="when">${w}</span><span>${t}</span></li>`).join('');
             root.innerHTML = `
   <div class="months" role="group" aria-label="月を選ぶ">${ALL.map((x) => `<button type="button" data-m="${x}" class="${x === m ? 'on' : ''} ${x === thisMonth ? 'now' : ''}" aria-pressed="${x === m}">${x}月</button>`).join('')}</div>
@@ -119,33 +170,32 @@
   <h2>${icon('flag')}${m}月のイベント・やること</h2>
   <div class="card"><ul class="todo">${ev}<li><span class="when">一年中</span><span>${D.ALWAYS}</span></li></ul></div>
   <h2>${m}月に取れるもの</h2>
-  ${controls(false)}
-  <div class="card cat cat-fish"><h3>${icon('fish')}サカナ（${count('fish')}種類）</h3>${table('fish', m)}</div>
-  <div class="card cat cat-bug"><h3>${icon('bug')}虫（${count('bug')}種類）</h3>${table('bug', m)}</div>
-  <div class="card cat cat-sea"><h3>${icon('shell')}海の幸（潜って取る。${count('sea')}種類）</h3>${table('sea', m)}</div>
-  <p class="mnote">「優先」は売値が 8,000ベル以上のうち高い3つ。「今月まで」は来月から出なくなるもの、「今月から」は今月から出始めるもの。「1.5倍で」はレックス（虫）・ジャスティン（サカナ）に売ったときの値段です。海の幸は2人に売れないので出していません。</p>`;
+  ${controls(false, m === thisMonth)}
+  <div class="card cat cat-fish"><h3>${icon('fish')}サカナ（${count('fish')}）</h3>${table('fish', m)}</div>
+  <div class="card cat cat-bug"><h3>${icon('bug')}虫（${count('bug')}）</h3>${table('bug', m)}</div>
+  <div class="card cat cat-sea"><h3>${icon('shell')}海の幸（潜って取る。${count('sea')}）</h3>${table('sea', m)}</div>
+  <p class="mnote">「優先」は売値が 8,000ベル以上のうち高い3つ。「今月まで」は来月から出なくなるもの、「今月から」は今月から出始めるもの。${m === thisMonth ? '「今いる」は今の時間に出ているもの。' : ''}「1.5倍で」はレックス（虫）・ジャスティン（サカナ）に売ったときの値段です。海の幸は2人に売れないので出していません。</p>`;
             root.querySelectorAll('.months button').forEach((b) => b.addEventListener('click', () => {
                 selected = +b.dataset.m;
                 history.replaceState(null, '', '#m' + selected);
                 render();
             }));
             bindControls(root, render);
+            renderDone();
         }
+        // 見出しの「・寄贈 何」
+        function renderDone() {
+            if (!M) return;
+            root.querySelectorAll('.done').forEach((el) => {
+                el.textContent = `・寄贈 ${CREATURES.filter((c) => c.kind === el.dataset.kind && c.months.includes(selected) && has(c, 1)).length}`;
+            });
+        }
+        if (M) { bindMarks(root, renderDone); startSync(render); }
+        everyHour(() => { if (selected === thisMonth) render(); });
         render();
     }
 
     // ---- 図鑑 ----
-    // 「つかまえた」「寄贈した」の印は marks.js（チェックリストと同じ保存先・同期）。寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる
-    const M = window.ACGMarks;
-    const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-    const MARK_LABEL = ['つかまえた', '寄贈'];
-    const markOf = (c, i) => M.creatureMarks(c.name)[i];
-    const has = (c, i) => M.owned.has(markOf(c, i));
-    function marksHtml(c) {
-        return `<div class="vars" role="group" aria-label="${c.name}の印">${MARK_LABEL.map((t, i) =>
-            `<button type="button" data-k="${i}" aria-pressed="${has(c, i)}"><span class="sw none" aria-hidden="true">${CHECK}</span>${t}</button>`).join('')}</div>`;
-    }
-
     function renderZukanPage(root) {
         root.innerHTML = `${controls(true)}${M ? '<div class="progress"><div class="bar"><span id="z-bar"></span></div><p id="z-prog"></p></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
         const rowsEl = root.querySelector('#z-rows');
@@ -161,41 +211,17 @@
             const q = view.q.trim();
             const rows = ofKind().filter((c) => c.price >= view.min &&
                 (view.when === 'all' || (view.when === 'now' ? isNow(c) : c.months.includes(thisMonth))) &&
-                (!M || view.mark === 'all' || !has(c, view.mark === 'caught' ? 0 : 1)) &&
+                markFilter(c) &&
                 (!q || c.name.includes(q))).sort(SORTS[view.sort]);
             countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
-                (isNow(c) ? '<span class="tag top">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
+                (isNow(c) ? '<span class="tag now">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
                 : '<tr><td colspan="3" class="empty">この条件に合うものはありません。</td></tr>';
             renderProgress();
         }
         bindControls(root, render);
-        if (M) {
-            const byName = Object.fromEntries(CREATURES.map((c) => [c.name, c]));
-            const sync = M.createSync({ allNames: new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name))), migrate: () => [], onChange: render });
-            const set = (c, i, on) => {
-                const m = markOf(c, i);
-                if (M.owned.has(m) === on) return;
-                if (on) M.owned.add(m); else M.owned.delete(m);
-                sync.push(m, on);
-            };
-            // 押した行は、条件に合わなくなってもその場では消さない（次に条件を変えたときに消える）
-            rowsEl.addEventListener('click', (ev) => {
-                const b = ev.target.closest('button[data-k]');
-                if (!b) return;
-                const tr = b.closest('tr'), c = byName[tr.dataset.name], i = +b.dataset.k, on = !has(c, i);
-                set(c, i, on);
-                if (i === 1 && on) set(c, 0, true);
-                if (i === 0 && !on) set(c, 1, false);
-                M.saveOwned();
-                tr.querySelectorAll('button[data-k]').forEach((x) => x.setAttribute('aria-pressed', has(c, +x.dataset.k)));
-                renderProgress();
-            });
-            sync.init();
-        }
-        // 「今の時間に取れる」は、時が変わったら出し直す
-        let hour = new Date().getHours();
-        setInterval(() => { const h = new Date().getHours(); if (h !== hour) { hour = h; if (view.when === 'now' && document.visibilityState === 'visible') render(); } }, 30000);
+        if (M) { bindMarks(rowsEl, renderProgress); startSync(render); }
+        everyHour(render);
         render();
     }
 
