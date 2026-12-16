@@ -81,8 +81,12 @@
         });
     }
     // 同期: ほかの端末の印を読んだら rerender で出し直す
+    // 今日のページの「毎日やること」（guide.js）も同じ同期を使う（M.sync）。読み直したら acg-marks の知らせを出す
     function startSync(rerender) {
-        sync = M.createSync({ allNames: new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name))), migrate: () => [], onChange: rerender });
+        const names = new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name)));
+        const allNames = { has: (n) => names.has(n) || n.startsWith(M.DAILY_PREFIX) };
+        sync = M.createSync({ allNames, migrate: () => [], onChange: () => { rerender(); document.dispatchEvent(new Event('acg-marks')); } });
+        M.sync = sync;
         sync.init();
     }
     // 時が変わったら呼ぶ（「今の時間」の絞り込み・「今いる」の印を出し直す）
