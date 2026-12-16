@@ -114,12 +114,26 @@ function initSections() {
 // ---- 今日 ----
 // 毎日やることの印は日ごとに付け直す。ゲームの1日は朝5時に変わるので、5時より前は前の日として扱う。
 const DAILY_KEY = 'animalCrossingGuide.daily';
+// g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: 昼までだけ出す
+const DAILY_GROUPS = { money: 'お金', get: 'もらう・拾う', island: '島のこと' };
 const DAILY = [
-    { id: 'rock', t: 'お金の岩', s: '8回たたいて 16,100ベル', p: '<path d="M3 19l3.5-9 5-4.5 6 2.5L21 19Z"/><path d="M12 11v5M9.5 13.5h5"/>' },
-    { id: 'glow', t: '光る地面', s: '10,000ベルを埋める', p: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>' },
-    { id: 'fossil', t: '化石', s: '掘って博物館で鑑定', p: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>' },
-    { id: 'shell', t: 'ホタテ', s: '潜ってラコスケに渡す', p: '<path d="M12 20c-5 0-8-3-8-7 0-5 4-9 8-9s8 4 8 9c0 4-3 7-8 7Z"/><path d="M12 4v16M8 6l2 14M16 6l-2 14"/>' },
-    { id: 'kabu', t: 'カブを買う', s: '日曜の昼までウリが来る', sunday: true, p: '<path d="M12 9c-4 0-7 2.8-7 6.2S8.2 21 12 21s7-2.4 7-5.8S16 9 12 9Z"/><path d="M12 9V5M12 6.5C11 4 8.5 3.5 7 4.5c1 2 3 2.2 5 2ZM12 6.5C13 4 15.5 3.5 17 4.5c-1 2-3 2.2-5 2Z"/>' },
+    { g: 'money', id: 'rock', t: 'お金の岩', s: '8回たたいて 16,100ベル', p: '<path d="M3 19l3.5-9 5-4.5 6 2.5L21 19Z"/><path d="M12 11v5M9.5 13.5h5"/>' },
+    { g: 'money', id: 'glow', t: '光る地面', s: '10,000ベルを埋める', p: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>' },
+    { g: 'money', id: 'fossil', t: '化石', s: '4つ掘って博物館で鑑定', p: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>' },
+    { g: 'money', id: 'shell', t: 'ホタテ', s: '潜ってラコスケに渡す', p: '<path d="M12 20c-5 0-8-3-8-7 0-5 4-9 8-9s8 4 8 9c0 4-3 7-8 7Z"/><path d="M12 4v16M8 6l2 14M16 6l-2 14"/>' },
+    { g: 'money', id: 'kabu', t: 'カブを買う', s: '日曜の昼までウリが来る', day: [0], untilNoon: true, p: '<path d="M12 9c-4 0-7 2.8-7 6.2S8.2 21 12 21s7-2.4 7-5.8S16 9 12 9Z"/><path d="M12 9V5M12 6.5C11 4 8.5 3.5 7 4.5c1 2 3 2.2 5 2ZM12 6.5C13 4 15.5 3.5 17 4.5c-1 2-3 2.2-5 2Z"/>' },
+    { g: 'money', id: 'kabuprice', t: 'カブの売値', s: '午前と午後で変わる', day: [1, 2, 3, 4, 5, 6], p: '<path d="M12 9c-4 0-7 2.8-7 6.2S8.2 21 12 21s7-2.4 7-5.8S16 9 12 9Z"/><path d="M12 9V5M12 6.5C11 4 8.5 3.5 7 4.5c1 2 3 2.2 5 2ZM12 6.5C13 4 15.5 3.5 17 4.5c-1 2-3 2.2-5 2Z"/>' },
+    { g: 'money', id: 'kogaku', t: '高額買取品', s: 'タヌキ商店で2倍の品を見る', p: '<path d="M4 9h16l-1.5 11h-13Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2M10 14h4"/>' },
+    { g: 'get', id: 'tree', t: '木をゆする', s: '家具が1日2つ落ちる', p: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M9 21h6M3 6l1.5 1M21 6l-1.5 1"/>' },
+    { g: 'get', id: 'bottle', t: 'メッセージボトル', s: '浜辺に1本。DIYレシピ', p: '<path d="M10 3h4v4l2 3v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10l2-3Z"/><path d="M8 13h8"/>' },
+    { g: 'get', id: 'balloon', t: '風船', s: 'パチンコで落としてプレゼント', p: '<path d="M12 3a5.5 6 0 0 1 5.5 6c0 3.5-3 6.5-5.5 6.5S6.5 12.5 6.5 9A5.5 6 0 0 1 12 3Z"/><path d="M12 15.5 11 17h2l-1 1.5c-1 1.5 1 2 0 3.5"/>' },
+    { g: 'get', id: 'login', t: 'タヌポート', s: 'ログインでマイル。続けるほど増える', p: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/>' },
+    { g: 'get', id: 'milesplus', t: 'マイレージ+', s: '最初の5つはマイル2倍', p: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/>' },
+    { g: 'island', id: 'villager', t: '住民と話す', s: '頼みごとやプレゼントがある', p: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>' },
+    { g: 'island', id: 'visitor', t: '広場の訪問者', s: 'ローラン・つねきち・レックスなど', p: '<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/>' },
+    { g: 'island', id: 'stones', t: '岩の素材', s: '6つの岩から石・鉄鉱石・粘土', p: '<path d="M4 18l3-8 6-3 6 4 1 7Z"/><path d="M9 12l3 2 4-2"/>' },
+    { g: 'island', id: 'wood', t: '木を切る', s: '1本から木材3つ', p: '<path d="M14 4 20 10M4 20l10-10M14 4l-4 4 6 6 4-4"/>' },
+    { g: 'island', id: 'water', t: '花に水', s: '交配した子が咲く', p: '<path d="M4 11h11l3-3M15 11v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6M20 6l1-1M19 10l2 1"/>' },
 ];
 const WEEK = '日月火水木金土';
 const CHECK_PATH = '<path d="M5 12l5 5 9-10"/>';
@@ -132,7 +146,7 @@ function initToday() {
 
     function gameDay() {
         const d = new Date(Date.now() - 5 * 3600e3);
-        return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, sunday: d.getDay() === 0 };
+        return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd: d.getDay() };
     }
     function readDone(key) {
         try { const v = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}'); return new Set(v.day === key ? v.done : []); } catch (_) { return new Set(); }
@@ -145,10 +159,10 @@ function initToday() {
 
     function renderDaily() {
         const day = gameDay(), done = readDone(day.key);
-        const items = DAILY.filter((x) => !x.sunday || (day.sunday && new Date().getHours() < 12));
+        const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12));
         const n = items.filter((x) => done.has(x.id)).length;
         dailyEl.innerHTML = `<h2>${svgIcon(SEC_ICON.daily[1])}毎日やること<small>${n === items.length ? '全部できた' : `${n} / ${items.length}`}</small></h2>
-<div class="daily">${items.map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')}</div>
+<div class="daily">${Object.keys(DAILY_GROUPS).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + items.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}</div>
 <a class="more" href="#daily">やり方とコツ</a>`;
     }
     dailyEl.addEventListener('click', (e) => {
