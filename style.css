@@ -362,3 +362,94 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
 .pct { margin-left: 4px; font-weight: 700; font-size: .9em; padding: 0 8px; border-radius: 6px; background: var(--main-soft); color: var(--main); }
 .fl.black .fl-i { filter: drop-shadow(0 0 .7px #d0d0d4) drop-shadow(0 0 .7px #d0d0d4); }
 @media (min-width: 700px) { .recipes .cross { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } }
+
+/* ---- 見た目の統一（v2.36）: 色相 --h から、文字の色 --hc と薄い色 --hsoft を作る ---- */
+:root { --h: 140; }
+.hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily button, .sh { --hc: hsl(var(--h) 50% 38%); --hsoft: hsl(var(--h) 60% 91%); --hline: hsl(var(--h) 40% 80%); }
+@media (prefers-color-scheme: dark) {
+  .hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily button, .sh { --hc: hsl(var(--h) 60% 74%); --hsoft: hsl(var(--h) 30% 26%); --hline: hsl(var(--h) 22% 38%); }
+}
+.card { border-radius: 18px; }
+/* 見出し: 色の丸の中にアイコン */
+h2 { border-bottom: 2px dashed var(--line); gap: 10px; }
+h2 > .icon:first-child { width: 1.9em; height: 1.9em; padding: .35em; border-radius: 50%; background: var(--hsoft); color: var(--hc); }
+/* ページの切り替え: アイコン付きの丸いボタン */
+.tabs { gap: 6px; }
+.tabs a { border-radius: 99px; border: 2px solid var(--hline); padding: 5px 0; }
+.tabs a .icon { color: var(--hc); }
+.tabs a[aria-current="page"] { background: var(--hsoft); color: var(--hc); border-color: var(--hc); }
+.tabs a:nth-child(1) { --h: 40; } .tabs a:nth-child(2) { --h: 25; } .tabs a:nth-child(3) { --h: 210; }
+.tabs a:nth-child(4) { --h: 335; } .tabs a:nth-child(5) { --h: 140; }
+@media (max-width: 560px) {
+  .tabs { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .tabs a { flex-direction: column; gap: 0; font-size: .74em; padding: 3px 0 2px; border-radius: 14px; line-height: 1.3; }
+  .tabs a .icon { width: 20px; height: 20px; }
+}
+/* もくじ（読みもの・花の種類）: 項目ごとの色の丸いボタン */
+.toc a { border-radius: 99px; border: 2px solid var(--hline); gap: 6px; justify-content: flex-start; padding: 6px 14px; }
+.toc a .icon { color: var(--hc); }
+.toc a:hover { border-color: var(--hc); color: var(--text); }
+.toc a[aria-current="true"] { background: var(--hsoft); color: var(--hc); border-color: var(--hc); }
+.ftoc a { justify-content: center; }
+/* 月のボタン: 季節の色（冬は青、春は桃、夏は緑、秋はだいだい） */
+.months button { border-radius: 99px; border: 2px solid var(--hline); color: var(--hc); }
+.months button.on { background: var(--hc); border-color: var(--hc); color: var(--card); }
+.months button:nth-child(12), .months button:nth-child(1), .months button:nth-child(2) { --h: 210; }
+.months button:nth-child(3), .months button:nth-child(4), .months button:nth-child(5) { --h: 340; }
+.months button:nth-child(6), .months button:nth-child(7), .months button:nth-child(8) { --h: 140; }
+.months button:nth-child(9), .months button:nth-child(10), .months button:nth-child(11) { --h: 25; }
+.point { background: var(--hsoft); border-radius: 18px; padding: 12px 18px; }
+.point b { color: var(--hc); }
+/* イベントの日付: 色の札 */
+.when { width: auto; min-width: 8.5em; }
+ul.todo .when { flex: none; align-self: flex-start; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 99px; padding: 0 10px; text-align: center; font-size: .8em; line-height: 1.9; margin-top: .15em; }
+@media (max-width: 520px) { ul.todo .when { min-width: 0; margin-bottom: 2px; } }
+/* 生き物の分類の箱: 見出しを色の帯にする */
+.cat.cat-fish { --h: 210; } .cat.cat-bug { --h: 140; } .cat.cat-sea { --h: 270; }
+.cat > h3 { background: var(--hsoft); color: var(--hc) !important; border-radius: 99px; padding: 3px 14px; margin: 0 0 6px; display: inline-flex; }
+
+/* ---- 今日のページ ---- */
+.hello h1 { margin-bottom: 0; }
+.hello .lead { margin: 2px 0 0; }
+.today { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 16px 0 8px; align-items: start; }
+.today .full { grid-column: 1 / -1; }
+.tcard { background: var(--card); border: 2px solid var(--hline); border-radius: 22px; padding: 12px 16px 14px; }
+.tcard > h2 { margin: 0 0 8px; font-size: 1.12em; border: 0; padding: 0; }
+.tcard > h2 small { margin-left: auto; font-size: .78em; font-weight: 700; color: var(--hc); background: var(--hsoft); border-radius: 99px; padding: 0 10px; white-space: nowrap; }
+.tcard .more { display: inline-block; margin-top: 6px; font-size: .88em; font-weight: 700; color: var(--hc); }
+.tcard .point { padding: 8px 14px; }
+@media (min-width: 760px) { .today { grid-template-columns: 1fr 1fr; } }
+/* 毎日やること: 押すと色が付く丸いボタン */
+.daily { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.daily button { --c: var(--hc); display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-weight: 700; font-size: .9em; line-height: 1.3;
+  padding: 7px 12px; border-radius: 99px; border: 2px solid var(--hline); background: var(--card); color: var(--text); cursor: pointer; }
+.daily button small { display: block; font-weight: 400; font-size: .78em; color: var(--sub); }
+.daily button .icon { width: 22px; height: 22px; color: var(--c); }
+.daily button .ck { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--hline); flex: none; display: grid; place-items: center; }
+.daily button .ck .icon { width: 12px; height: 12px; display: none; }
+.daily button[aria-pressed="true"] { background: var(--hsoft); border-color: var(--hc); }
+.daily button[aria-pressed="true"] .ck { background: var(--hc); border-color: var(--hc); }
+.daily button[aria-pressed="true"] .ck .icon { display: block; color: var(--card); }
+.daily button[aria-pressed="true"] .dl { opacity: .6; }
+/* 今月のイベント */
+.evs { list-style: none; margin: 0; padding: 0; }
+.evs li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px dashed var(--line); line-height: 1.5; }
+.evs li:last-child { border-bottom: 0; }
+.evs .st { flex: none; min-width: 5.2em; text-align: center; font-size: .78em; font-weight: 700; border-radius: 99px; padding: 1px 8px; margin-top: .1em;
+  background: var(--skip-soft); color: var(--sub); }
+.evs .st.on { background: var(--main-soft); color: var(--main); }
+.evs .st.soon { background: var(--ok-soft); color: var(--ok); }
+.evs .st.ending { background: var(--ng-soft); color: var(--ng); }
+.evs small { display: block; color: var(--sub); font-size: .8em; }
+.evs li.past { opacity: .55; }
+/* 今いる生き物: 種類のボタン（寄贈した割合だけ色が満ちる）と一覧 */
+.kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+.kinds.listgrp > * { padding: 4px 10px; }
+.kinds.listgrp .gl small { font-size: .74em; }
+.tlife table.life { margin-top: 4px; }
+.tlife .showall { font: inherit; font-weight: 700; font-size: .9em; margin-top: 8px; padding: 4px 16px; border-radius: 99px; cursor: pointer;
+  border: 2px solid var(--hline); background: var(--card); color: var(--hc); }
+@media (max-width: 640px) { .kinds.listgrp { grid-template-columns: repeat(3, 1fr); } .kinds.listgrp > * { padding: 4px 8px; gap: 4px; } .kinds .gp { display: none; } }
+/* 読みもの */
+.sh { display: flex; align-items: center; gap: 10px; font-size: 1.3em; font-weight: 700; margin: 40px 0 4px; }
+.sh .icon { width: 1.9em; height: 1.9em; padding: .35em; border-radius: 50%; background: var(--skip-soft); color: var(--sub); }
