@@ -194,11 +194,23 @@ table.checklist tr.own td.name { color: var(--sub); }
 .c-P { background: #f28cb5; } .c-C { background: conic-gradient(#e44 0 25%, #fc3 0 50%, #4b6 0 75%, #48e 0); }
 .vcount { font-size: .75em; color: var(--sub); font-weight: 400; margin-left: 4px; }
 /* チェックリスト: 大きな分類とタブの2段、上に残る絞り込み */
-.listgrp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 14px 0 6px; }
-.listgrp button, .listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
-.listgrp button { padding: 8px 2px; border-radius: 10px; line-height: 1.3; }
-.listgrp button small { display: block; font-weight: 400; font-size: .72em; opacity: .8; }
-.listgrp button[aria-pressed="true"] { background: var(--main); color: var(--card); border-color: var(--main); }
+.listgrp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 14px 0 6px; }
+.listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+/* 大きな分類: 分類ごとの色の丸いボタン。そろった割合だけ薄い色が左から満ちる（--h は色相） */
+.listgrp > * { --c: hsl(var(--h) 50% 40%); --soft: hsl(var(--h) 60% 90%); position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border: 2px solid hsl(var(--h) 40% 78%); border-radius: 99px; background: var(--card); color: var(--text);
+  text-decoration: none; text-align: left; line-height: 1.25; font: inherit; font-weight: 700; font-size: .92em; cursor: pointer; }
+.listgrp > * > :not(.gf) { position: relative; z-index: 1; }
+.listgrp .gf { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--soft); transition: width .3s; }
+.listgrp .icon { width: 20px; height: 20px; flex: none; color: var(--c); }
+.listgrp .gl { flex: 1; min-width: 0; }
+.listgrp .gl small { display: block; font-weight: 400; font-size: .78em; color: var(--sub); font-variant-numeric: tabular-nums; }
+.listgrp .gp { color: var(--c); font-size: 1.05em; font-variant-numeric: tabular-nums; }
+.listgrp > [aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 0 2px var(--soft); }
+.listgrp > [aria-pressed="true"] .gl { color: var(--c); }
+@media (prefers-color-scheme: dark) {
+  .listgrp > * { --c: hsl(var(--h) 60% 74%); --soft: hsl(var(--h) 30% 27%); border-color: hsl(var(--h) 22% 36%); }
+}
 .listsub { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
 .listsub button { font-size: .88em; padding: 3px 12px; border-radius: 99px; }
 .listsub button small { font-weight: 400; font-size: .8em; opacity: .75; margin-left: 4px; }
@@ -229,8 +241,7 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   .cside { display: block; position: sticky; top: calc(var(--stick, 49px) + 10px); max-height: calc(100vh - var(--stick, 49px) - 20px);
     overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 14px; }
   .cside .listgrp { grid-template-columns: 1fr; gap: 4px; margin: 0 0 8px; }
-  .cside .listgrp button { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 12px; text-align: left; }
-  .cside .listgrp button small { display: inline; white-space: nowrap; margin-left: 6px; }
+  .cside .listgrp > * { padding: 3px 12px; font-size: .86em; }
   .cside .listsub { margin: 0 0 8px; }
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
@@ -247,7 +258,8 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
 }
 .loading { text-align: center; color: var(--sub); font-size: .85em; margin: 8px 0; }
 @media (max-width: 640px) {
-  .listgrp { gap: 4px; grid-template-columns: repeat(3, 1fr); } .listgrp button { font-size: .82em; padding: 6px 0; }
+  .listgrp { gap: 5px; grid-template-columns: repeat(2, 1fr); } .listgrp > * { font-size: .9em; padding: 5px 10px; gap: 6px; }
+  .listgrp .icon { width: 18px; height: 18px; }
   .cbar .controls { padding: 5px 8px; }
   .cbar .count { margin: 0; }
 }

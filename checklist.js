@@ -146,7 +146,34 @@
 
     const opt = (v, cur, t) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
     const cur = () => ITEMS[view.tab];
-    const groupCount = (g) => new Set(g.tabs.flatMap((t) => ITEMS[t.key])).size;
+    const groupItems = (g) => [...new Set(g.tabs.flatMap((t) => ITEMS[t.key]))];
+    // 大きな分類のボタン: 色の濃さ（色相）とアイコン。押すと、そろった種類の割合だけ色が満ちる
+    const GRP_ICON = {
+        furn: '<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M3 11h18v6H3zM5 17v2M19 17v2"/>',
+        wear: '<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/>',
+        interior: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v6M14 9v6M10 15v6"/>',
+        recipe: '<path d="m14 4 6 6-3 3-6-6zM11 7 3 15l3 3 8-8"/>',
+        collect: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+        miles: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V5H3z"/><path d="M14 5v11"/>',
+        zukan: '<path d="M6.5 12c3-5 9-6 13-1-4 5-10 4-13 1Z"/><path d="M6.5 12 2 8.5v7Z"/>',
+    };
+    const GRP_HUE = { furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215 };
+    const grpIcon = (k) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GRP_ICON[k]}</svg>`;
+    const grpInner = (k, label) => `${grpIcon(k)}<span class="gl">${label}<small data-gn="${k}"></small></span><b class="gp" data-gp="${k}"></b><i class="gf" data-gf="${k}" aria-hidden="true"></i>`;
+    // 生き物（図鑑の「寄贈」の印）。ボタンは図鑑のページへのリンク
+    const CREATURE_NAMES = window.ACG_DATA ? Object.values(window.ACG_DATA.RAW).flatMap((text) => text.trim().split('\n').map((line) => line.split('|')[0])) : [];
+    function renderGroups() {
+        const set = (k, n, all) => {
+            const pct = all ? Math.floor(n / all * 100) : 0;
+            const sm = root.querySelector(`[data-gn="${k}"]`);
+            if (!sm) return;
+            sm.textContent = `${n.toLocaleString()} / ${all.toLocaleString()}`;
+            root.querySelector(`[data-gp="${k}"]`).textContent = `${pct}%`;
+            root.querySelector(`[data-gf="${k}"]`).style.width = `${all ? n / all * 100 : 0}%`;
+        };
+        GROUPS.forEach((g) => { const its = groupItems(g); set(g.key, its.filter(hasAll).length, its.length); });
+        if (CREATURE_NAMES.length) set('zukan', CREATURE_NAMES.filter((n) => owned.has(window.ACGMarks.creatureMarks(n)[1])).length, CREATURE_NAMES.length);
+    }
     let entries = [], rendered = 0, io = null;
 
     function renderShell() {
@@ -155,8 +182,9 @@
         const word = view.tab === 'miles' ? '種類' : '手に入れ方';
         root.innerHTML = `
   <div class="cside">
-  <div class="listgrp" role="group" aria-label="大きな分類">${GROUPS.map((g) =>
-            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}">${g.label}<small>${groupCount(g).toLocaleString()}種類</small></button>`).join('')}</div>
+  <div class="listgrp" role="group" aria-label="大きな分類（数はそろった種類 / 全部の種類）">${GROUPS.map((g) =>
+            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label)}</button>`).join('')}${CREATURE_NAMES.length
+            ? `<a href="zukan.html" style="--h:${GRP_HUE.zukan}" title="図鑑で付けた「寄贈」の印の数。押すと図鑑を開きます">${grpInner('zukan', '生き物の寄贈')}</a>` : ''}</div>
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
   <div class="cbar" id="c-bar-wrap">
@@ -246,6 +274,7 @@
             pct = m / marks;
         }
         root.querySelector('#c-bar').style.width = `${pct * 100}%`;
+        renderGroups();
         root.querySelector('#c-prog').textContent = `${T.group.tabs.length > 1 ? `${T.group.label}・${T.label}` : T.label}: ${t}`;
     }
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
