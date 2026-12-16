@@ -25,6 +25,10 @@
     }
     const fmtMonths = (s) => s === '通年' ? '一年中' : s.split('・').map((p) => p.replace('-', '～') + '月').join('・');
     const fmtTime = (s) => s === '終日' ? '一日中' : s.split('・').map((p) => '<span class="nw">' + p.replace('-', '～') + '時</span>').join('・');
+    // 「21-4」「4-8・17-19」「終日」→ [始まり, 終わり] の組（終わりの時は含まない）
+    const parseHours = (s) => s === '終日' ? [[0, 24]] : s.split('・').map((p) => p.split('-').map(Number));
+    const inHours = (c, h) => c.hours.some(([a, b]) => a < b ? a <= h && h < b : h >= a || h < b);
+    const isNow = (c) => { const d = new Date(); return c.months.includes(d.getMonth() + 1) && inHours(c, d.getHours()); };
     const KIND_LABEL = { fish: 'サカナ', bug: '虫', sea: '海の幸' };
 
     const CREATURES = Object.entries(D.RAW).flatMap(([kind, text]) => text.trim().split('\n').map((line) => {
@@ -35,7 +39,7 @@
         if (kind === 'sea') sub = `影: ${size}・${speed}`;
         let note = D.NOTES[name] || '';
         if (kind === 'sea' && speed === 'すごく速い') note = note || '速い。泳がずにゆっくり近づき、真上で潜る';
-        return { kind, name, price: +price, where: kind === 'sea' ? '潜る' : where, sub, time: fmtTime(time),
+        return { kind, name, price: +price, where: kind === 'sea' ? '潜る' : where, sub, time: fmtTime(time), hours: parseHours(time),
             monthsText: fmtMonths(months), months: parseMonths(months), note };
     }));
 
@@ -45,8 +49,13 @@
         name: (a, b) => a.name.localeCompare(b.name, 'ja'),
     };
     const KEY = 'animalCrossingGuide.view';
-    const view = { sort: 'price-desc', min: 0, kind: 'all', onlyNow: false, q: '' };
-    try { Object.assign(view, JSON.parse(localStorage.getItem(KEY) || '{}'), { q: '' }); } catch (_) {}
+    const view = { sort: 'price-desc', min: 0, kind: 'all', when: 'all', mark: 'all', q: '' };
+    try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+        if (saved.onlyNow && !saved.when) saved.when = 'month'; // v2.31 までは「今月取れるものだけ」のチェック
+        delete saved.onlyNow;
+        Object.assign(view, saved, { q: '' });
+    } catch (_) {}
     const saveView = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
 
     function controls(full) {
@@ -55,7 +64,8 @@
     <label>並べ順<select data-v="sort">${opt('price-desc', view.sort, '値段の高い順')}${opt('price-asc', view.sort, '値段の安い順')}${opt('name', view.sort, '名前順')}</select></label>
     <label>値段<select data-v="min">${opt(0, view.min, 'すべて')}${opt(1000, view.min, '1,000ベル以上')}${opt(3000, view.min, '3,000ベル以上')}${opt(8000, view.min, '8,000ベル以上')}</select></label>
     ${full ? `<label>種類<select data-v="kind">${opt('all', view.kind, 'すべて')}${opt('fish', view.kind, 'サカナ')}${opt('bug', view.kind, '虫')}${opt('sea', view.kind, '海の幸')}</select></label>
-    <label class="chk"><input type="checkbox" data-v="onlyNow"${view.onlyNow ? ' checked' : ''}>今月取れるものだけ</label>
+    <label>いつ<select data-v="when">${opt('all', view.when, 'いつでも')}${opt('month', view.when, '今月取れる')}${opt('now', view.when, '今の時間に取れる')}</select></label>
+    ${M ? `<label>印<select data-v="mark">${opt('all', view.mark, 'すべて')}${opt('caught', view.mark, 'まだつかまえていない')}${opt('donated', view.mark, 'まだ寄贈していない')}</select></label>` : ''}
     <label>名前<input type="search" data-v="q" value="${view.q}" placeholder="さがす"></label>` : ''}
   </div>`;
     }
@@ -70,9 +80,9 @@
         });
     }
 
-    function rowHtml(c, tags, showMonths) {
+    function rowHtml(c, tags, showMonths, extra) {
         const x15 = c.kind === 'sea' ? '' : `<small>1.5倍で ${yen(c.price * 1.5)}</small>`;
-        return `<tr><td class="name">${c.name}${tags}${c.note ? `<small>${c.note}</small>` : ''}</td>` +
+        return `<tr${extra ? ` data-name="${c.name}"` : ''}><td class="name">${c.name}${tags}${c.note ? `<small>${c.note}</small>` : ''}${extra || ''}</td>` +
             `<td class="wt"><span class="nw">${c.where}</span>　${c.time}${c.sub ? `<span class="sub">${c.sub}</span>` : ''}${showMonths ? `<span class="sub">出る月: ${c.monthsText}</span>` : ''}</td>` +
             `<td class="price">${yen(c.price)}${x15}</td></tr>`;
     }
@@ -125,20 +135,67 @@
     }
 
     // ---- 図鑑 ----
+    // 「つかまえた」「寄贈した」の印は marks.js（チェックリストと同じ保存先・同期）。寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる
+    const M = window.ACGMarks;
+    const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    const MARK_LABEL = ['つかまえた', '寄贈'];
+    const markOf = (c, i) => M.creatureMarks(c.name)[i];
+    const has = (c, i) => M.owned.has(markOf(c, i));
+    function marksHtml(c) {
+        return `<div class="vars" role="group" aria-label="${c.name}の印">${MARK_LABEL.map((t, i) =>
+            `<button type="button" data-k="${i}" aria-pressed="${has(c, i)}"><span class="sw none" aria-hidden="true">${CHECK}</span>${t}</button>`).join('')}</div>`;
+    }
+
     function renderZukanPage(root) {
-        root.innerHTML = `${controls(true)}<p class="count" id="z-count"></p><div class="card"><table class="life"><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
+        root.innerHTML = `${controls(true)}${M ? '<div class="progress"><div class="bar"><span id="z-bar"></span></div><p id="z-prog"></p></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
         const rowsEl = root.querySelector('#z-rows');
         const countEl = root.querySelector('#z-count');
+        const ofKind = () => CREATURES.filter((c) => view.kind === 'all' || c.kind === view.kind);
+        function renderProgress() {
+            if (!M) return;
+            const all = ofKind(), n = (i) => all.filter((c) => has(c, i)).length;
+            root.querySelector('#z-bar').style.width = `${all.length ? n(1) / all.length * 100 : 0}%`;
+            root.querySelector('#z-prog').textContent = `${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}: つかまえた ${n(0)} / ${all.length}種類・寄贈した ${n(1)} / ${all.length}種類`;
+        }
         function render() {
             const q = view.q.trim();
-            const rows = CREATURES.filter((c) => (view.kind === 'all' || c.kind === view.kind) && c.price >= view.min &&
-                (!view.onlyNow || c.months.includes(thisMonth)) && (!q || c.name.includes(q))).sort(SORTS[view.sort]);
-            countEl.textContent = `${rows.length}種類`;
+            const rows = ofKind().filter((c) => c.price >= view.min &&
+                (view.when === 'all' || (view.when === 'now' ? isNow(c) : c.months.includes(thisMonth))) &&
+                (!M || view.mark === 'all' || !has(c, view.mark === 'caught' ? 0 : 1)) &&
+                (!q || c.name.includes(q))).sort(SORTS[view.sort]);
+            countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
-                (c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true)).join('')
+                (isNow(c) ? '<span class="tag top">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
                 : '<tr><td colspan="3" class="empty">この条件に合うものはありません。</td></tr>';
+            renderProgress();
         }
         bindControls(root, render);
+        if (M) {
+            const byName = Object.fromEntries(CREATURES.map((c) => [c.name, c]));
+            const sync = M.createSync({ allNames: new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name))), migrate: () => [], onChange: render });
+            const set = (c, i, on) => {
+                const m = markOf(c, i);
+                if (M.owned.has(m) === on) return;
+                if (on) M.owned.add(m); else M.owned.delete(m);
+                sync.push(m, on);
+            };
+            // 押した行は、条件に合わなくなってもその場では消さない（次に条件を変えたときに消える）
+            rowsEl.addEventListener('click', (ev) => {
+                const b = ev.target.closest('button[data-k]');
+                if (!b) return;
+                const tr = b.closest('tr'), c = byName[tr.dataset.name], i = +b.dataset.k, on = !has(c, i);
+                set(c, i, on);
+                if (i === 1 && on) set(c, 0, true);
+                if (i === 0 && !on) set(c, 1, false);
+                M.saveOwned();
+                tr.querySelectorAll('button[data-k]').forEach((x) => x.setAttribute('aria-pressed', has(c, +x.dataset.k)));
+                renderProgress();
+            });
+            sync.init();
+        }
+        // 「今の時間に取れる」は、時が変わったら出し直す
+        let hour = new Date().getHours();
+        setInterval(() => { const h = new Date().getHours(); if (h !== hour) { hour = h; if (view.when === 'now' && document.visibilityState === 'visible') render(); } }, 30000);
         render();
     }
 
