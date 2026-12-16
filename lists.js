@@ -15,7 +15,10 @@
         shell: '<path d="M12 20c-5 0-8-3-8-7 0-5 4-9 8-9s8 4 8 9c0 4-3 7-8 7Z"/><path d="M12 4v16M8 6l2 14M16 6l-2 14"/>',
         star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
         flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+        net: '<circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 21 21M5 7l8 4M7 4l4 10"/>',
     };
+    // 月の季節の色相（冬は青、春は桃、夏は緑、秋はだいだい）
+    const seasonHue = (m) => [210, 210, 340, 340, 340, 140, 140, 140, 25, 25, 25, 210][m - 1];
     const icon = (n) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
 
     // 「12-5」「3-6・9-11」「通年」→ 月の配列
@@ -165,11 +168,13 @@
             const ev = D.EVENTS[m].map(([w, t]) => `<li><span class="when">${w}</span><span>${t}</span></li>`).join('');
             root.innerHTML = `
   <div class="months" role="group" aria-label="月を選ぶ">${ALL.map((x) => `<button type="button" data-m="${x}" class="${x === m ? 'on' : ''} ${x === thisMonth ? 'now' : ''}" aria-pressed="${x === m}">${x}月</button>`).join('')}</div>
+  <div style="--h: ${seasonHue(m)}" class="hue">
   <h2>${icon('star')}${m}月のポイント</h2>
   <div class="point">${D.MONTH_SUMMARY[m]}</div>
   <h2>${icon('flag')}${m}月のイベント・やること</h2>
   <div class="card"><ul class="todo">${ev}<li><span class="when">一年中</span><span>${D.ALWAYS}</span></li></ul></div>
-  <h2>${m}月に取れるもの</h2>
+  <h2>${icon('net')}${m}月に取れるもの</h2>
+  </div>
   ${controls(false, m === thisMonth)}
   <div class="card cat cat-fish"><h3>${icon('fish')}サカナ（${count('fish')}）</h3>${table('fish', m)}</div>
   <div class="card cat cat-bug"><h3>${icon('bug')}虫（${count('bug')}）</h3>${table('bug', m)}</div>
@@ -225,6 +230,46 @@
         render();
     }
 
+    // ---- 今日のページ: 今いて、まだ寄贈していない生き物 ----
+    function renderTodayLife(root) {
+        const KINDS = [['fish', 210, 'fish'], ['bug', 140, 'bug'], ['sea', 270, 'shell']];
+        let kind = 'all', all = false;
+        const endsNow = (c) => c.months.length < 12 && !c.months.includes(next(thisMonth));
+        function renderKinds() {
+            root.querySelectorAll('.kinds > [data-kind]').forEach((b) => {
+                const k = b.dataset.kind, list = CREATURES.filter((c) => c.kind === k), n = list.filter((c) => has(c, 1)).length;
+                b.querySelector('[data-gn]').textContent = `寄贈 ${n} / ${list.length}`;
+                b.querySelector('[data-gp]').textContent = `${Math.round(n / list.length * 100)}%`;
+                b.querySelector('[data-gf]').style.width = `${n / list.length * 100}%`;
+                b.setAttribute('aria-pressed', kind === k);
+            });
+        }
+        function render() {
+            const h = new Date().getHours();
+            const rows = CREATURES.filter((c) => isNow(c) && !has(c, 1) && (kind === 'all' || c.kind === kind))
+                .sort((a, b) => endsNow(b) - endsNow(a) || SORTS['price-desc'](a, b));
+            const left = CREATURES.filter((c) => c.months.includes(thisMonth) && endsNow(c) && !has(c, 1)).length;
+            const shown = all ? rows : rows.slice(0, 8);
+            root.innerHTML = `<h2>${icon('net')}今いる生き物<small>${h}時台・まだ寄贈していない ${rows.length}種類</small></h2>
+<div class="kinds listgrp">${KINDS.map(([k, hue, ic]) => `<button type="button" data-kind="${k}" style="--h:${hue}" aria-pressed="false"><i class="gf" data-gf></i>${icon(ic)}<span class="gl">${KIND_LABEL[k]}<small data-gn></small></span><b class="gp" data-gp></b></button>`).join('')}</div>
+${rows.length ? `<table class="life"><tbody>${shown.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>${endsNow(c) ? '<span class="tag end">今月まで</span>' : ''}`, false, marksHtml(c))).join('')}</tbody></table>` : `<p class="empty">${kind === 'all' ? '' : KIND_LABEL[kind] + 'で、'}今の時間にいるものは、全部寄贈しました。</p>`}
+${rows.length > shown.length ? `<button type="button" class="showall">残りの ${rows.length - shown.length}種類も出す</button>` : ''}
+<p><a class="more" href="months.html#m${thisMonth}">${left ? `今月までで、まだ寄贈していないもの ${left}種類を月ごとで見る` : `${thisMonth}月の生き物を月ごとで見る`}</a></p>`;
+            renderKinds();
+        }
+        root.addEventListener('click', (e) => {
+            const k = e.target.closest('.kinds > [data-kind]');
+            if (k) { kind = kind === k.dataset.kind ? 'all' : k.dataset.kind; all = false; render(); return; }
+            if (e.target.closest('.showall')) { all = true; render(); }
+        });
+        bindMarks(root, renderKinds);
+        startSync(render);
+        everyHour(render);
+        render();
+    }
+
+    const todayRoot = document.getElementById('today-life');
+    if (todayRoot && M) renderTodayLife(todayRoot);
     const monthRoot = document.getElementById('month-view');
     if (monthRoot) renderMonthPage(monthRoot);
     const zukanRoot = document.getElementById('zukan-view');

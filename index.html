@@ -12,22 +12,29 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.35">
+<link rel="stylesheet" href="style.css?v=2.36">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
-  <a href="index.html" aria-current="page">ガイド</a>
-  <a href="months.html">月ごと</a>
-  <a href="zukan.html">図鑑</a>
-  <a href="hana.html">花の交配</a>
-  <a href="checklist.html">チェック</a>
+  <a href="index.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>今日</a>
+  <a href="months.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>月ごと</a>
+  <a href="zukan.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>図鑑</a>
+  <a href="hana.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l2.5 2.5L12 3l2.5 3.5L17 4v5a5 5 0 0 1-10 0Z"/><path d="M12 14v8M12 19c-2 0-4-1-5-3M12 18c2 0 4-1 5-3"/></svg>花の交配</a>
+  <a href="checklist.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg>チェック</a>
 </nav>
 <main id="top">
-  <h1>あつ森 月ごとのガイド</h1>
-  <p class="lead">あつまれ どうぶつの森（あつ森）を、季節に合わせてむだなく楽しむためのページです。取れる生き物と時期は<b>北半球</b>の島のものです。</p>
-  <p><span class="checked">北半球</span><span class="checked">内容を確かめた日: 2026年11月27日</span></p>
-  <p class="lead">点線の下線が付いた言葉は、押すと<a href="#words">用語の説明</a>に飛びます。月ごとのイベントと取れる生き物は<a href="months.html">月ごと</a>のページに、200種類の生き物は<a href="zukan.html">図鑑</a>のページに、壁紙・床・ラグ・柵・マイル交換の品の持っているかどうかの印は<a href="checklist.html">チェック</a>のページで付けられます。</p>
+  <div class="hello">
+    <h1 id="t-date">今日</h1>
+    <p class="lead" id="t-sub">あつ森（北半球）の、今日やることと今取れる生き物です。</p>
+  </div>
+  <div class="today">
+    <section class="tcard" id="t-daily" style="--h: 40"></section>
+    <section class="tcard" id="t-events" style="--h: 25"></section>
+    <section class="tcard full tlife" id="today-life" style="--h: 210"></section>
+  </div>
 
+  <div class="sh"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>読みもの</div>
+  <p class="lead">遊び方の説明です（内容を確かめた日: 2026年11月27日）。項目を押すと開きます。点線の下線が付いた言葉は、押すと<a href="#words">用語の説明</a>に飛びます。</p>
   <nav class="toc" aria-label="もくじ">
     <a href="#rules">3つの決まり</a>
     <a href="#daily">毎日やること</a>
@@ -287,13 +294,15 @@
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.35</button>
+  <button type="button" id="ver">v2.36</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.35"></script>
+<script src="version-history.js?v=2.36"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="update.js?v=2.35"></script>
-<script src="data.js?v=2.35"></script>
-<script src="guide.js?v=2.35"></script>
+<script src="update.js?v=2.36"></script>
+<script src="data.js?v=2.36"></script>
+<script src="marks.js?v=2.36"></script>
+<script src="lists.js?v=2.36"></script>
+<script src="guide.js?v=2.36"></script>
 </body>
 </html>
