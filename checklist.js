@@ -219,9 +219,12 @@
             const list = root.querySelector('.clist');
             mem[view.tab] = { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
             const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
+            const y0 = scrollY;
             shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
-            if (m.y == null) toList();
-            else jump(WIDE.matches ? m.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
+            // PC: 左のメニューが止まる前はページを動かさず、止まった後は止まったままの範囲で動かす（押したボタンの位置を変えない）
+            if (WIDE.matches) { const t = sideStuckY(); jump(y0 < t ? y0 : Math.max(t, m.y == null ? t : m.y)); }
+            else if (m.y == null) toList();
+            else jump(Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
         };
         root.querySelectorAll('[data-grp]').forEach((b) => b.addEventListener('click', () => {
             const g = GROUPS.find((x) => x.key === b.dataset.grp);
@@ -292,8 +295,12 @@
     function toList() {
         const bar = root.querySelector('#c-bar-wrap'), list = root.querySelector('.clist');
         const top = list.getBoundingClientRect().top - (WIDE.matches ? 0 : bar.offsetHeight) - stickTop() - 8;
-        if (top < 0) jump(scrollY + top);
+        if (top >= 0) return;
+        if (!WIDE.matches) jump(scrollY + top);
+        else { const t = sideStuckY(); if (scrollY > t) jump(t); }
     }
+    // PC: 左のメニューが画面に止まり始めるページの位置
+    const sideStuckY = () => root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(root.querySelector('.cside')).marginTop) - stickTop() - 10;
     const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
     const stickTop = () => { const t = document.querySelector('.tabs'); return t ? t.offsetHeight : 0; };
     function renderProgress() {
