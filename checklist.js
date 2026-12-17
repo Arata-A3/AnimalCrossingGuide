@@ -186,6 +186,7 @@
         GROUPS.forEach((g) => { const its = groupItems(g); set(g.key, its.filter(hasAll).length, its.length); });
     }
     let entries = [], rendered = 0, io = null;
+    const mem = {}; // 種類ごとの探す文字・絞り込み・位置（このページを開いている間だけ）
 
     function renderShell() {
         const T = TABS[view.tab], G = T.group;
@@ -195,9 +196,9 @@
   <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類（数はそろった種類 / 全部の種類）">${GROUPS.map((g) =>
             `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label)}</button>`).join('')}</div>
+  <div class="cbar" id="c-bar-wrap">
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
-  <div class="cbar" id="c-bar-wrap">
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
       <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}</div>
@@ -210,7 +211,16 @@
   </div>
   <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
-        const pick = (k) => { shown = PAGE; view.tab = k; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; view.q = ''; saveView(); renderShell(); toList(); };
+        // 種類を切り替えるとき、今の種類の探す文字・絞り込み・見ていた位置を覚えておき、戻ってきたら元に戻す
+        const pick = (k) => {
+            const list = root.querySelector('.clist');
+            mem[view.tab] = { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
+            const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
+            shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
+            if (m.y == null) toList();
+            else if (WIDE.matches) scrollTo(0, m.y);
+            else scrollTo(0, Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
+        };
         root.querySelectorAll('[data-grp]').forEach((b) => b.addEventListener('click', () => {
             const g = GROUPS.find((x) => x.key === b.dataset.grp);
             if (g !== G) pick(TABS[view.lastIn[g.key]] && TABS[view.lastIn[g.key]].group === g ? view.lastIn[g.key] : g.tabs[0].key);
