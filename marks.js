@@ -43,6 +43,24 @@ window.ACGMarks = (function () {
             st.queue.forEach((o) => { if (o.own) base.delete(o.name); else base.add(o.name); });
         }
         const save = () => { st.base = [...base]; try { localStorage.setItem(SYNC_KEY, JSON.stringify(st)); } catch (_) {} };
+        // 同じ端末のほかの窓・タブで印を付けたら、こちらの印と送る予定もそろえる（古い中身で上書きしないように）
+        addEventListener('storage', (e) => {
+            try {
+                if (e.key === OWN_KEY && e.newValue) {
+                    owned.clear();
+                    readOwned(JSON.parse(e.newValue)).forEach((n) => owned.add(n));
+                    onChange();
+                } else if (e.key === SYNC_KEY && e.newValue) {
+                    const o = JSON.parse(e.newValue);
+                    st.key = o.key || ''; st.rev = o.rev;
+                    if (Array.isArray(o.base)) base = new Set(o.base);
+                    const q = new Map(st.queue.map((x) => [x.name, x]));
+                    (o.queue || []).forEach((x) => { const m = q.get(x.name); if (!m || m.t < x.t) q.set(x.name, x); });
+                    st.queue = [...q.values()].filter((x) => x.own !== base.has(x.name));
+                    badge();
+                }
+            } catch (_) {}
+        });
         const $ = (id) => document.getElementById(id);
         let flushing = false, pulling = false, badKey = false, timer = 0;
 
