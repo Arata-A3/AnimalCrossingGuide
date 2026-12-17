@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.45">
+<link rel="stylesheet" href="style.css?v=2.46">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -24,8 +24,7 @@
 </nav>
 <main id="top" class="check">
   <h1>持っているものチェックリスト</h1>
-  <p class="lead">ゲームのカタログと同じく「家具」「ファッションアイテム」「壁紙・床板など」に分け、名前もゲームと同じ順（日本語→英語→数字）に並べています。ほかに DIYレシピ・マイル交換の品も載せています。持っているものに印を付けると、まだ持っていないものだけを出せます。印はこの端末のブラウザに保存されます。「PC とスマホで印をそろえる」でつなぐと、どの端末で付けた印も同じになります。</p>
-  <p><span class="checked">家具3,046（美術品・ハニワ・写真・ポスターを含む。色違いを含めると7,861）・ファッションアイテム1,527（色違いを含めると5,540）・壁紙・床板など1,092（どうぐ・グッズ145・さく30・かべがみ312・ゆかいた215・ラグ210・かせき73・ミュージック107）・DIYレシピ924・マイル交換145</span><span class="checked">内容を確かめた日: 2026年12月15日</span></p>
+  <div class="cfold">
   <details class="card fold" id="sync">
     <summary>PC とスマホで印をそろえる（同期）<span class="sy-badge" id="sy-badge"></span></summary>
     <div id="sy-off">
@@ -57,22 +56,27 @@
     <div class="bk-btns"><button type="button" data-bk="export">書き出す</button><button type="button" class="alt" data-bk="import">読み込む</button></div>
     <p class="bk-msg" role="status"></p>
   </details>
+  <details class="card fold" id="about">
+    <summary>このリストについて</summary>
+    <p><span class="checked">家具3,046（美術品・ハニワ・写真・ポスターを含む。色違いを含めると7,861）・ファッションアイテム1,527（色違いを含めると5,540）・壁紙・床板など1,092（どうぐ・グッズ145・さく30・かべがみ312・ゆかいた215・ラグ210・かせき73・ミュージック107）・DIYレシピ924・マイル交換145</span><span class="checked">内容を確かめた日: 2026年12月15日</span></p>
+    <p class="mnote">ローランの壁紙・床・ラグは、島に来たときに「ふしぎな〜」（どれが出るかは選べない）として買うか、パニーの島の広場で選んで買います。マイル交換の柵は、タヌポートに毎日2種類ずつ日替わりで並び、レシピを覚えてDIYで作ります。DIYレシピの印（マイル交換のレシピも同じ印）は「レシピを持っている」印で、作った品を持っている印とは別です。美術品・ハニワ・写真・ポスターは、ゲームと同じく「家具」のタブにも、「集めるもの」にも出ていて、どちらで印を付けても同じ印になります。いなりくじ（花火大会・パニーの島の広場）のページは景品の番号の順で、印は「どうぐ・グッズ」と共通です。マイル交換のリストには、使うとなくなるもの（マイルりょこうけん・ベルひきかえけん）は入れていません。</p>
+    <p class="mnote">家具・服・どうぐ・ハニワは色違いごとに印を付けます。色のボタンを押すとその色だけ、左の印を押すと全色まとめて付け外しできます。名前を押しても印は変わりません（スクロール中に触れても大丈夫です）。模様（リメイクの柄）は数えていません。Ver3.0 で増えた家具と服（リゾートホテル・LEGO・任天堂・ゼルダの伝説・スプラトゥーン）は色違いがわからないので、1種類に1つの印です。美術品は本物だけ、写真は額の色を数えていません。</p>
+  </details>
+  </div>
   <div id="check-view"><p>読み込み中…</p></div>
-  <p class="mnote">ローランの壁紙・床・ラグは、島に来たときに「ふしぎな〜」（どれが出るかは選べない）として買うか、パニーの島の広場で選んで買います。マイル交換の柵は、タヌポートに毎日2種類ずつ日替わりで並び、レシピを覚えてDIYで作ります。DIYレシピの印（マイル交換のレシピも同じ印）は「レシピを持っている」印で、作った品を持っている印とは別です。美術品・ハニワ・写真・ポスターは、ゲームと同じく「家具」のタブにも、「集めるもの」にも出ていて、どちらで印を付けても同じ印になります。いなりくじ（花火大会・パニーの島の広場）のページは景品の番号の順で、印は「どうぐ・グッズ」と共通です。マイル交換のリストには、使うとなくなるもの（マイルりょこうけん・ベルひきかえけん）は入れていません。</p>
-  <p class="mnote">家具・服・どうぐ・ハニワは色違いごとに印を付けます。色のボタンを押すとその色だけ、左の印を押すと全色まとめて付け外しできます。名前を押しても印は変わりません（スクロール中に触れても大丈夫です）。模様（リメイクの柄）は数えていません。Ver3.0 で増えた家具と服（リゾートホテル・LEGO・任天堂・ゼルダの伝説・スプラトゥーン）は色違いがわからないので、1種類に1つの印です。美術品は本物だけ、写真は額の色を数えていません。</p>
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.45</button>
+  <button type="button" id="ver">v2.46</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.45"></script>
+<script src="version-history.js?v=2.46"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="update.js?v=2.45"></script>
-<script src="qrcode.js?v=2.45"></script>
-<script src="checklist-data.js?v=2.45"></script>
-<script src="data.js?v=2.45"></script>
-<script src="marks.js?v=2.45"></script>
-<script src="checklist.js?v=2.45"></script>
+<script src="update.js?v=2.46"></script>
+<script src="qrcode.js?v=2.46"></script>
+<script src="checklist-data.js?v=2.46"></script>
+<script src="data.js?v=2.46"></script>
+<script src="marks.js?v=2.46"></script>
+<script src="checklist.js?v=2.46"></script>
 </body>
 </html>

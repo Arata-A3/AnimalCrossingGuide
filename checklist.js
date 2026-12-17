@@ -202,6 +202,7 @@
         const T = TABS[view.tab], G = T.group;
         // 作り直してもメニューのスクロール位置（PC の左のメニュー・スマホの種類のボタンの横）を変えない
         const old = { side: root.querySelector('.cside'), sub: root.querySelector('.listsub') };
+        if (fold) fold.remove();
         const keep = { top: old.side ? old.side.scrollTop : 0, left: old.sub ? old.sub.scrollLeft : 0, grp: root.dataset.grp };
         const seg = (k, c, t) => `<button type="button" data-show="${k}" aria-pressed="${k === c}">${t}</button>`;
         const word = view.tab === 'miles' ? '種類' : '手に入れ方';
@@ -290,6 +291,7 @@
         root.style.setProperty('--stick', `${stickTop()}px`);
         renderRows();
         root.dataset.grp = G.key;
+        placeFold();
         const side = root.querySelector('.cside'), sub = root.querySelector('.listsub');
         if (side) side.scrollTop = keep.top;
         if (sub) {
@@ -310,8 +312,22 @@
         else { const t = sideStuckY(); if (scrollY > t) jump(t); }
     }
     // PC: 左のメニューが画面に止まり始めるページの位置
-    const sideStuckY = () => root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(root.querySelector('.cside')).marginTop) - stickTop() - 10;
+    const sideStuckY = () => root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(root.querySelector('.cside')).marginTop) - parseFloat(getComputedStyle(root.querySelector('.cside')).top);
     const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
+    // 同期・書き出し・このリストについて: PC は左のメニューの下、スマホは一覧の上
+    // PC はメニューを最初から止まった位置に置き、ページを動かしてもメニューが動かないようにする
+    const fold = document.querySelector('.cfold');
+    function placeFold() {
+        const side = root.querySelector('.cside');
+        if (!fold || !side) return;
+        if (WIDE.matches) side.appendChild(fold); else root.before(fold);
+        side.style.top = side.style.maxHeight = '';
+        if (WIDE.matches) {
+            const top = root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(side).marginTop);
+            side.style.top = `${top}px`; side.style.maxHeight = `calc(100vh - ${top + 10}px)`;
+        }
+    }
+    WIDE.addEventListener('change', placeFold);
     const stickTop = () => { const t = document.querySelector('.tabs'); return t ? t.offsetHeight : 0; };
     function renderProgress() {
         const T = TABS[view.tab], all = cur();
