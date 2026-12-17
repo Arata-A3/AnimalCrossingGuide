@@ -15,6 +15,11 @@ window.ACGMarks = (function () {
 
     // 図鑑の生き物の印の名前
     const creatureMarks = (name) => [`${name}（つかまえた）`, `${name}（寄贈）`];
+    // サカナ・虫の模型（レックス・ジャスティンに3匹渡すと届く家具）の印。チェックリストの家具と同じ名前なので印がそろう
+    // 大きくてめずらしい虫の模型は、ゲームでは「おおいなる〜のもけい」という名前
+    const MODEL_NAME = { ヨナグニサン: 'おおいなるガ', アレキサンドラトリバネアゲハ: 'おおいなるチョウ', オニヤンマ: 'おおいなるトンボ',
+        ギラファノコギリクワガタ: 'おおいなるクワガタ', ゴライアスオオツノハナムグリ: 'おおいなるハナムグリ', ヘラクレスオオカブト: 'おおいなるカブト' };
+    const modelMark = (name) => `${MODEL_NAME[name] || name}のもけい`;
     // 毎日やることの印の名前の頭（「毎日 2026-12-17 rock」の形。日付はゲームの1日）
     const DAILY_PREFIX = '毎日 ';
 
@@ -201,5 +206,5 @@ window.ACGMarks = (function () {
         return { push, init };
     }
 
-    return { owned, readOwned, saveOwned, creatureMarks, DAILY_PREFIX, createSync };
+    return { owned, readOwned, saveOwned, creatureMarks, modelMark, DAILY_PREFIX, createSync };
 })();

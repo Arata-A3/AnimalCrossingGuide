@@ -68,25 +68,29 @@
         const where = kind === 'sea' ? '潜る' : place.split('/')[0];
         const tm = time === '終日' ? '一日中' : time.split('・').map((x) => x.replace('-', '～') + '時').join('・');
         const mo = months === '通年' ? '一年中' : months.split('・').map((x) => x.replace('-', '～') + '月').join('・');
-        return `${name}|z|${where}　${tm}　出る月: ${mo}　${Number(price).toLocaleString()}ベル|${kind}|つかまえた;寄贈`;
+        return `${name}|z|${where}　${tm}　出る月: ${mo}　${Number(price).toLocaleString()}ベル|${kind}|つかまえた;寄贈${kind === 'sea' ? '' : ';模型'}`;
     })).join('\n');
     const DATA = {};
+    let ord = 0; // 生き物の図鑑の順（data.js の並び）
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
             // いなりくじは7番目が景品の番号（服はスタイル）
             const [name, cat, note, kind, vars, cols, sty, thm] = line.split('|');
             const no = l === 'kuji' ? Number(sty) : 0;
-            const vs = vars ? vars.split(';') : [];
-            // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）
-            const marks = l === 'recipe' || (l === 'miles' && cat === 'recipe') ? [`${name}のレシピ`]
+            // DIYレシピの印は「名前のレシピ」（作った品そのものの印とは別）。レシピに色違いは無い
+            const recipe = l === 'recipe' || (l === 'miles' && cat === 'recipe');
+            const vs = vars && !recipe ? vars.split(';') : [];
+            const marks = recipe ? [`${name}のレシピ`]
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
-            return { name, cat, note, kind, vars: vs, cols: cols ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            // 生き物の模型の印は、家具の模型と同じ名前（marks.js）
+            if (l === 'zukan' && vs[2]) marks[2] = window.ACGMarks.modelMark(name);
+            return { name, cat, note, kind, vars: vs, cols: cols && !recipe ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', ord: l === 'zukan' ? ++ord : 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
-        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || gameOrder(a, b));
+        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || a.ord - b.ord || gameOrder(a, b));
         if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; });
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
         const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
@@ -96,7 +100,9 @@
     });
     const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
-    const hasAll = (it) => ownN(it) === it.marks.length;
+    // 行のチェック・そろった数に使う印（生き物の模型は別に数える）
+    const mainMarks = (it) => (it.crit ? it.marks.slice(0, 2) : it.marks);
+    const hasAll = (it) => mainMarks(it).every((m) => owned.has(m));
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     // 印の保存と同期は marks.js
@@ -234,7 +240,7 @@
             const cb = e.target.closest('input[data-i]');
             if (!cb) return;
             const it = cur()[cb.dataset.i];
-            it.marks.forEach((m) => setMark(m, cb.checked));
+            mainMarks(it).forEach((m) => setMark(m, cb.checked));
             after(cb.closest('tr'), it);
         });
         // 色のボタン: その色だけ付ける・外す
@@ -277,6 +283,8 @@
         if (all.some((it) => it.crit)) {
             const n0 = all.filter((it) => owned.has(it.marks[0])).length;
             t = `寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`;
+            const md = all.filter((it) => it.marks[2]);
+            if (md.length) t += `・模型 ${md.filter((it) => owned.has(it.marks[2])).length} / ${md.length}`;
         } else if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
             const fake = all.some((it) => it.fake), vary = all.some((it) => it.vars.length && !it.fake);
@@ -290,9 +298,9 @@
     }
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     function updateRow(tr, it) {
-        const n = ownN(it), all = n === it.marks.length;
+        const n = ownN(it), mn = mainMarks(it).filter((m) => owned.has(m)).length, all = mn === mainMarks(it).length;
         const cb = tr.querySelector('input');
-        cb.checked = all; cb.indeterminate = n > 0 && !all;
+        cb.checked = all; cb.indeterminate = mn > 0 && !all;
         tr.classList.toggle('own', all);
         tr.querySelectorAll('button[data-m]').forEach((b) => b.setAttribute('aria-pressed', owned.has(it.marks[b.dataset.m])));
         const vc = tr.querySelector('.vcount');
