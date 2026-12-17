@@ -18,7 +18,7 @@
         net: '<circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 21 21M5 7l8 4M7 4l4 10"/>',
     };
     // 月の季節の色相（冬は青、春は桃、夏は緑、秋はだいだい）
-    const seasonHue = (m) => [210, 210, 340, 340, 340, 140, 140, 140, 25, 25, 25, 210][m - 1];
+    const seasonHue = (m) => [210, 210, 340, 340, 340, 140, 140, 140, 25, 25, 25, 210][(D.SOUTH ? m + 5 : m - 1) % 12];
     const icon = (n) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
 
     // 「12-5」「3-6・9-11」「通年」→ 月の配列
