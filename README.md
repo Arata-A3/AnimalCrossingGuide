@@ -1,6 +1,6 @@
 # AnimalCrossingGuide
 
-あつ森（あつまれ どうぶつの森、北半球）の攻略ページ「あつ森 月ごとのガイド」。GitHub Pages で公開している。
+あつ森（あつまれ どうぶつの森、北半球）のアプリ「あつ森 コンプ手帳」。GitHub Pages で公開している。
 
 https://arata-a3.github.io/AnimalCrossingGuide/
 
