@@ -60,6 +60,8 @@ footer { margin: 0 auto; padding: 0 max(16px, 3vw) 40px; color: var(--sub); font
 #ver { cursor: pointer; background: none; border: 1px solid var(--line); color: var(--sub); border-radius: 6px; padding: 2px 10px; font: inherit; }
 .totop { position: fixed; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%;
   background: var(--main); color: var(--card); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.reload { position: fixed; right: 14px; bottom: 66px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
+  background: var(--card); color: var(--main); border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 
 /* ページの切り替え */
 .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; justify-content: center;
@@ -124,6 +126,8 @@ ul.todo li:last-child { border-bottom: none; }
 .tag.new { background: var(--ok-soft); color: var(--ok); }
 .tag.top { background: var(--warn-soft); color: var(--warn); }
 .tag.now { background: var(--sea-soft); color: var(--sea); }
+.tag.left { background: transparent; color: var(--sub); border: 1px solid var(--line); }
+.tag.left.soon { color: var(--ng); border-color: var(--ng); }
 .tag.kind-fish { background: var(--ok-soft); color: var(--ok); }
 .tag.kind-bug { background: var(--main-soft); color: var(--main); }
 .tag.kind-sea { background: var(--sea-soft); color: var(--sea); }

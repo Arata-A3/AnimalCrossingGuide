@@ -34,7 +34,8 @@
     const isNow = (c) => { const d = new Date(); return c.months.includes(d.getMonth() + 1) && inHours(c, d.getHours()); };
     const KIND_LABEL = { fish: 'サカナ', bug: '虫', sea: '海の幸' };
 
-    const CREATURES = Object.entries(D.RAW).flatMap(([kind, text]) => text.trim().split('\n').map((line) => {
+    // data.js の並びは図鑑の順（no はその番号）
+    const CREATURES = Object.entries(D.RAW).flatMap(([kind, text]) => text.trim().split('\n').map((line, no) => {
         const [name, price, place, time, months] = line.split('|');
         const [where, size, speed] = place.split('/');
         let sub = '';
@@ -42,7 +43,7 @@
         if (kind === 'sea') sub = `影: ${size}・${speed}`;
         let note = D.NOTES[name] || '';
         if (kind === 'sea' && speed === 'すごく速い') note = note || '速い。泳がずにゆっくり近づき、真上で潜る';
-        return { kind, name, price: +price, where: kind === 'sea' ? '潜る' : where, sub, time: fmtTime(time), hours: parseHours(time),
+        return { kind, no: no + 1, name, price: +price, where: kind === 'sea' ? '潜る' : where, sub, time: fmtTime(time), hours: parseHours(time),
             monthsText: fmtMonths(months), months: parseMonths(months), note };
     }));
 
@@ -50,11 +51,13 @@
     // 「つかまえた」「寄贈」の印は marks.js（チェックリストと同じ保存先・同期）。寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる
     const M = window.ACGMarks;
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-    const MARK_LABEL = ['つかまえた', '寄贈'];
-    const markOf = (c, i) => M.creatureMarks(c.name)[i];
+    // 3つ目の「模型」はサカナ・虫だけ（印の名前はチェックリストの家具の模型と同じ）
+    const MARK_LABEL = ['つかまえた', '寄贈', '模型'];
+    const marksOf = (c) => (c.kind === 'sea' ? M.creatureMarks(c.name) : [...M.creatureMarks(c.name), M.modelMark(c.name)]);
+    const markOf = (c, i) => marksOf(c)[i];
     const has = (c, i) => M.owned.has(markOf(c, i));
     function marksHtml(c) {
-        return `<div class="vars" role="group" aria-label="${c.name}の印">${MARK_LABEL.map((t, i) =>
+        return `<div class="vars" role="group" aria-label="${c.name}の印">${MARK_LABEL.slice(0, marksOf(c).length).map((t, i) =>
             `<button type="button" data-k="${i}" aria-pressed="${has(c, i)}"><span class="sw none" aria-hidden="true">${CHECK}</span>${t}</button>`).join('')}</div>`;
     }
 
@@ -83,7 +86,7 @@
     // 同期: ほかの端末の印を読んだら rerender で出し直す
     // 今日のページの「毎日やること」（guide.js）も同じ同期を使う（M.sync）。読み直したら acg-marks の知らせを出す
     function startSync(rerender) {
-        const names = new Set(CREATURES.flatMap((c) => M.creatureMarks(c.name)));
+        const names = new Set(CREATURES.flatMap(marksOf));
         const allNames = { has: (n) => names.has(n) || n.startsWith(M.DAILY_PREFIX) };
         sync = M.createSync({ allNames, migrate: () => [], onChange: () => { rerender(); document.dispatchEvent(new Event('acg-marks')); } });
         M.sync = sync;
@@ -100,9 +103,12 @@
         'price-desc': (a, b) => b.price - a.price || a.name.localeCompare(b.name, 'ja'),
         'price-asc': (a, b) => a.price - b.price || a.name.localeCompare(b.name, 'ja'),
         name: (a, b) => a.name.localeCompare(b.name, 'ja'),
+        no: (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.no - b.no,
     };
+    const KIND_ORDER = { fish: 0, bug: 1, sea: 2 };
     const KEY = 'animalCrossingGuide.view';
-    const view = { sort: 'price-desc', min: 0, kind: 'all', when: 'all', mark: 'all', monthNow: false, q: '' };
+    // zsort: 図鑑のページの並べ順（月ごとの sort とは別）
+    const view = { sort: 'price-desc', zsort: 'no', min: 0, kind: 'all', when: 'all', mark: 'all', monthNow: false, q: '' };
     try {
         const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
         if (saved.onlyNow && !saved.when) saved.when = 'month'; // v2.31 までは「今月取れるものだけ」のチェック
@@ -116,7 +122,7 @@
         const markSelect = () => (M ? `<label>印<select data-v="mark">${opt('all', view.mark, 'すべて')}${opt('caught', view.mark, 'まだつかまえていない')}${opt('donated', view.mark, 'まだ寄贈していない')}</select></label>` : '');
         const opt = (v, cur, t) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
         return `<div class="controls">
-    <label>並べ順<select data-v="sort">${opt('price-desc', view.sort, '値段の高い順')}${opt('price-asc', view.sort, '値段の安い順')}${opt('name', view.sort, '名前順')}</select></label>
+    <label>並べ順<select data-v="${full ? 'zsort' : 'sort'}">${full ? opt('no', view.zsort, '図鑑順') : ''}${['price-desc', 'price-asc', 'name'].map((v, i) => opt(v, full ? view.zsort : view.sort, ['値段の高い順', '値段の安い順', '名前順'][i])).join('')}</select></label>
     <label>値段<select data-v="min">${opt(0, view.min, 'すべて')}${opt(1000, view.min, '1,000ベル以上')}${opt(3000, view.min, '3,000ベル以上')}${opt(8000, view.min, '8,000ベル以上')}</select></label>
     ${full ? '' : `${nowBox ? `<label class="chk"><input type="checkbox" data-v="monthNow"${view.monthNow ? ' checked' : ''}>今の時間に取れるものだけ</label>` : ''}${markSelect()}`}
     ${full ? `<label>種類<select data-v="kind">${opt('all', view.kind, 'すべて')}${opt('fish', view.kind, 'サカナ')}${opt('bug', view.kind, '虫')}${opt('sea', view.kind, '海の幸')}</select></label>
@@ -221,7 +227,7 @@
             const rows = ofKind().filter((c) => c.price >= view.min &&
                 (view.when === 'all' || (view.when === 'now' ? isNow(c) : c.months.includes(thisMonth))) &&
                 markFilter(c) &&
-                (!q || c.name.includes(q))).sort(SORTS[view.sort]);
+                (!q || c.name.includes(q))).sort(SORTS[view.zsort] || SORTS.no);
             countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
                 (isNow(c) ? '<span class="tag now">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
@@ -239,6 +245,19 @@
         const KINDS = [['fish', 210, 'fish'], ['bug', 140, 'bug'], ['sea', 270, 'shell']];
         let kind = 'all', all = false;
         const endsNow = (c) => c.months.length < 12 && !c.months.includes(next(thisMonth));
+        // 今の時間の出る時間が終わるまでの分（一日中いるものは null）
+        function minutesLeft(c, d) {
+            const h = d.getHours(), r = c.hours.find(([a, b]) => (a < b ? a <= h && h < b : h >= a || h < b));
+            if (!r || (r[0] === 0 && r[1] === 24)) return null;
+            const end = (r[1] - h + 24) % 24 || 24;
+            return end * 60 - d.getMinutes();
+        }
+        function leftTag(c, d) {
+            const m = minutesLeft(c, d);
+            if (m === null) return '';
+            const t = m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ''}` : `${m}分`;
+            return `<span class="tag left${m <= 60 ? ' soon' : ''}">あと${t}</span>`;
+        }
         function renderKinds() {
             root.querySelectorAll('.kinds > [data-kind]').forEach((b) => {
                 const k = b.dataset.kind, list = CREATURES.filter((c) => c.kind === k), n = list.filter((c) => has(c, 1)).length;
@@ -249,14 +268,14 @@
             });
         }
         function render() {
-            const h = new Date().getHours();
+            const d = new Date(), h = d.getHours();
             const rows = CREATURES.filter((c) => isNow(c) && !has(c, 1) && (kind === 'all' || c.kind === kind))
                 .sort((a, b) => endsNow(b) - endsNow(a) || SORTS['price-desc'](a, b));
             const left = CREATURES.filter((c) => c.months.includes(thisMonth) && endsNow(c) && !has(c, 1)).length;
             const shown = all ? rows : rows.slice(0, 8);
             root.innerHTML = `<h2>${icon('net')}今いる生き物<small>${h}時台・まだ寄贈していない ${rows.length}種類</small></h2>
 <div class="kinds listgrp">${KINDS.map(([k, hue, ic]) => `<button type="button" data-kind="${k}" style="--h:${hue}" aria-pressed="false"><i class="gf" data-gf></i>${icon(ic)}<span class="gl">${KIND_LABEL[k]}<small data-gn></small></span><b class="gp" data-gp></b></button>`).join('')}</div>
-${rows.length ? `<table class="life"><tbody>${shown.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>${endsNow(c) ? '<span class="tag end">今月まで</span>' : ''}`, false, marksHtml(c))).join('')}</tbody></table>` : `<p class="empty">${kind === 'all' ? '' : KIND_LABEL[kind] + 'で、'}今の時間にいるものは、全部寄贈しました。</p>`}
+${rows.length ? `<table class="life"><tbody>${shown.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>${leftTag(c, d)}${endsNow(c) ? '<span class="tag end">今月まで</span>' : ''}`, false, marksHtml(c))).join('')}</tbody></table>` : `<p class="empty">${kind === 'all' ? '' : KIND_LABEL[kind] + 'で、'}今の時間にいるものは、全部寄贈しました。</p>`}
 ${rows.length > shown.length ? `<button type="button" class="showall">残りの ${rows.length - shown.length}種類も出す</button>` : ''}
 <p><a class="more" href="months.html#m${thisMonth}">${left ? `今月までで、まだ寄贈していないもの ${left}種類を月ごとで見る` : `${thisMonth}月の生き物を月ごとで見る`}</a></p>`;
             renderKinds();
@@ -268,8 +287,12 @@ ${rows.length > shown.length ? `<button type="button" class="showall">残りの 
         });
         bindMarks(root, renderKinds);
         startSync(render);
-        everyHour(render);
-        render();
+        // 残り時間が変わるので、分が変わるたびと、ページに戻ってきたときに出し直す
+        let minute = -1;
+        const tick = () => { const m = Math.floor(Date.now() / 60000); if (m !== minute && document.visibilityState === 'visible') { minute = m; render(); } };
+        setInterval(tick, 5000);
+        document.addEventListener('visibilitychange', tick);
+        tick();
     }
 
     const todayRoot = document.getElementById('today-life');
