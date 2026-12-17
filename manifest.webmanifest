@@ -1,7 +1,7 @@
 {
   "name": "あつ森 コンプ手帳",
   "short_name": "コンプ手帳",
-  "description": "あつ森（北半球）の毎日やること・今いる生き物・図鑑・持ち物を記録して、コンプリートを目指すアプリ。",
+  "description": "あつ森の毎日やること・今いる生き物・図鑑・持ち物を記録して、コンプリートを目指すアプリ。",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f6f3e8",
