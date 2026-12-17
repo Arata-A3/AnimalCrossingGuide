@@ -230,8 +230,9 @@
             const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
             const y0 = scrollY;
             shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
-            // PC: 左のメニューが止まる前はページを動かさず、止まった後は止まったままの範囲で動かす（押したボタンの位置を変えない）
-            if (WIDE.matches) { const t = sideStuckY(); jump(y0 < t ? y0 : Math.max(t, m.y == null ? t : m.y)); }
+            // PC: 前に見ていた位置があればそこへ戻す。メニューが止まっているときは止まったままの範囲で動かし、
+            // 初めて開く種類はメニューが止まる前ならページを動かさない（押したボタンの位置をなるべく変えない）
+            if (WIDE.matches) { const t = sideStuckY(); jump(m.y == null ? (y0 < t ? y0 : t) : y0 < t ? m.y : Math.max(t, m.y)); }
             else if (m.y == null) toList();
             else jump(Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
         };
