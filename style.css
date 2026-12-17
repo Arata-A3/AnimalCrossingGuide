@@ -221,6 +221,9 @@ table.checklist tr.own td.name { color: var(--sub); }
 .listsub button[aria-pressed="true"] { background: var(--main-soft); color: var(--main); border-color: var(--main); }
 .cbar { position: sticky; top: var(--stick, 49px); z-index: 5; background: var(--bg); padding: 6px 0 2px; margin: 0 0 8px; }
 .cbar .progress { margin: 0; }
+/* スマホ: 種類のボタンは上に残し、1行で横に流す */
+.cbar .listsub { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; padding-bottom: 2px; }
+.cbar .listsub button { flex: none; }
 .cbar .progress .bar { height: 6px; }
 .cbar .progress p { font-size: .8em; margin: 2px 0 0; }
 .cbar .controls { margin: 6px 0 0; padding: 6px 10px; gap: 6px 8px; font-size: .85em; }
@@ -246,7 +249,7 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
     overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 14px; }
   .cside .listgrp { grid-template-columns: 1fr; gap: 4px; margin: 0 0 8px; }
   .cside .listgrp > * { padding: 3px 12px; font-size: .86em; }
-  .cside .listsub { margin: 0 0 8px; }
+  .cside .listsub { margin: 0 0 8px; flex-wrap: wrap; overflow: visible; }
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
   .cside .seg { display: flex; } .cside .seg button { flex: 1; }
