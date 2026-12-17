@@ -190,6 +190,9 @@
 
     function renderShell() {
         const T = TABS[view.tab], G = T.group;
+        // 作り直してもメニューのスクロール位置（PC の左のメニュー・スマホの種類のボタンの横）を変えない
+        const old = { side: root.querySelector('.cside'), sub: root.querySelector('.listsub') };
+        const keep = { top: old.side ? old.side.scrollTop : 0, left: old.sub ? old.sub.scrollLeft : 0, grp: root.dataset.grp };
         const seg = (k, c, t) => `<button type="button" data-show="${k}" aria-pressed="${k === c}">${t}</button>`;
         const word = view.tab === 'miles' ? '種類' : '手に入れ方';
         root.innerHTML = `
@@ -218,8 +221,7 @@
             const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
             shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
             if (m.y == null) toList();
-            else if (WIDE.matches) scrollTo(0, m.y);
-            else scrollTo(0, Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
+            else jump(WIDE.matches ? m.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + m.y));
         };
         root.querySelectorAll('[data-grp]').forEach((b) => b.addEventListener('click', () => {
             const g = GROUPS.find((x) => x.key === b.dataset.grp);
@@ -274,13 +276,23 @@
         }
         root.style.setProperty('--stick', `${stickTop()}px`);
         renderRows();
+        root.dataset.grp = G.key;
+        const side = root.querySelector('.cside'), sub = root.querySelector('.listsub');
+        if (side) side.scrollTop = keep.top;
+        if (sub) {
+            if (keep.grp === G.key) sub.scrollLeft = keep.left;
+            const on = sub.querySelector('[aria-pressed="true"]');
+            if (on && (on.offsetLeft < sub.scrollLeft || on.offsetLeft + on.offsetWidth > sub.scrollLeft + sub.clientWidth)) sub.scrollLeft = on.offsetLeft - 8;
+        }
     }
+    // ページは滑らかにスクロールする設定（style.css）なので、切り替えでは一度に動かす
+    const jump = (y) => window.scrollTo({ top: y, behavior: 'instant' });
     addEventListener('resize', () => root.style.setProperty('--stick', `${stickTop()}px`));
     // 絞り込みを変えたとき、一覧がもう上に流れていたら、一覧の先頭が見えるところまで戻す
     function toList() {
         const bar = root.querySelector('#c-bar-wrap'), list = root.querySelector('.clist');
         const top = list.getBoundingClientRect().top - (WIDE.matches ? 0 : bar.offsetHeight) - stickTop() - 8;
-        if (top < 0) window.scrollBy(0, top);
+        if (top < 0) jump(scrollY + top);
     }
     const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
     const stickTop = () => { const t = document.querySelector('.tabs'); return t ? t.offsetHeight : 0; };
