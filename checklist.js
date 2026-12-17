@@ -186,7 +186,17 @@
         GROUPS.forEach((g) => { const its = groupItems(g); set(g.key, its.filter(hasAll).length, its.length); });
     }
     let entries = [], rendered = 0, io = null;
-    const mem = {}; // 種類ごとの探す文字・絞り込み・位置（このページを開いている間だけ）
+    // 種類ごとの探す文字・絞り込み・位置（ほかのページへ移って戻ったときも使えるよう、閉じるまでの間だけ残す）
+    const MEM_KEY = 'animalCrossingGuide.checkMem';
+    let mem = {};
+    try { mem = JSON.parse(sessionStorage.getItem(MEM_KEY) || '{}') || {}; } catch (_) {}
+    const snap = () => {
+        const list = root.querySelector('.clist');
+        return { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
+    };
+    const saveMem = () => { mem[view.tab] = snap(); try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
+    addEventListener('pagehide', saveMem);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
     function renderShell() {
         const T = TABS[view.tab], G = T.group;
@@ -216,8 +226,7 @@
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
         // 種類を切り替えるとき、今の種類の探す文字・絞り込み・見ていた位置を覚えておき、戻ってきたら元に戻す
         const pick = (k) => {
-            const list = root.querySelector('.clist');
-            mem[view.tab] = { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
+            mem[view.tab] = snap();
             const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
             const y0 = scrollY;
             shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
@@ -418,7 +427,12 @@
         });
     }
 
+    // ほかのページから戻ったときは、前に見ていた位置へ戻す
+    const back = mem[view.tab];
+    if (back) { shown = back.shown || PAGE; view.q = back.q || ''; }
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     renderShell();
+    if (back && back.y != null) jump(WIDE.matches ? back.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + back.y));
     sync.init();
     migrated.forEach((n) => sync.push(n, true));
 })();
