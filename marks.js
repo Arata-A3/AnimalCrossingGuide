@@ -22,6 +22,9 @@ window.ACGMarks = (function () {
     const modelMark = (name) => `${MODEL_NAME[name] || name}のもけい`;
     // 毎日やることの印の名前の頭（「毎日 2026-12-17 rock」の形。日付はゲームの1日）
     const DAILY_PREFIX = '毎日 ';
+    // チェックリストのピンの印の頭（「ピン 名前」の形）と、色がわからないけれど持っている印の後ろ（「名前（色不明）」の形）
+    const PIN_PREFIX = 'ピン ';
+    const UNK_SUFFIX = '（色不明）';
 
     // ---- 同期（PC とスマホで印をそろえる） ----
     // 操作は、まずこの端末に保存してから queue に積み、少し待ってまとめて Worker へ送る。
@@ -224,5 +227,5 @@ window.ACGMarks = (function () {
         return { push, init };
     }
 
-    return { owned, readOwned, saveOwned, creatureMarks, modelMark, DAILY_PREFIX, createSync };
+    return { owned, readOwned, saveOwned, creatureMarks, modelMark, DAILY_PREFIX, PIN_PREFIX, UNK_SUFFIX, createSync };
 })();

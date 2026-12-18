@@ -45,6 +45,8 @@
             [{ key: 'c-kuji-fw', label: 'いなりくじ（花火大会）', parts: [['kuji', 'fw']] }, { key: 'c-kuji-plaza', label: 'いなりくじ（パニーの広場）', parts: [['kuji', 'plaza']] }]) },
         { key: 'miles', label: 'マイル交換', tabs: listTabs('', [['miles', 'マイル交換']]) },
         { key: 'zukan', label: '生き物', all: true, tabs: kindTabs('zukan', ['zukan'], { fish: 'サカナ', bug: '虫', sea: '海の幸' }) },
+        // ピンした品（ほかの分類から集める。中身は印から作る）
+        { key: 'pin', label: 'ピン', pin: true, tabs: [{ key: 'pin', label: 'ピン', parts: [] }] },
     ];
     GROUPS.forEach((g) => {
         if (g.all) g.tabs.unshift({ key: `${g.key}-all`, label: 'ぜんぶ', all: true, parts: g.tabs.flatMap((t) => t.parts) });
@@ -71,6 +73,7 @@
         return `${name}|z|${where}　${tm}　出る月: ${mo}　${Number(price).toLocaleString()}ベル|${kind}|つかまえた;寄贈${kind === 'sea' ? '' : ';模型'}`;
     })).join('\n');
     const DATA = {};
+    const { PIN_PREFIX: PIN, UNK_SUFFIX: UNK } = window.ACGMarks;
     let ord = 0; // 生き物の図鑑の順（data.js の並び）
     Object.keys(CATS).forEach((l) => {
         DATA[l] = window.ACG_CHECK[l].trim().split('\n').map((line) => {
@@ -84,25 +87,34 @@
                 : vs.length ? vs.map((v) => `${name}（${v}）`) : [name];
             // 生き物の模型の印は、家具の模型と同じ名前（marks.js）
             if (l === 'zukan' && vs[2]) marks[2] = window.ACGMarks.modelMark(name);
-            return { name, cat, note, kind, vars: vs, cols: cols && !recipe ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', ord: l === 'zukan' ? ++ord : 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
+            // ピンの印（レシピは作った品と別）と、色違いのある品の「色不明」の印（数には入れない）
+            const pin = PIN + (recipe ? marks[0] : name);
+            const unk = vs.length && l !== 'art' && l !== 'zukan' ? name + UNK : '';
+            return { pin, unk, name, cat, note, kind, vars: vs, cols: cols && !recipe ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', ord: l === 'zukan' ? ++ord : 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
         ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || a.ord - b.ord || gameOrder(a, b));
-        if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; });
+        if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; it.src = it.src || (t.group.tabs.length > 1 ? `${t.group.label}・${t.label}` : t.label); });
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
         const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
         t.cats = [...new Set(t.parts.flatMap(([l]) => Object.values(CATS[l])))].filter((c) => has.has(c));
         // 服のスタイル・テーマの選択肢は、決まった順（そのタブにある品のものだけ）
         t.tags = Object.fromEntries(Object.entries(TAGS).map(([k, all]) => { const h = new Set(ITEMS[t.key].flatMap((it) => it[k])); return [k, all.filter((c) => h.has(c))]; }));
     });
-    const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks));
+    const ALL_NAMES = new Set(Object.values(DATA).flat().flatMap((it) => it.marks.concat(it.pin, it.unk || [])));
+    // ピンできる品（同じ名前の品は1つにまとめる）と、今ピンしている品
+    const PINNABLE = new Map();
+    Object.values(DATA).flat().forEach((it) => { if (!PINNABLE.has(it.pin)) PINNABLE.set(it.pin, it); });
+    const pinned = () => [...PINNABLE.values()].filter((it) => owned.has(it.pin)).sort(gameOrder);
+    const refreshPin = () => { ITEMS.pin = pinned(); };
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
     // 行のチェック・そろった数に使う印（生き物の模型は別に数える）
     const mainMarks = (it) => (it.crit ? it.marks.slice(0, 2) : it.marks);
     const hasAll = (it) => mainMarks(it).every((m) => owned.has(m));
+    const hasUnk = (it) => !!it.unk && owned.has(it.unk);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     // 印の保存と同期は marks.js
@@ -160,7 +172,8 @@
 
     const opt = (v, cur, t) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
     const cur = () => ITEMS[view.tab];
-    const groupItems = (g) => [...new Set(g.tabs.flatMap((t) => ITEMS[t.key]))];
+    const groupItems = (g) => (g.pin ? pinned() : [...new Set(g.tabs.flatMap((t) => ITEMS[t.key]))]);
+    const PIN_PATH = '<path d="M9 3h6l-1 6 3 4H7l3-4z"/><path d="M12 13v8"/>';
     // 大きな分類のボタン: 色の濃さ（色相）とアイコン。押すと、そろった種類の割合だけ色が満ちる
     const GRP_ICON = {
         furn: '<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M3 11h18v6H3zM5 17v2M19 17v2"/>',
@@ -170,8 +183,9 @@
         collect: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
         miles: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V5H3z"/><path d="M14 5v11"/>',
         zukan: '<path d="M6.5 12c3-5 9-6 13-1-4 5-10 4-13 1Z"/><path d="M6.5 12 2 8.5v7Z"/>',
+        pin: PIN_PATH,
     };
-    const GRP_HUE = { furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215 };
+    const GRP_HUE = { furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215, pin: 270 };
     const grpIcon = (k) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GRP_ICON[k]}</svg>`;
     const grpInner = (k, label) => `${grpIcon(k)}<span class="gl">${label}<small data-gn="${k}"></small></span><b class="gp" data-gp="${k}"></b><i class="gf" data-gf="${k}" aria-hidden="true"></i>`;
     function renderGroups() {
@@ -200,6 +214,10 @@
 
     function renderShell() {
         const T = TABS[view.tab], G = T.group;
+        if (G.pin) refreshPin();
+        // 「色不明」の絞り込みは、色不明の印を付けられる品がある種類だけ
+        const canUnk = cur().some((it) => it.unk);
+        if (!canUnk && view.show === 'unk') view.show = 'all';
         // 作り直してもメニューのスクロール位置（PC の左のメニュー・スマホの種類のボタンの横）を変えない
         const old = { side: root.querySelector('.cside'), sub: root.querySelector('.listsub') };
         if (fold) fold.remove();
@@ -215,12 +233,13 @@
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
-      <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}</div>
+      <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
       <input type="search" data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす">
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}">${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}">${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
       <span class="count" id="c-count"></span>
     </div>
+    ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
   </div>
   </div>
   <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
@@ -253,6 +272,21 @@
             const k = el.dataset.v;
             el.addEventListener(k === 'q' ? 'input' : 'change', () => { view[k] = el.value; shown = PAGE; saveView(); renderRows(); toList(); });
         });
+        // ピンの一覧: 表示中の品にまとめて印を付ける・持っている品のピンを外す
+        root.querySelectorAll('[data-pb]').forEach((b) => b.addEventListener('click', () => {
+            if (b.dataset.pb === 'check') {
+                const its = entries.map((i) => cur()[i]).filter((it) => !hasAll(it));
+                if (!its.length) { alert('表示中の品は、もう全部チェックが付いています。'); return; }
+                if (!confirm(`表示中の${its.length}種類にまとめてチェックを付けます（色違いのある品は全色）。よろしいですか？`)) return;
+                its.forEach((it) => { mainMarks(it).forEach((m) => setMark(m, true)); if (it.unk) setMark(it.unk, false); });
+            } else {
+                const its = pinned().filter(hasAll);
+                if (!its.length) { alert('全部そろったピンの品はありません。'); return; }
+                if (!confirm(`全部そろった${its.length}種類のピンを外します。よろしいですか？`)) return;
+                its.forEach((it) => setMark(it.pin, false));
+            }
+            saveOwned(); renderRows();
+        }));
         const rowsEl = root.querySelector('#c-rows');
         const setMark = (m, on) => {
             if (on === owned.has(m)) return;
@@ -267,19 +301,28 @@
             if (!cb) return;
             const it = cur()[cb.dataset.i];
             mainMarks(it).forEach((m) => setMark(m, cb.checked));
+            if (cb.checked && it.unk) setMark(it.unk, false); // 全色そろったら色不明の印は要らない
             after(cb.closest('tr'), it);
         });
         // 色のボタン: その色だけ付ける・外す
         rowsEl.addEventListener('click', (e) => {
-            const b = e.target.closest('button[data-m]');
+            const b = e.target.closest('button[data-m], button[data-u], button[data-pin]');
             if (!b) return;
             const tr = b.closest('tr');
             const it = cur()[tr.querySelector('input').dataset.i];
+            // ピン・色不明: その印だけ付ける・外す（ピンの一覧で外しても、出し直すまで行は残す）
+            if (!('m' in b.dataset)) {
+                const m = 'pin' in b.dataset ? it.pin : it.unk;
+                setMark(m, !owned.has(m));
+                after(tr, it);
+                return;
+            }
             const j = +b.dataset.m, on = !owned.has(it.marks[j]);
             setMark(it.marks[j], on);
             // 生き物: 寄贈するとつかまえた印も付き、つかまえた印を外すと寄贈の印も外れる（図鑑と同じ）
             if (it.crit && j === 1 && on) setMark(it.marks[0], true);
             if (it.crit && j === 0 && !on) setMark(it.marks[1], false);
+            if (on && it.unk) setMark(it.unk, false); // 色がわかったら色不明の印を外す
             after(tr, it);
         });
         // 下のほうまでスクロールしたら続きを出す
@@ -335,7 +378,8 @@
         let t = `${n.toLocaleString()} / ${all.length.toLocaleString()}種類`;
         const marks = all.reduce((a, it) => a + it.marks.length, 0);
         let pct = all.length ? n / all.length : 0;
-        if (all.some((it) => it.crit)) {
+        if (T.group.pin) t = `全部そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`; // いろいろな分類が混ざるので、種類の数だけ
+        else if (all.some((it) => it.crit)) {
             const n0 = all.filter((it) => owned.has(it.marks[0])).length;
             t = `寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`;
             const md = all.filter((it) => it.marks[2]);
@@ -347,6 +391,8 @@
             t = `${vary ? '全色' : 'すべて'}そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・${what}を含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
             pct = m / marks;
         }
+        const nu = all.filter(hasUnk).length;
+        if (nu) t += `・色不明 ${nu.toLocaleString()}`;
         root.querySelector('#c-bar').style.width = `${pct * 100}%`;
         renderGroups();
         root.querySelector('#c-prog').textContent = `${T.group.tabs.length > 1 ? `${T.group.label}・${T.label}` : T.label}: ${t}`;
@@ -354,42 +400,50 @@
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     function updateRow(tr, it) {
         const n = ownN(it), mn = mainMarks(it).filter((m) => owned.has(m)).length, all = mn === mainMarks(it).length;
+        const unk = hasUnk(it);
         const cb = tr.querySelector('input');
-        cb.checked = all; cb.indeterminate = mn > 0 && !all;
+        cb.checked = all; cb.indeterminate = (mn > 0 || unk) && !all;
         tr.classList.toggle('own', all);
         tr.querySelectorAll('button[data-m]').forEach((b) => b.setAttribute('aria-pressed', owned.has(it.marks[b.dataset.m])));
+        const ub = tr.querySelector('button[data-u]');
+        if (ub) ub.setAttribute('aria-pressed', unk);
+        tr.querySelector('button[data-pin]').setAttribute('aria-pressed', owned.has(it.pin));
         const vc = tr.querySelector('.vcount');
-        if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake || it.crit ? '' : '色'}`;
+        if (vc) vc.textContent = `${n}/${it.marks.length}${it.fake || it.crit ? '' : '色'}${unk ? '・色不明' : ''}`;
     }
     // 色違いのボタンの前の丸: カタログの色（2つ）を左右に塗る（色が無ければ透明の丸）。印を付けると上にチェックを重ねる
     const swatch = (c) => (c ? `<span class="sw" aria-hidden="true">${[...c.padEnd(2, c[0])].map((k) => `<i class="c-${k}"></i>`).join('')}${CHECK}</span>` : `<span class="sw none" aria-hidden="true">${CHECK}</span>`);
     function rowHtml(i) {
         const T = TABS[view.tab], it = cur()[i];
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : it.crit ? '印' : '色'}">${it.vars.map((v, j) =>
-            `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}</div>` : '';
+            `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}${it.unk
+            ? `<button type="button" class="unk" data-u aria-pressed="false" title="何色かわからないけれど持っている（数には入れません。あとでカタログで確かめる目印）"><span class="sw q" aria-hidden="true"><b>?</b>${CHECK}</span>色不明</button>` : ''}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
-        const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : '';
+        const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : T.group.pin ? `<span class="tag kd">${esc(it.src)}</span>` : '';
         // 手に入れ方が複数ある品は、全部をタグにする
-        const tag = (T.cats.length > 1 ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
+        const tag = (T.cats.length > 1 || T.group.pin ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}`}"></td>` +
-            `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td></tr>`;
+            `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td>` +
+            `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピン（ピンの一覧に集める）"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
     function renderRows() {
         const q = view.q.trim();
+        if (TABS[view.tab].group.pin) refreshPin();
         entries = [];
         cur().forEach((it, i) => {
             if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
                 (view.sty === 'all' || it.sty.includes(view.sty)) && (view.thm === 'all' || it.thm.includes(view.thm)) &&
-                (view.show === 'all' || (view.show === 'yes') === hasAll(it)) &&
+                (view.show === 'all' || (view.show === 'unk' ? hasUnk(it) : (view.show === 'yes') === hasAll(it))) &&
                 (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) entries.push(i);
         });
         root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');
         rendered = 0;
-        tbody.innerHTML = entries.length ? '' : '<tr><td colspan="2" class="empty">この条件に合うものはありません。</td></tr>';
+        const none = TABS[view.tab].group.pin && !cur().length ? 'ピンした品はありません。ほかの分類の一覧で、行の右のピンのボタンを押すと、ここに集まります。' : 'この条件に合うものはありません。';
+        tbody.innerHTML = entries.length ? '' : `<tr><td colspan="3" class="empty">${none}</td></tr>`;
         append(Math.max(shown, PAGE));
         renderProgress();
     }

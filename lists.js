@@ -87,7 +87,7 @@
     // 今日のページの「毎日やること」（guide.js）も同じ同期を使う（M.sync）。読み直したら acg-marks の知らせを出す
     function startSync(rerender) {
         const names = new Set(CREATURES.flatMap(marksOf));
-        const allNames = { has: (n) => names.has(n) || n.startsWith(M.DAILY_PREFIX) };
+        const allNames = { has: (n) => names.has(n) || n.startsWith(M.DAILY_PREFIX) || n.startsWith(M.PIN_PREFIX) || n.endsWith(M.UNK_SUFFIX) };
         sync = M.createSync({ allNames, migrate: () => [], onChange: () => { rerender(); document.dispatchEvent(new Event('acg-marks')); } });
         M.sync = sync;
         sync.init();

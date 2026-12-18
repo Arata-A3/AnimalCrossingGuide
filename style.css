@@ -197,6 +197,23 @@ table.checklist tr.own td.name { color: var(--sub); }
 .c-G { background: #3fa34d; } .c-Q { background: #46c4cf; } .c-B { background: #3a6fd3; } .c-V { background: #8b55c9; }
 .c-P { background: #f28cb5; } .c-C { background: conic-gradient(#e44 0 25%, #fc3 0 50%, #4b6 0 75%, #48e 0); }
 .vcount { font-size: .75em; color: var(--sub); font-weight: 400; margin-left: 4px; }
+/* 色不明の印: 点線の丸に「?」。付けると注意の色にする */
+.vars .sw.q { border: 1px dashed currentColor; opacity: .6; place-items: center; justify-content: center; align-items: center; }
+.vars .sw.q b { font-size: 10px; line-height: 1; }
+.vars button.unk[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.vars button.unk[aria-pressed="true"] .sw.q { opacity: 1; }
+.vars button.unk[aria-pressed="true"] .sw.q b { display: none; }
+.vars .sw.q .icon { color: currentColor; filter: none; }
+/* 行の右のピンのボタン */
+table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-align: center; vertical-align: top; }
+.pinb { border: 0; background: none; color: var(--sub); opacity: .4; cursor: pointer; padding: 6px; border-radius: 8px; display: grid; place-items: center; }
+.pinb:hover { opacity: .8; background: var(--skip-soft); }
+.pinb .icon { width: 18px; height: 18px; }
+.pinb[aria-pressed="true"] { color: hsl(270 50% 52%); opacity: 1; }
+.pinb[aria-pressed="true"] .icon { fill: currentColor; }
+@media (prefers-color-scheme: dark) { .pinb[aria-pressed="true"] { color: hsl(270 60% 76%); } }
+.pinbar { margin-top: 6px; font-size: .85em; }
+.pinbar button { padding: 4px 12px; }
 /* チェックリスト: 大きな分類とタブの2段、上に残る絞り込み */
 .listgrp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 14px 0 6px; }
 .listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
@@ -252,7 +269,7 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   .cside .listsub { margin: 0 0 8px; flex-wrap: wrap; overflow: visible; }
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
-  .cside .seg { display: flex; } .cside .seg button { flex: 1; }
+  .cside .seg { display: flex; } .cside .seg button { flex: 1; padding: 3px 4px; white-space: nowrap; }
   .cside .cbar .controls input[type=search] { width: 100%; box-sizing: border-box; }
   .cside .cbar .count { margin: 0; }
   .check > h1 { display: none; }
@@ -264,6 +281,8 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   table.checklist tr td { border-bottom: 0; }
   table.checklist td.ck { flex: none; }
   table.checklist td.name { flex: 1; }
+  table.checklist td.pn { flex: none; }
+  .cside .pinbar { flex-direction: column; gap: 6px; }
   table.checklist td.empty { flex: 1; }
 }
 .loading { text-align: center; color: var(--sub); font-size: .85em; margin: 8px 0; }
