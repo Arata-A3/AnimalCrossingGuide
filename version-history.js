@@ -94,7 +94,7 @@
             if (!items.length && !showMinor) continue;
             const vs = day.versions;
             const range = vs.length > 1 ? `v${vs[vs.length - 1].version} – v${vs[0].version}` : `v${vs[0].version}`;
-            html += `<h3 class="vh-day">${esc(dayLabel(day.date))}<span>${esc(range)}</span></h3>`;
+            html += `<h3 class="vh-day">${esc(range)}<span>${esc(dayLabel(day.date))}</span></h3>`;
             if (items.length) html += `<ul>${items.map(item).join('')}</ul>`;
             if (showMinor) html += minorLine(minor);
         }
