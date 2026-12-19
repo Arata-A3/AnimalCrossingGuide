@@ -144,9 +144,9 @@
 
     function rowHtml(c, tags, showMonths, extra) {
         const x15 = c.kind === 'sea' ? '' : `<small>1.5倍で ${yen(c.price * 1.5)}</small>`;
-        return `<tr${extra ? ` data-name="${c.name}"` : ''}><td class="name">${c.name}${tags}${c.note ? `<small>${c.note}</small>` : ''}${extra || ''}</td>` +
-            `<td class="wt"><span class="nw">${c.where}</span>　${c.time}${c.sub ? `<span class="sub">${c.sub}</span>` : ''}${showMonths ? `<span class="sub">出る月: ${c.monthsText}</span>` : ''}</td>` +
-            `<td class="price">${yen(c.price)}${x15}</td></tr>`;
+        return `<tr${extra ? ` data-name="${c.name}"` : ''}><td class="name"><span class="nm">${c.name}</span>${tags}${c.note ? `<small>${c.note}</small>` : ''}</td>` +
+            `<td class="wt"><span class="nw">${c.where}</span> <span class="nw">${c.time}</span>${c.sub ? `<span class="sub">${c.sub}</span>` : ''}${showMonths ? `<span class="sub">出る月: ${c.monthsText}</span>` : ''}</td>` +
+            `<td class="price">${yen(c.price)}${x15}</td>${extra ? `<td class="mk">${extra}</td>` : ''}</tr>`;
     }
 
     // ---- 月ごと ----
@@ -161,7 +161,7 @@
             const now = m === thisMonth;
             const rows = avail.filter((c) => c.price >= view.min && (!now || !view.monthNow || isNow(c)) && markFilter(c)).sort(SORTS[view.sort]);
             if (!rows.length) return '<p class="empty">この条件に合うものはありません。</p>';
-            return '<table class="life"><thead><tr><th>名前</th><th>場所と時間</th><th class="r">売値（ベル）</th></tr></thead><tbody>' +
+            return '<table class="life"><tbody>' +
                 rows.map((c) => {
                     const tags = [];
                     if (now && !view.monthNow && isNow(c)) tags.push('<span class="tag now">今いる</span>');
@@ -212,7 +212,7 @@
 
     // ---- 図鑑 ----
     function renderZukanPage(root) {
-        root.innerHTML = `${controls(true)}${M ? '<div class="progress"><div class="bar"><span id="z-bar"></span></div><p id="z-prog"></p></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><thead><tr><th>名前</th><th>場所と時間・出る月</th><th class="r">売値（ベル）</th></tr></thead><tbody id="z-rows"></tbody></table></div>`;
+        root.innerHTML = `${controls(true)}${M ? '<div class="progress"><div class="bar"><span id="z-bar"></span></div><p id="z-prog"></p></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><tbody id="z-rows"></tbody></table></div>`;
         const rowsEl = root.querySelector('#z-rows');
         const countEl = root.querySelector('#z-count');
         const ofKind = () => CREATURES.filter((c) => view.kind === 'all' || c.kind === view.kind);
@@ -220,7 +220,7 @@
             if (!M) return;
             const all = ofKind(), n = (i) => all.filter((c) => has(c, i)).length;
             root.querySelector('#z-bar').style.width = `${all.length ? n(1) / all.length * 100 : 0}%`;
-            root.querySelector('#z-prog').textContent = `${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}: つかまえた ${n(0)} / ${all.length}種類・寄贈した ${n(1)} / ${all.length}種類`;
+            root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類</span>`;
         }
         function render() {
             const q = view.q.trim();
