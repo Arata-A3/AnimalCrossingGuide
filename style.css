@@ -357,16 +357,24 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
 .gsec > h2:first-child { margin-top: 22px; }
 
 /* 広い画面: 生き物の表はカードを何列かに並べる */
+/* 生き物の表: どの幅でもカードにして、狭い画面では1列 */
+table.life, table.life tbody { display: block; }
+table.life tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; }
+table.life tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+table.life td { border: 0; padding: 0; overflow-wrap: normal; }
+table.life td.name { grid-column: 1; grid-row: 1; min-width: 0; line-height: 1.6; }
+table.life td.name .nm { margin-right: 2px; }
+table.life td.name .tag { margin-left: 2px; }
+table.life td.price { grid-column: 2; grid-row: 1 / span 2; line-height: 1.5; }
+table.life td.price small { font-size: .78em; }
+table.life td.wt { grid-column: 1; grid-row: 2; font-size: .92em; line-height: 1.5; }
+table.life td.wt .sub { margin-top: 1px; }
+table.life td.mk { grid-column: 1 / -1; grid-row: 3; }
+table.life td.mk .vars { margin-top: 4px; }
+table.life td.empty { grid-column: 1 / -1; }
+table.life tr:has(td.empty) { background: none; border: 0; }
 @media (min-width: 1000px) {
-  table.life thead { display: none; }
-  table.life tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
-  table.life tr { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 12px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
-  table.life td { border: 0; padding: 0; }
-  table.life td.name { grid-column: 1; grid-row: 1; }
-  table.life td.price { grid-column: 2; grid-row: 1 / span 2; }
-  table.life td.wt { grid-column: 1; grid-row: 2; font-size: .92em; }
-  table.life td.empty { grid-column: 1 / -1; }
   .year { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
   dl.gloss { columns: 400px; column-gap: 36px; }
   dl.gloss dt { break-after: avoid; }
@@ -486,3 +494,29 @@ ul.todo .when { flex: none; align-self: flex-start; font-weight: 700; color: var
 /* 読みもの */
 .sh { display: flex; align-items: center; gap: 10px; font-size: 1.3em; font-weight: 700; margin: 40px 0 4px; }
 .sh .icon { width: 1.9em; height: 1.9em; padding: .35em; border-radius: 50%; background: var(--skip-soft); color: var(--sub); }
+
+/* ---- 折り返し: 日本語は文節の切れ目で折り返し、見出しは行の長さをそろえる ---- */
+body { word-break: auto-phrase; line-break: strict; overflow-wrap: break-word; }
+h1, h2, h3, .sh, summary, .box-title, .point { text-wrap: balance; }
+p, li, dd, td, small, .sub { text-wrap: pretty; }
+h2 { flex-wrap: wrap; row-gap: 4px; }
+/* 毎日やること: ボタンが狭くなりすぎる幅では1列にする */
+.daily { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
+.daily button { border-radius: 16px; }
+/* チェックリスト: 印の四角は行の上にそろえる */
+table.checklist td.ck { vertical-align: top; padding-top: 8px; }
+/* 丸いボタンは一覧より手前に出す */
+.totop, .reload { z-index: 20; }
+@media (max-width: 640px) {
+  /* 分類のボタン: 割合は数の段の右に寄せ、名前に幅を回す */
+  .listgrp:not(.kinds) > * { padding: 5px 8px 5px 10px; gap: 5px; }
+  .listgrp:not(.kinds) .gp { position: absolute; right: 12px; bottom: 5px; font-size: .82em; line-height: 1.4; }
+  .listgrp:not(.kinds) .gl { word-break: keep-all; overflow-wrap: anywhere; }
+  /* 絞り込み: 2列にそろえ、選ぶ欄を広げる */
+  .controls:not(.cbar .controls) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px; }
+  .controls:not(.cbar .controls) label { display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
+  .controls:not(.cbar .controls) label select, .controls:not(.cbar .controls) label input[type=search] { flex: 1; min-width: 0; width: auto; margin: 0; }
+  .controls:not(.cbar .controls) label.chk { grid-column: 1 / -1; }
+  /* 生き物のカードを包む枠は余白を詰める */
+  .card:has(> table.life) { padding: 8px; }
+}

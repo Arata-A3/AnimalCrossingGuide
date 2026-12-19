@@ -227,7 +227,7 @@
         root.innerHTML = `
   <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類（数はそろった種類 / 全部の種類）">${GROUPS.map((g) =>
-            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label)}</button>`).join('')}</div>
+            `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label.replace('ファッション', 'ファッション<wbr>'))}</button>`).join('')}</div>
   <div class="cbar" id="c-bar-wrap">
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
@@ -375,27 +375,28 @@
     function renderProgress() {
         const T = TABS[view.tab], all = cur();
         const n = all.filter(hasAll).length;
-        let t = `${n.toLocaleString()} / ${all.length.toLocaleString()}種類`;
+        let t = [`${n.toLocaleString()} / ${all.length.toLocaleString()}種類`];
         const marks = all.reduce((a, it) => a + it.marks.length, 0);
         let pct = all.length ? n / all.length : 0;
-        if (T.group.pin) t = `全部そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`; // いろいろな分類が混ざるので、種類の数だけ
+        if (T.group.pin) t = [`全部そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`]; // いろいろな分類が混ざるので、種類の数だけ
         else if (all.some((it) => it.crit)) {
             const n0 = all.filter((it) => owned.has(it.marks[0])).length;
-            t = `寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`;
+            t = [`寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`, `つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`];
             const md = all.filter((it) => it.marks[2]);
-            if (md.length) t += `・模型 ${md.filter((it) => owned.has(it.marks[2])).length} / ${md.length}`;
+            if (md.length) t.push(`模型 ${md.filter((it) => owned.has(it.marks[2])).length} / ${md.length}`);
         } else if (marks > all.length) {
             const m = all.reduce((a, it) => a + ownN(it), 0);
             const fake = all.some((it) => it.fake), vary = all.some((it) => it.vars.length && !it.fake);
             const what = vary && fake ? '色違い・偽物' : fake ? '偽物' : '色違い';
-            t = `${vary ? '全色' : 'すべて'}そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類・${what}を含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`;
+            t = [`${vary ? '全色' : 'すべて'}そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`, `${what}を含めて ${m.toLocaleString()} / ${marks.toLocaleString()}`];
             pct = m / marks;
         }
         const nu = all.filter(hasUnk).length;
-        if (nu) t += `・色不明 ${nu.toLocaleString()}`;
+        if (nu) t.push(`色不明 ${nu.toLocaleString()}`);
         root.querySelector('#c-bar').style.width = `${pct * 100}%`;
         renderGroups();
-        root.querySelector('#c-prog').textContent = `${T.group.tabs.length > 1 ? `${T.group.label}・${T.label}` : T.label}: ${t}`;
+        // 区切りの「・」以外では折り返さない
+        root.querySelector('#c-prog').innerHTML = `<span class="nw">${T.group.tabs.length > 1 ? `${T.group.label}・${T.label}` : T.label}:</span> ${t.map((x) => `<span class="nw">${x}</span>`).join('・')}`;
     }
     const CHECK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     function updateRow(tr, it) {
