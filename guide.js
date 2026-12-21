@@ -116,7 +116,7 @@ function initSections() {
 const DAILY_KEY = 'animalCrossingGuide.daily'; // v2.36 の保存（この端末だけ）
 // g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: 昼までだけ出す
 // 島を回る順に近い分け方（同じ道具・同じ場所でまとめてできるもの）
-const DAILY_GROUPS = { ground: '岩と地面（スコップ）', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ' };
+const DAILY_GROUPS = { season: '今の時期だけ（季節のイベント）', ground: '岩と地面（スコップ）', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ' };
 const DAILY = [
     { g: 'ground', id: 'rock', t: '岩をたたく', s: 'お金の岩で16,100ベル・ほかの5つで素材', p: '<path d="M3 19l3.5-9 5-4.5 6 2.5L21 19Z"/><path d="M12 11v5M9.5 13.5h5"/>' },
     { g: 'ground', id: 'glow', t: '光る地面', s: '10,000ベルを埋める', p: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>' },
@@ -133,6 +133,28 @@ const DAILY = [
     { g: 'town', id: 'login', t: 'タヌポート', s: 'ログインでマイル。続けるほど増える', p: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/>' },
     { g: 'town', id: 'milesplus', t: 'マイレージ+', s: '最初の5つはマイル2倍', p: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/>' },
 ];
+// 季節のイベントで毎日やること。n・sh: 北半球・南半球で出る期間（「月/日-月/日」。年をまたいでもよい）。year: その年だけ出す
+DAILY.unshift(
+    { g: 'season', id: 'snowflake', t: '雪の結晶', s: '浮いているのを網で取る。雪のDIY', n: '12/11-2/24', sh: '6/11-8/24', p: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/>' },
+    { g: 'season', id: 'snowboy', t: '雪だるま', s: '上手に作ると大きな雪の結晶', n: '12/11-2/24', sh: '6/11-8/24', p: '<circle cx="12" cy="16" r="5"/><circle cx="12" cy="7" r="3.5"/>' },
+    { g: 'season', id: 'ornament', t: 'オーナメント', s: '飾りの付いた針葉樹をゆする', n: '12/15-1/6', sh: '12/15-1/6', p: '<circle cx="12" cy="14" r="6.5"/><path d="M10 7.5V5h4v2.5M12 5V3"/>' },
+    { g: 'season', id: 'acorn', t: 'どんぐり・まつぼっくり', s: '木をゆする。秋のDIY', n: '9/1-12/10', sh: '3/1-6/10', p: '<path d="M6 10h12a6 6 0 0 1-12 0Z"/><path d="M5 10c0-3 3-4.5 7-4.5s7 1.5 7 4.5M12 5.5V3"/>' },
+    { g: 'season', id: 'mushroom', t: 'キノコ', s: '木の根元で拾う', n: '11/1-11/30', sh: '5/1-5/31', p: '<path d="M3 12a9 7 0 0 1 18 0Z"/><path d="M9.5 12v6a2.5 2.5 0 0 0 5 0v-6"/>' },
+    { g: 'season', id: 'maple', t: 'もみじ', s: '舞う葉を網で取る', n: '11/16-11/25', sh: '5/16-5/25', p: '<path d="M12 21v-8M12 3l2 4 4-1-1 4 3 2-5 1 1 3-4-2-4 2 1-3-5-1 3-2-1-4 4 1Z"/>' },
+    { g: 'season', id: 'sakura', t: '桜の花びら', s: '舞う花びらを網で取る', n: '4/1-4/10', sh: '10/1-10/10', p: '<path d="M12 12c-2-3-2-6 0-8 2 2 2 5 0 8ZM12 12c3-1 6 0 7 3-3 1-6 0-7-3ZM12 12c1 3 0 6-3 7-1-3 0-6 3-7ZM12 12c-3-1-6 0-7 3 3 1 6 0 7-3Z"/>' },
+    { g: 'season', id: 'bamboo', t: 'はるのわかたけ', s: '竹をオノでたたく', n: '2/25-5/31', sh: '8/25-11/30', p: '<path d="M12 21V8M12 8c-1-2-1-4 0-5 1 1 1 3 0 5ZM12 13c-3 0-5-1.5-6-3.5 2.5-.5 5 .5 6 3.5ZM12 13c3 0 5-1.5 6-3.5-2.5-.5-5 .5-6 3.5Z"/>' },
+    { g: 'season', id: 'summershell', t: 'なつのかいがら', s: '海岸で拾う', n: '6/1-8/31', sh: '12/1-2/28', p: '<path d="M12 20 4 9a9 9 0 0 1 16 0Z"/><path d="M12 20 9 6M12 20l3-14M12 20V5"/>' },
+    { g: 'season', id: 'egg', t: 'イースターのたまご', s: '岩・木・地面・水・空・浜の6種', n: '3/21-3/28', sh: '3/21-3/28', year: 2027, p: '<path d="M12 3c3.5 0 6 5 6 10a6 6 0 0 1-12 0c0-5 2.5-10 6-10Z"/><path d="M6.5 12l2.5-1.5 3 1.5 3-1.5 2.5 1.5"/>' },
+);
+// 季節の項目を、今日（ゲームの1日）に出すかどうか
+function inSeason(x, day) {
+    const r = window.ACG_DATA && window.ACG_DATA.SOUTH ? x.sh : x.n;
+    if (!r) return true;
+    if (x.year && x.year !== day.y) return false;
+    const [a, b] = r.split('-').map((t) => { const [m, d] = t.split('/'); return m * 100 + +d; });
+    const k = day.m * 100 + day.d;
+    return a <= b ? a <= k && k <= b : k >= a || k <= b;
+}
 const WEEK = '日月火水木金土';
 const CHECK_PATH = '<path d="M5 12l5 5 9-10"/>';
 const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -144,7 +166,7 @@ function initToday() {
 
     function gameDay() {
         const d = new Date(Date.now() - 5 * 3600e3);
-        return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd: d.getDay() };
+        return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd: d.getDay(), y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
     }
     // 印は図鑑・チェックと同じ保存先（marks.js）に「毎日 日付 項目」の名前で置き、同期でほかの端末とそろえる
     const M = window.ACGMarks;
@@ -176,10 +198,10 @@ function initToday() {
 
     function renderDaily() {
         const day = gameDay(), done = readDone(day.key);
-        const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12));
+        const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12) && inSeason(x, day));
         const n = items.filter((x) => done.has(x.id)).length;
         dailyEl.innerHTML = `<h2>${svgIcon(SEC_ICON.daily[1])}毎日やること<small>${n === items.length ? '全部できた' : `${n} / ${items.length}`}</small></h2>
-<div class="daily">${Object.keys(DAILY_GROUPS).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + items.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}</div>
+<div class="daily">${Object.keys(DAILY_GROUPS).filter((g) => items.some((x) => x.g === g)).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + items.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}</div>
 <a class="more" href="#daily">やり方とコツ</a>`;
     }
     dailyEl.addEventListener('click', (e) => {
