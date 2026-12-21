@@ -116,7 +116,7 @@ function initSections() {
 const DAILY_KEY = 'animalCrossingGuide.daily'; // v2.36 の保存（この端末だけ）
 // g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: 昼までだけ出す
 // 島を回る順に近い分け方（同じ道具・同じ場所でまとめてできるもの）
-const DAILY_GROUPS = { season: '今の時期だけ（季節のイベント）', ground: '岩と地面（スコップ）', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ' };
+const DAILY_GROUPS = { season: '今の時期だけ（季節のイベント）', ground: '岩と地面（スコップ）', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ', away: '島の外' };
 const DAILY = [
     { g: 'ground', id: 'rock', t: '岩をたたく', s: 'ベルと素材', p: '<path d="M3 19l3.5-9 5-4.5 6 2.5L21 19Z"/><path d="M12 11v5M9.5 13.5h5"/>' },
     { g: 'ground', id: 'glow', t: '光る地面', s: '金のなる木', p: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>' },
@@ -133,12 +133,14 @@ const DAILY = [
     { g: 'town', id: 'able', t: 'エイブルシスターズ', s: '品ぞろえ', p: '<path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z"/>' },
     { g: 'town', id: 'login', t: 'タヌポート', s: 'ログインでマイル', p: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/>' },
     { g: 'town', id: 'milesplus', t: 'マイレージ+', s: '5つまで2倍', p: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/>' },
+    { g: 'away', id: 'kapp', t: 'パニーの島', s: '1日1回のツアー', p: '<path d="M3 15h18l-2.5 5h-13Z"/><path d="M12 15V4l6 8h-6"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>' },
+    { g: 'away', id: 'hhp', t: 'ハピパラの仕事', s: '別荘づくり', p: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>' },
 ];
 // 季節のイベントで、1日ごとに出直すもの（時期中いくらでも取れる素材は入れない）。n・sh: 北半球・南半球で出る期間（「月/日-月/日」。年をまたいでもよい）。year: その年だけ出す
 DAILY.unshift(
     { g: 'season', id: 'snowboy', t: '雪だるま', s: '1日1体', n: '12/11-2/24', sh: '6/11-8/24', p: '<circle cx="12" cy="16" r="5"/><circle cx="12" cy="7" r="3.5"/>' },
     { g: 'season', id: 'mushroom', t: 'キノコ', s: '1日5個', n: '11/1-11/30', sh: '5/1-5/31', p: '<path d="M3 12a9 7 0 0 1 18 0Z"/><path d="M9.5 12v6a2.5 2.5 0 0 0 5 0v-6"/>' },
-    { g: 'season', id: 'bamboo', t: 'はるのわかたけ', s: '竹をオノで', n: '2/25-5/31', sh: '8/25-11/30', p: '<path d="M12 21V8M12 8c-1-2-1-4 0-5 1 1 1 3 0 5ZM12 13c-3 0-5-1.5-6-3.5 2.5-.5 5 .5 6 3.5ZM12 13c3 0 5-1.5 6-3.5-2.5-.5-5 .5-6 3.5Z"/>' },
+    { g: 'season', id: 'bamboo', t: 'はるのわかたけ', s: '竹をたたく', n: '2/25-5/31', sh: '8/25-11/30', p: '<path d="M12 21V8M12 8c-1-2-1-4 0-5 1 1 1 3 0 5ZM12 13c-3 0-5-1.5-6-3.5 2.5-.5 5 .5 6 3.5ZM12 13c3 0 5-1.5 6-3.5-2.5-.5-5 .5-6 3.5Z"/>' },
 );
 // 季節の項目を、今日（ゲームの1日）に出すかどうか
 function inSeason(x, day) {
