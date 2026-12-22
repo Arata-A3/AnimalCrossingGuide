@@ -483,6 +483,8 @@ ul.todo .when { flex: none; align-self: flex-start; font-weight: 700; color: var
 .daily button[aria-pressed="true"] .ck { background: var(--hc); border-color: var(--hc); }
 .daily button[aria-pressed="true"] .ck .icon { display: block; color: var(--card); }
 .daily button[aria-pressed="true"] .dl { opacity: .6; }
+.daily button.dtog { grid-column: 1 / -1; justify-content: center; gap: 4px; padding: 5px 12px; border-style: dashed; color: var(--sub); font-size: .82em; }
+.daily button.dtog .icon { width: 16px; height: 16px; color: var(--sub); }
 /* 今月のイベント */
 .evs { list-style: none; margin: 0; padding: 0; }
 .evs li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px dashed var(--line); line-height: 1.5; }

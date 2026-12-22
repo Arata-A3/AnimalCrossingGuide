@@ -196,15 +196,20 @@ function initToday() {
         document.getElementById('t-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）`;
     }
 
+    // できた項目は畳んでおき、下のボタンで出し入れする
+    let showDone = false;
     function renderDaily() {
         const day = gameDay(), done = readDone(day.key);
         const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12) && inSeason(x, day));
         const n = items.filter((x) => done.has(x.id)).length;
+        const shown = showDone ? items : items.filter((x) => !done.has(x.id));
+        const toggle = n ? `<button type="button" class="dtog" aria-expanded="${showDone}">${svgIcon(showDone ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>')}${showDone ? 'できたものを畳む' : `できたもの（${n}）を表示`}</button>` : '';
         dailyEl.innerHTML = `<h2>${svgIcon(SEC_ICON.daily[1])}毎日やること<small>${n === items.length ? '全部できた' : `${n} / ${items.length}`}</small></h2>
-<div class="daily">${Object.keys(DAILY_GROUPS).filter((g) => items.some((x) => x.g === g)).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + items.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}</div>
+<div class="daily">${Object.keys(DAILY_GROUPS).filter((g) => shown.some((x) => x.g === g)).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + shown.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}${toggle}</div>
 <a class="more" href="#daily">やり方とコツ</a>`;
     }
     dailyEl.addEventListener('click', (e) => {
+        if (e.target.closest('.dtog')) { showDone = !showDone; renderDaily(); return; }
         const b = e.target.closest('button[data-id]');
         if (!b) return;
         const day = gameDay(), n = markName(day.key, b.dataset.id), on = !M.owned.has(n);
