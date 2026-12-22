@@ -29,7 +29,7 @@ export default {
       if (req.method === 'GET' && url.pathname === '/owned') {
         const rev = await getRev(env);
         if (url.searchParams.get('rev') === String(rev)) return json(req, 200, { rev, same: true });
-        const { results } = await env.DB.prepare('SELECT name FROM marks WHERE own = 1').all();
+        const { results } = await env.DB.prepare('SELECT name FROM marks WHERE own = 1 ORDER BY t').all();
         return json(req, 200, { rev, own: results.map((r) => r.name) });
       }
       // 操作を送る: 時刻の新しいものだけを書き、何か変わったら変更の番号を増やす

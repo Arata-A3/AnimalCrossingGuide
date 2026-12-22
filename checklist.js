@@ -108,7 +108,8 @@
     // ピンできる品（同じ名前の品は1つにまとめる）と、今ピンしている品
     const PINNABLE = new Map();
     Object.values(DATA).flat().forEach((it) => { if (!PINNABLE.has(it.pin)) PINNABLE.set(it.pin, it); });
-    const pinned = () => [...PINNABLE.values()].filter((it) => owned.has(it.pin)).sort(gameOrder);
+    // ピンを付けた順（印は付けた順に並んでいる。同期で読み直したときも、保存先が付けた時刻の順で返す）
+    const pinned = () => [...owned].filter((n) => n.startsWith(PIN)).map((n) => PINNABLE.get(n)).filter(Boolean);
     const refreshPin = () => { ITEMS.pin = pinned(); };
     const ownN = (it) => it.marks.filter((m) => owned.has(m)).length;
     // 行のチェック・そろった数に使う印（生き物の模型は別に数える）
