@@ -47,6 +47,7 @@ th.r, td.r { text-align: right; }
 td.name { font-weight: 700; }
 td.name small, td.price small { display: block; font-weight: 400; color: var(--sub); font-size: .8em; }
 td.price { font-weight: 700; white-space: nowrap; text-align: right; }
+table.visitors td:first-child, table.visitors th:first-child { white-space: nowrap; }
 .sub { display: block; color: var(--sub); font-size: .8em; }
 .gloss-group { margin: 26px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--main); }
 .gloss-group:first-child { margin-top: 0; padding-top: 0; border-top: none; }
