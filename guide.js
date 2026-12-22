@@ -133,9 +133,11 @@ const DAILY = [
     { g: 'town', id: 'able', t: 'エイブルシスターズ', s: '商品確認', p: '<path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z"/>' },
     { g: 'town', id: 'login', t: 'タヌポート', s: 'ログインでマイル', p: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/>' },
     { g: 'town', id: 'milesplus', t: 'マイレージ+', s: '5つまで2倍', p: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/>' },
-    { g: 'away', id: 'kapp', t: 'パニーの島', s: '商品確認', p: '<path d="M3 15h18l-2.5 5h-13Z"/><path d="M12 15V4l6 8h-6"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>' },
-    { g: 'away', id: 'hhp', t: 'ハピパラのボトル', s: '浜辺に流れ着く', p: '<path d="M10 3h4v4l2 3v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10l2-3Z"/><path d="M8 13h8"/>' },
+    { g: 'away', id: 'kapp', t: 'パニーの島', s: 'つねきちの美術品', p: '<path d="M3 15h18l-2.5 5h-13Z"/><path d="M12 15V4l6 8h-6"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>' },
+    { g: 'away', id: 'hhp', t: 'ハピパラのボトル', s: 'DIYレシピ', p: '<path d="M10 3h4v4l2 3v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10l2-3Z"/><path d="M8 13h8"/>' },
     { g: 'away', id: 'hhpshop', t: 'ハピパラのお店', s: '商品確認', p: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>' },
+    { g: 'away', id: 'hhpschool', t: 'ハピパラの学校', s: '低木のなえ', p: '<circle cx="12" cy="11" r="6"/><path d="M12 17v4M8 21h8"/>' },
+    { g: 'away', id: 'hhpfood', t: 'ハピパラのレストラン', s: 'DIYレシピ', p: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1-3.5 4-3.5 8H17"/>' },
 ];
 // 季節のイベントで、1日ごとに出直すもの（時期中いくらでも取れる素材は入れない）。n・sh: 北半球・南半球で出る期間（「月/日-月/日」。年をまたいでもよい）。year: その年だけ出す
 DAILY.unshift(
