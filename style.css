@@ -62,6 +62,15 @@ footer { margin: 0 auto; padding: 0 max(16px, 3vw) 40px; color: var(--sub); font
   background: var(--main); color: var(--card); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .reload { position: fixed; right: 14px; bottom: 66px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
   background: var(--card); color: var(--main); border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.totop { transition: opacity .2s, visibility .2s; }
+.totop.hide { opacity: 0; visibility: hidden; }
+/* スマホでは右端に寄せて小さくし、行の右の印やピンに重ならないようにする */
+@media (max-width: 520px) {
+  .totop, .reload { right: 4px; width: 36px; height: 36px; }
+  .totop { bottom: 10px; }
+  .reload { bottom: 54px; }
+  .totop .icon, .reload .icon { width: 18px; height: 18px; }
+}
 
 /* ページの切り替え */
 .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; justify-content: center;
@@ -143,6 +152,7 @@ td.name { min-width: 6.5em; }
 .progress .bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .progress .bar span { display: block; height: 100%; background: var(--main); transition: width .2s; }
 .progress p { margin: 4px 0 0; font-size: .9em; font-weight: 700; }
+.progress p:first-child { margin: 0 0 4px; }
 table.checklist td.ck, table.checklist th.ck { width: 4.8em; text-align: center; vertical-align: middle; white-space: nowrap; }
 table.checklist td.ck input { width: 22px; height: 22px; accent-color: var(--main); cursor: pointer; margin: 0; }
 table.checklist tr.own td.name { color: var(--sub); }

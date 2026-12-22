@@ -212,7 +212,7 @@
 
     // ---- 図鑑 ----
     function renderZukanPage(root) {
-        root.innerHTML = `${controls(true)}${M ? '<div class="progress"><div class="bar"><span id="z-bar"></span></div><p id="z-prog"></p></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><tbody id="z-rows"></tbody></table></div>`;
+        root.innerHTML = `${controls(true)}${M ? '<div class="progress"><p id="z-prog"></p><div class="bar" title="寄贈した割合"><span id="z-bar"></span></div></div>' : ''}<p class="count" id="z-count"></p><div class="card"><table class="life"><tbody id="z-rows"></tbody></table></div>`;
         const rowsEl = root.querySelector('#z-rows');
         const countEl = root.querySelector('#z-count');
         const ofKind = () => CREATURES.filter((c) => view.kind === 'all' || c.kind === view.kind);
@@ -220,7 +220,7 @@
             if (!M) return;
             const all = ofKind(), n = (i) => all.filter((c) => has(c, i)).length;
             root.querySelector('#z-bar').style.width = `${all.length ? n(1) / all.length * 100 : 0}%`;
-            root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類</span>`;
+            root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類（${all.length ? Math.floor(n(1) / all.length * 100) : 0}%）</span>`;
         }
         function render() {
             const q = view.q.trim();

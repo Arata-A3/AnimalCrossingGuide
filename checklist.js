@@ -193,8 +193,8 @@
             const pct = all ? Math.floor(n / all * 100) : 0;
             const sm = root.querySelector(`[data-gn="${k}"]`);
             if (!sm) return;
-            sm.textContent = `${n.toLocaleString()} / ${all.toLocaleString()}`;
-            root.querySelector(`[data-gp="${k}"]`).textContent = `${pct}%`;
+            sm.textContent = all ? `${n.toLocaleString()} / ${all.toLocaleString()}` : 'まだなし';
+            root.querySelector(`[data-gp="${k}"]`).textContent = all ? `${pct}%` : '';
             root.querySelector(`[data-gf="${k}"]`).style.width = `${all ? n / all * 100 : 0}%`;
         };
         GROUPS.forEach((g) => { const its = groupItems(g); set(g.key, its.filter(hasAll).length, its.length); });

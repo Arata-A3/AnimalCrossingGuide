@@ -9,6 +9,13 @@
   btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
   btn.addEventListener('click', function () { location.reload(); });
   document.body.appendChild(btn);
+  // 「いちばん上へ」は、少し下へ進んでから出す
+  var top = document.querySelector('.totop');
+  if (top) {
+    var showTop = function () { top.classList.toggle('hide', scrollY < innerHeight * 0.6); };
+    addEventListener('scroll', showTop, { passive: true });
+    showTop();
+  }
   if (!el || !window.fetch) return;
   var mine = el.textContent.trim().replace(/^v/, '');
   function check() {
