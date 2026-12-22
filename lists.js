@@ -182,7 +182,7 @@
   <h2>${icon('star')}${m}月のポイント</h2>
   <div class="point">${D.MONTH_SUMMARY[m]}</div>
   <h2>${icon('flag')}${m}月のイベント・やること</h2>
-  <div class="card"><ul class="todo">${ev}<li><span class="when">一年中</span><span>${D.ALWAYS}</span></li></ul></div>
+  <div class="card"><ul class="todo">${ev}</ul></div>
   <h2>${icon('net')}${m}月に取れるもの</h2>
   </div>
   ${controls(false, m === thisMonth)}

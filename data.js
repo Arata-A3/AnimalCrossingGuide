@@ -246,8 +246,6 @@ const EVENTS_N = {
   11: [["11/1〜11/30", "キノコ（木の根元で拾う。めずらしいキノコは根元に埋まっている）"], ["11/16〜11/25", "もみじ。島を舞う葉を網で取ってもみじのDIY"], ["第4木曜", "サンクスギビングデー（フランクリンが来る）"], ["〜12/10", "どんぐり・まつぼっくり"]],
   12: [["〜12/10", "どんぐり・まつぼっくりの集め残しを回収"], ["12/11〜2/24", "雪の結晶。島に浮いているのを網で取る"], ["12/15〜1/6", "オーナメント（飾りの付いた針葉樹をゆする）"], ["12/24", "クリスマスイブ（ジングルのプレゼント配りを手伝う）"], ["12/31", "カウントダウン（広場に島民が集まる）"]]
 };
-// 一年中
-const ALWAYS = "毎日: ラコスケにホタテを渡す（レシピとしんじゅ。レシピが全部そろうと、しんじゅ2個）。化石は掘り残すと最大6つまでたまる。";
 
 const SUMMARY_N = {
   1: "冬は虫が少ないので<b>サカナと海の幸が中心</b>。昼は桟橋でカジキ・マグロ、崖の上の川でイトウ、潜ってセンジュナマコ・タラバガニ。夜は疑似タランチュラ島。",
@@ -324,5 +322,5 @@ function hemiSwitch() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hemiSwitch); else hemiSwitch();
 addEventListener('storage', (e) => { if (e.key === HEMI_KEY) location.reload(); });
 
-window.ACG_DATA = { RAW, NOTES, EVENTS, ALWAYS, MONTH_SUMMARY, SOUTH };
+window.ACG_DATA = { RAW, NOTES, EVENTS, MONTH_SUMMARY, SOUTH };
 })();
