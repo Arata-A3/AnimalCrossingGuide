@@ -430,15 +430,19 @@
             `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピン（ピンの一覧に集める）"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
+    // 検索用に、全角英数を半角に、大文字を小文字に、カタカナをひらがなにそろえる
+    const searchKey = (s) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    const FOLDED = new WeakMap();
+    const folded = (it) => { let f = FOLDED.get(it); if (!f) FOLDED.set(it, f = [it.name, ...it.vars].map(searchKey)); return f; };
     function renderRows() {
-        const q = view.q.trim();
+        const q = searchKey(view.q.trim());
         if (TABS[view.tab].group.pin) refreshPin();
         entries = [];
         cur().forEach((it, i) => {
             if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
                 (view.sty === 'all' || it.sty.includes(view.sty)) && (view.thm === 'all' || it.thm.includes(view.thm)) &&
                 (view.show === 'all' || (view.show === 'unk' ? hasUnk(it) : (view.show === 'yes') === hasAll(it))) &&
-                (!q || it.name.includes(q) || it.vars.some((v) => v.includes(q)))) entries.push(i);
+                (!q || folded(it).some((v) => v.includes(q)))) entries.push(i);
         });
         root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');

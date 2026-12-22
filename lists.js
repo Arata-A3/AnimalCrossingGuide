@@ -222,12 +222,14 @@
             root.querySelector('#z-bar').style.width = `${all.length ? n(1) / all.length * 100 : 0}%`;
             root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類（${all.length ? Math.floor(n(1) / all.length * 100) : 0}%）</span>`;
         }
+        // 検索用に、全角英数を半角に、大文字を小文字に、カタカナをひらがなにそろえる
+        const searchKey = (s) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
         function render() {
-            const q = view.q.trim();
+            const q = searchKey(view.q.trim());
             const rows = ofKind().filter((c) => c.price >= view.min &&
                 (view.when === 'all' || (view.when === 'now' ? isNow(c) : c.months.includes(thisMonth))) &&
                 markFilter(c) &&
-                (!q || c.name.includes(q))).sort(SORTS[view.zsort] || SORTS.no);
+                (!q || searchKey(c.name).includes(q))).sort(SORTS[view.zsort] || SORTS.no);
             countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
                 (isNow(c) ? '<span class="tag now">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
