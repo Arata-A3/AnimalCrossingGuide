@@ -1,8 +1,8 @@
 :root {
-  --bg: #f6f3e8; --card: #fffdf6; --text: #3b3a33; --sub: #6f6c5b; --line: #e4dfcc;
-  --main: #3f8f5a; --main-soft: #e3f1e5; --ok: #2f7bbf; --ok-soft: #e1eef9;
-  --warn: #b5651d; --warn-soft: #fbead6; --ng: #c4463a; --ng-soft: #f8e0dc;
-  --sea: #7b5bb5; --sea-soft: #ece5f7; --rare: #a8457a; --rare-soft: #f7e2ee; --skip-soft: #efebdc;
+  --bg: #f6f3e8; --card: #fffdf6; --text: #3b3a33; --sub: #6c6958; --line: #e4dfcc;
+  --main: #34774b; --main-soft: #e3f1e5; --ok: #2a6daa; --ok-soft: #e1eef9;
+  --warn: #9d5819; --warn-soft: #fbead6; --ng: #b03f34; --ng-soft: #f8e0dc;
+  --sea: #7655b2; --sea-soft: #ece5f7; --rare: #a54478; --rare-soft: #f7e2ee; --skip-soft: #efebdc;
   color-scheme: light;
 }
 :root[data-theme="dark"] { --bg: #23282a; --card: #2d3336; --text: #ecebe4; --sub: #b3b4ab; --line: #434a4c;
@@ -282,7 +282,7 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .listgrp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 14px 0 6px; }
 .listsub button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 /* 大きな分類: 分類ごとの色の丸いボタン。そろった割合だけ薄い色が左から満ちる（--h は色相） */
-.listgrp > * { --c: hsl(var(--h) 50% 40%); --soft: hsl(var(--h) 60% 90%); position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px;
+.listgrp > * { --c: hsl(var(--h) 50% 31%); --soft: hsl(var(--h) 60% 90%); position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px;
   padding: 6px 12px; border: 2px solid hsl(var(--h) 40% 78%); border-radius: 99px; background: var(--card); color: var(--text);
   text-decoration: none; text-align: left; line-height: 1.25; font: inherit; font-weight: 700; font-size: .92em; cursor: pointer; }
 .listgrp > * > :not(.gf) { position: relative; z-index: 1; }
@@ -413,7 +413,7 @@ table.checklist td.name small.cook b.dn { color: var(--ng); }
   font-weight: 700; font-size: .9em; line-height: 1.6; border: 1.5px solid var(--fl); background: color-mix(in srgb, var(--fl) 16%, var(--card)); }
 .crosses .fl { margin-right: 0; }
 .fl-i { width: 1.4em; height: 1.4em; color: var(--fl); flex: none; }
-.fl small { font-size: .72em; font-weight: 700; margin-left: 2px; padding: 0 5px; border-radius: 6px; background: var(--line); color: var(--sub); }
+.fl small { font-size: .72em; font-weight: 700; margin-left: 2px; padding: 0 5px; border-radius: 6px; background: var(--line); color: var(--text); }
 .fl.red { --fl: #e0453b; } .fl.white { --fl: #d8d4c4; } .fl.yellow { --fl: #f2c230; }
 .fl.orange { --fl: #f08a2c; } .fl.purple { --fl: #9a62d6; } .fl.blue { --fl: #3b78e7; }
 .fl.white .fl-i { color: #fff; }
@@ -487,7 +487,7 @@ table.life tr:has(td.empty) { background: none; border: 0; }
 
 /* ---- 見た目の統一（v2.36）: 色相 --h から、文字の色 --hc と薄い色 --hsoft を作る ---- */
 :root { --h: 140; }
-.hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily .di, .daily button, .sh { --hc: hsl(var(--h) 50% 38%); --hsoft: hsl(var(--h) 60% 91%); --hline: hsl(var(--h) 40% 80%); }
+.hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily .di, .daily button, .sh { --hc: hsl(var(--h) 50% 31%); --hsoft: hsl(var(--h) 60% 91%); --hline: hsl(var(--h) 40% 80%); }
 :where(:root[data-theme="dark"]) .hue, :where(:root[data-theme="dark"]) .tabs a, :where(:root[data-theme="dark"]) .toc a, :where(:root[data-theme="dark"]) .months button, :where(:root[data-theme="dark"]) h2, :where(:root[data-theme="dark"]) .tcard, :where(:root[data-theme="dark"]) .cat, :where(:root[data-theme="dark"]) .daily .di, :where(:root[data-theme="dark"]) .daily button, :where(:root[data-theme="dark"]) .sh { --hc: hsl(var(--h) 60% 74%); --hsoft: hsl(var(--h) 30% 26%); --hline: hsl(var(--h) 22% 38%); }
 @media (prefers-color-scheme: dark) {
   :where(:root:not([data-theme="light"])) .hue, :where(:root:not([data-theme="light"])) .tabs a, :where(:root:not([data-theme="light"])) .toc a, :where(:root:not([data-theme="light"])) .months button, :where(:root:not([data-theme="light"])) h2, :where(:root:not([data-theme="light"])) .tcard, :where(:root:not([data-theme="light"])) .cat, :where(:root:not([data-theme="light"])) .daily .di, :where(:root:not([data-theme="light"])) .daily button, :where(:root:not([data-theme="light"])) .sh { --hc: hsl(var(--h) 60% 74%); --hsoft: hsl(var(--h) 30% 26%); --hline: hsl(var(--h) 22% 38%); }
