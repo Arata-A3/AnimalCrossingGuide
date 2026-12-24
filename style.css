@@ -138,7 +138,15 @@ ul.todo li:last-child { border-bottom: none; }
 .sbox .sclr:hover { background: var(--line); }
 .sbox .sclr .icon { width: 16px; height: 16px; }
 .sbox input:placeholder-shown ~ .sclr { display: none; }
-.controls label:has(.sbox) { display: flex; align-items: center; flex: 1 1 16em; }
+/* 絞り込みの選ぶ欄と切り替え: 検索窓と同じ高さ・丸い形にそろえる */
+.controls select { -webkit-appearance: none; appearance: none; height: 42px; padding: 0 34px 0 14px; font-size: 16px; border-radius: 99px; border: 2px solid var(--line);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909090' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; cursor: pointer; }
+.controls select:focus { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px var(--main-soft); }
+.controls .seg { height: 42px; box-sizing: border-box; padding: 3px; gap: 2px; border: 2px solid var(--line); border-radius: 99px; background: var(--card); }
+.controls .seg button { padding: 0 14px; border-radius: 99px; font-size: 15px; background: none; color: var(--text); }
+.controls .seg button + button { border-left: 0; }
+.controls .seg button[aria-pressed="true"] { background: var(--main); color: var(--card); }
+.controls label:has(.sbox) { display: flex; align-items: center; flex: 1 1 16em; max-width: 26em; }
 .controls label .sbox { flex: 1; width: auto; }
 .controls .chk { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .controls input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--main); }
@@ -293,7 +301,8 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   .cside .listsub { margin: 0 0 8px; flex-wrap: wrap; overflow: visible; }
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
-  .cside .seg { display: flex; } .cside .seg button { flex: 1; padding: 3px 4px; white-space: nowrap; }
+  .cside .seg { display: flex; } .cside .seg button { flex: 1 1 auto; padding: 0 4px; white-space: nowrap; font-size: 13px; }
+  .cside .cbar .controls select { margin: 0; width: 100%; min-width: 0; }
   .cside .cbar .controls .sbox { width: 100%; flex: none; }
   .cside .cbar .count { margin: 0; }
   .check > h1 { display: none; }
