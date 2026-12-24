@@ -95,10 +95,12 @@
     });
     // 料理の売値・材料・もうけ（cook-data.js）。家具の料理と、料理のレシピの行に付ける
     const COOK = new Map((window.ACG_COOK || '').trim().split('\n').filter(Boolean).map((line) => {
-        const [name, sell, prof, mats, raw] = line.split('|');
-        return [name, { sell: +sell, prof: prof === '' ? null : +prof, mats, raw }];
+        const [name, sell, prof, mats, raw, lv] = line.split('|');
+        return [name, { sell: +sell, prof: prof === '' ? null : +prof, mats, raw, lv: +lv }];
     }));
     DATA.furn.concat(DATA.recipe).forEach((it) => { if ((it.cats.includes('cook') || it.kind === 'cook') && COOK.has(it.name)) it.cook = COOK.get(it.name); });
+    // 材料の手に入れやすさ（いちばん手に入れにくい材料で決める）
+    const MAT = ['いつでも取れる', 'キノコ（秋）', '釣る・潜る', 'カブ（日曜）'];
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
@@ -164,17 +166,17 @@
     const migrated = migrate().concat(migrateRecipe(), migrateFake());
 
     const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
-    const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', show: 'all', q: '', sort: 'game', lastIn: {} };
+    const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', mat: 'all', show: 'all', q: '', sort: 'game', lastIn: {} };
     try {
         const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
         if (!saved.tab && saved.list) saved.tab = OLD_LIST[saved.list] || saved.list; // v2.8 までの保存
         // 探す文字と、手に入れ方・スタイル・テーマの絞り込みは、閉じたら残さない
-        Object.assign(view, saved, { q: '', cat: 'all', sty: 'all', thm: 'all' });
+        Object.assign(view, saved, { q: '', cat: 'all', sty: 'all', thm: 'all', mat: 'all' });
     } catch (_) {}
     if (!TABS[view.tab]) view.tab = 'furn-all';
     delete view.list; delete view.kind;
     let shown = PAGE;
-    const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '', cat: 'all', sty: 'all', thm: 'all' }))); } catch (_) {} };
+    const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '', cat: 'all', sty: 'all', thm: 'all', mat: 'all' }))); } catch (_) {} };
 
     const opt = (v, cur, t) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
     const cur = () => ITEMS[view.tab];
@@ -211,12 +213,12 @@
     let mem = {};
     try { mem = JSON.parse(sessionStorage.getItem(MEM_KEY) || '{}') || {}; } catch (_) {}
     // 位置を戻してよいか見分けるための、探す文字と絞り込みの組
-    const memKey = () => JSON.stringify([view.q, view.cat, view.sty, view.thm, sortOn() ? view.sort : 'game']);
+    const memKey = () => JSON.stringify([view.q, view.cat, view.sty, view.thm, canSort() ? view.mat : 'all', sortOn() ? view.sort : 'game']);
     const snap = () => {
         const list = root.querySelector('.clist');
         return { k: memKey(), shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
     };
-    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; mem._f = { cat: view.cat, sty: view.sty, thm: view.thm }; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
+    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; mem._f = { cat: view.cat, sty: view.sty, thm: view.thm, mat: view.mat }; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
     addEventListener('pagehide', saveMem);
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
@@ -226,7 +228,7 @@
         const b = e.target.closest('[data-clear],[data-go]');
         if (!b || !root.contains(b)) return;
         if (b.dataset.clear != null) {
-            view.show = 'all'; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; shown = PAGE; saveView(); renderShell(); toList();
+            view.show = 'all'; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; view.mat = 'all'; shown = PAGE; saveView(); renderShell(); toList();
             return;
         }
         const k = b.dataset.go;
@@ -259,6 +261,7 @@
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
+      ${canSort() ? `<select data-v="mat" aria-label="材料"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '材料: すべて')}${MAT.map((c, j) => opt(String(j), view.mat, `材料: ${c}`)).join('')}</select>` : ''}
       ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
@@ -493,8 +496,9 @@
     // 並べ順の欄は、料理のレシピの一覧と、手に入れ方を「料理」に絞っているときだけ出す
     const canSort = () => view.tab === 'recipe-cook' || fOf('cat') === '料理';
     const sortOn = () => view.sort === 'profit' && canSort();
+    const matOk = (it) => !canSort() || view.mat === 'all' || (it.cook && it.cook.lv === +view.mat);
     const yen = (n) => `${n.toLocaleString()}ベル`;
-    const cookLine = (c) => `<small class="cook">材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? 'カブの値段しだい' : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
+    const cookLine = (c) => `<small class="cook"><span class="tag mat mat-${c.lv}">${MAT[c.lv]}</span>材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? 'カブの値段しだい' : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
     function renderHint(q) {
         const el = root.querySelector('#c-hint');
         const T = TABS[view.tab];
@@ -511,7 +515,7 @@
         if (TABS[view.tab].group.pin) refreshPin();
         entries = [];
         cur().forEach((it, i) => {
-            if (fOk(it, TABS[view.tab]) && showOk(it) && qOk(it, q)) entries.push(i);
+            if (fOk(it, TABS[view.tab]) && showOk(it) && qOk(it, q) && matOk(it)) entries.push(i);
         });
         // もうけの多い順: 料理を先に、もうけの分からない料理（カブ）・料理でない品は後ろに元の順で
         if (sortOn()) {
@@ -523,7 +527,7 @@
         const tbody = root.querySelector('#c-rows');
         rendered = 0;
         const none = TABS[view.tab].group.pin && !cur().length ? 'ピンした品はありません。ほかの分類の一覧で、行の右のピンのボタンを押すと、ここに集まります。' : 'この条件に合うものはありません。';
-        const filtered = view.show !== 'all' || ['cat', 'sty', 'thm'].some((k) => fOf(k) !== 'all');
+        const filtered = view.show !== 'all' || ['cat', 'sty', 'thm'].some((k) => fOf(k) !== 'all') || (canSort() && view.mat !== 'all');
         const clear = filtered && cur().length ? `<button type="button" class="eclr" data-clear>絞り込みを解除する</button>` : '';
         tbody.innerHTML = entries.length ? '' : `<tr><td colspan="3" class="empty">${none}${clear}</td></tr>`;
         root.querySelector('#c-more').hidden = true;

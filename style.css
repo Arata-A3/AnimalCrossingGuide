@@ -210,6 +210,11 @@ table.checklist tr.own td.name { color: var(--sub); }
 /* 服のスタイル（枠の色で6種を分ける）と、ことのテーマ（灰色の枠） */
 .clist .tag.sty { background: none; border: 1px solid hsl(var(--h) var(--s, 55%) 50%); color: hsl(var(--h) var(--s, 55%) 32%); }
 .clist .tag.thm { background: none; border: 1px solid var(--line); color: var(--sub); }
+.clist small.cook .tag.mat { margin: 0 6px 0 0; vertical-align: .05em; }
+.tag.mat-0, .clist .tag.mat-0 { background: var(--ok-soft); color: var(--ok); }
+.tag.mat-1, .clist .tag.mat-1 { background: var(--warn-soft); color: var(--warn); }
+.tag.mat-2, .clist .tag.mat-2 { background: var(--sea-soft); color: var(--sea); }
+.tag.mat-3, .clist .tag.mat-3 { background: var(--ng-soft); color: var(--ng); }
 @media (prefers-color-scheme: dark) { .clist .tag.sty { border-color: hsl(var(--h) var(--s, 55%) 60%); color: hsl(var(--h) var(--s, 55%) 76%); } }
 .tag.sty-0 { --h: 210; --s: 12%; } .tag.sty-1 { --h: 335; } .tag.sty-2 { --h: 25; --s: 75%; }
 .tag.sty-3 { --h: 275; --s: 45%; } .tag.sty-4 { --h: 45; --s: 75%; } .tag.sty-5 { --h: 215; --s: 60%; }
