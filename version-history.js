@@ -4,7 +4,7 @@
 // version.json の形: { "version": "1.2", "history": [{ "version", "date", "changes": [...] }] }（新しいものが先頭）
 //   changes の項目は文字列。「〜を追加」「〜に変更」「〜を修正」で終わると種類の札が付く。
 //   終わり方で決まらない項目は { "type": "追加" | "変更" | "修正", "text": "..." } と書くと札が付く。
-// 一覧は日付ごとにまとめ、「軽微な修正」「バグ修正」だけの版は 1 行にまとめる。上のボタンで種類を絞り込める。
+// 一覧は日付ごとにまとめ、同じ日の同じ文の項目は 1 回だけ出し、「軽微な修正」「バグ修正」だけの版は 1 行にまとめる。上のボタンで種類を絞り込める。
 (function () {
     'use strict';
     const STYLE = `
@@ -88,7 +88,10 @@
         let html = '';
         for (const day of groupByDay(history)) {
             const minor = day.versions.filter(isMinor);
+            // 同じ日に同じ文の項目が何度あっても、1回だけ出す（新しい版の分を残す）
+            const seen = new Set();
             const items = day.versions.filter((h) => !isMinor(h)).flatMap((h) => h.changes)
+                .filter((c) => { const t = textOf(c); if (seen.has(t)) return false; seen.add(t); return true; })
                 .filter((c) => filter === 'all' || kindOf(c) === filter);
             const showMinor = filter === 'all' && minor.length > 0;
             if (!items.length && !showMinor) continue;
