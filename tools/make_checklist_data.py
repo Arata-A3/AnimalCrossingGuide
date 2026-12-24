@@ -288,7 +288,7 @@ FAKE = {'academic painting': '偽物は右上にコーヒーのしみがある',
   'tremendous statue': '偽物は頭の上にふたがある（本物は上が開いている）',
   'valiant statue': '偽物は左右が逆で、左足が前に出ている',
   'warrior statue': '偽物はシャベルを持っている'}
-art = [f'{jp(x)}|art|つねきちの船で本物を買う（{x["buy"]:,}ベル）。' + (
+art = [f'{jp(x)}|art|つねきちの船で本物を{x["buy"]:,}ベルで買う。' + (
            f'偽物も別にカタログに載る。見分け方: {FAKE[x["name"]]}|{AKIND[x["category"]]}|本物;偽物'
            if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else f'偽物はない|{AKIND[x["category"]]}|')
        for x in load('Artwork') if x['genuine']]
