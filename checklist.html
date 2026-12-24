@@ -8,11 +8,11 @@
 <meta property="og:title" content="チェックリスト｜あつ森コンプ帳">
 <meta property="og:description" content="あつ森の家具・服・どうぐ・柵・壁紙・床・ラグ・化石・曲・DIYレシピ・マイル交換の品を、ゲームのカタログと同じ分け方で、持っているかどうか印を付けて管理できるチェックリスト。手に入れ方つき。">
 <meta property="og:type" content="website">
-<link rel="icon" href="icon.svg?v=2.96" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.96">
+<link rel="icon" href="icon.svg?v=2.97" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.97">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.96">
+<link rel="stylesheet" href="style.css?v=2.97">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -26,12 +26,12 @@
   <h1>持っているものチェックリスト</h1>
   <div class="cfold">
   <details class="card fold" id="sync">
-    <summary>PC とスマホで印をそろえる（同期）<span class="sy-badge" id="sy-badge"></span></summary>
+    <summary>PC とスマホで印をそろえる<span class="sy-badge" id="sy-badge"></span></summary>
     <div id="sy-off">
       <p>この端末はまだつながっていません。つなぐと、印がインターネット上に保存され、つないだ端末どうしで同じ印になります。</p>
       <ol class="steps">
         <li>1台目（たとえば PC）: 下の欄に合言葉を入れて「つなぐ」を押す。</li>
-        <li>1台目で、この欄に出る「スマホをつなぐ（QR コードを出す）」を押す。</li>
+        <li>1台目で、この欄に出る「QR コードでスマホをつなぐ」を押す。</li>
         <li>2台目（スマホ）のカメラで QR コードを読み取る。合言葉を入れなくてもつながります。</li>
       </ol>
       <p class="mnote">QR コードは、つないだ端末でしか出せません。すでにつないだ端末があるときは、その端末で QR コードを出して読み取ってください。</p>
@@ -39,8 +39,8 @@
       <div class="bk-btns"><button type="button" id="sy-connect">つなぐ</button></div>
     </div>
     <div id="sy-on" hidden>
-      <p>この端末はつながっています。ほかの端末をつなぐときは、下の「スマホをつなぐ（QR コードを出す）」を押して、その端末のカメラで読み取ってください。印を付けたり外したりすると、すぐにほかの端末にも送られます（ほかの端末は、開いたときや画面に戻ったときに読み直します）。つながらないときは、この端末に貯めておき、あとで送ります。</p>
-      <div class="bk-btns"><button type="button" id="sy-qr">スマホをつなぐ（QR コードを出す）</button><button type="button" class="alt" id="sy-now">今すぐ読み直す</button><button type="button" class="alt" id="sy-off-btn">同期をやめる</button></div>
+      <p>この端末はつながっています。ほかの端末をつなぐときは、下の「QR コードでスマホをつなぐ」を押して、その端末のカメラで読み取ってください。印を付けたり外したりすると、すぐにほかの端末にも送られます（ほかの端末は、開いたときや画面に戻ったときに読み直します）。つながらないときは、この端末に貯めておき、あとで送ります。</p>
+      <div class="bk-btns"><button type="button" id="sy-qr">QR コードでスマホをつなぐ</button><button type="button" class="alt" id="sy-now">今すぐ読み直す</button><button type="button" class="alt" id="sy-off-btn">同期をやめる</button></div>
       <div id="sy-qrbox" hidden>
         <p>スマホのカメラでこの QR コードを読み取ると、合言葉を入れずにつながります。このリンクを知っている人は印を書き換えられるので、ほかの人には教えないでください。</p>
         <div class="qr" id="sy-qrimg"></div>
@@ -50,7 +50,7 @@
     <p class="bk-msg" id="sy-msg" role="status"></p>
   </details>
   <details class="card fold" id="backup">
-    <summary>印をほかの端末へ移す（書き出し・読み込み）</summary>
+    <summary>書き出し・読み込みで印をほかの端末へ移す</summary>
     <p>「書き出す」を押すと、今の印が下の欄に文字で出て、コピーされます。ほかの端末でこのページを開き、同じ欄に貼って「読み込む」を押すと、印が足されます（今ある印は消えません）。メモ帳などに貼っておけば、ブラウザのデータを消したときの控えにもなります。</p>
     <textarea rows="4" aria-label="書き出した印" placeholder="ここに書き出した文字が出ます。読み込むときは、ここに貼ってください。"></textarea>
     <div class="bk-btns"><button type="button" data-bk="export">書き出す</button><button type="button" class="alt" data-bk="import">読み込む</button></div>
@@ -67,19 +67,19 @@
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.96</button>
+  <button type="button" id="ver">v2.97</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.96"></script>
+<script src="version-history.js?v=2.97"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="update.js?v=2.96"></script>
-<script src="qrcode.js?v=2.96"></script>
-<script src="checklist-data.js?v=2.96"></script>
-<script src="cook-data.js?v=2.96"></script>
-<script src="diy-data.js?v=2.96"></script>
-<script src="data.js?v=2.96"></script>
-<script src="marks.js?v=2.96"></script>
-<script src="search.js?v=2.96"></script>
-<script src="checklist.js?v=2.96"></script>
+<script src="update.js?v=2.97"></script>
+<script src="qrcode.js?v=2.97"></script>
+<script src="checklist-data.js?v=2.97"></script>
+<script src="cook-data.js?v=2.97"></script>
+<script src="diy-data.js?v=2.97"></script>
+<script src="data.js?v=2.97"></script>
+<script src="marks.js?v=2.97"></script>
+<script src="search.js?v=2.97"></script>
+<script src="checklist.js?v=2.97"></script>
 </body>
 </html>

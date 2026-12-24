@@ -140,7 +140,7 @@ window.ACGMarks = (function () {
                     if (!same) { owned.clear(); next.forEach((n) => owned.add(n)); migrate().forEach((n) => push(n, true)); saveOwned(); onChange(); }
                     base = next; st.rev = r.rev; save();
                 }
-                if (manual) say(same ? '読み直しました（変わったところはありません）。' : '読み直して、ほかの端末の印をそろえました。');
+                if (manual) say(same ? '読み直しました。変わったところはありません。' : '読み直して、ほかの端末の印をそろえました。');
             } catch (e) {
                 if (e.status === 401) { badKey = true; say('合言葉が違います。「同期をやめる」を押して、つなぎ直してください。', true); }
                 else if (manual) say('つながりませんでした。少しあとで試してください。', true);
@@ -190,7 +190,7 @@ window.ACGMarks = (function () {
                 $('sy-now').addEventListener('click', () => pull(true));
                 $('sy-off-btn').addEventListener('click', () => {
                     if (!confirm(st.queue.length ? 'まだ送っていない印があります。同期をやめると送られません。やめますか？'
-                        : '同期をやめますか？（この端末の印は残ります。もう一度つなぐには合言葉が要ります）')) return;
+                        : '同期をやめますか？この端末の印は残ります。もう一度つなぐには合言葉が要ります。')) return;
                     Object.assign(st, { key: '', queue: [], rev: null }); base = new Set(); badKey = false; save(); say('同期をやめました。'); fill();
                 });
                 const link = () => `${location.origin}${location.pathname}#key=${encodeURIComponent(st.key)}`;

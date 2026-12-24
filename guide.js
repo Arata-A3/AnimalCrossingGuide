@@ -114,9 +114,9 @@ function initSections() {
 // ---- 今日 ----
 // 毎日やることの印は日ごとに付け直す。ゲームの1日は朝5時に変わるので、5時より前は前の日として扱う。
 const DAILY_KEY = 'animalCrossingGuide.daily'; // v2.36 の保存（この端末だけ）
-// g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: 昼までだけ出す
+// g: まとまり。day: 出す曜日（0=日曜。無いときは毎日）。untilNoon: その日の朝5時から昼までだけ出す
 // 島を回る順に近い分け方（同じ道具・同じ場所でまとめてできるもの）
-const DAILY_GROUPS = { season: '今の時期だけ（季節のイベント）', ground: '岩と地面（スコップ）', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ', away: '島の外' };
+const DAILY_GROUPS = { season: '今の時期だけ', ground: '岩と地面', tree: '木と花', beach: '浜と海', town: 'お店・住民・スマホ', away: '島の外' };
 const DAILY = [
     { g: 'ground', id: 'rock', t: '岩をたたく', s: 'ベルと素材', p: '<path d="M3 19l3.5-9 5-4.5 6 2.5L21 19Z"/><path d="M12 11v5M9.5 13.5h5"/>' },
     { g: 'ground', id: 'glow', t: '光る地面', s: '金のなる木', p: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>' },
@@ -202,12 +202,12 @@ function initToday() {
     const leaving = new Map(); // 項目 → 印を付けた時刻
     function renderDaily() {
         const day = gameDay(), done = readDone(day.key), now = Date.now();
-        const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12) && inSeason(x, day));
+        const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || (new Date().getHours() >= 5 && new Date().getHours() < 12)) && inSeason(x, day));
         const n = items.filter((x) => done.has(x.id)).length;
         const isLeaving = (id) => !showDone && done.has(id) && leaving.has(id) && now - leaving.get(id) < LEAVE_MS;
         const shown = showDone ? items : items.filter((x) => !done.has(x.id) || isLeaving(x.id));
         const folded = n - shown.filter((x) => done.has(x.id)).length;
-        const toggle = (showDone ? n : folded) ? `<button type="button" class="dtog" aria-expanded="${showDone}">${svgIcon(showDone ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>')}${showDone ? 'できたものを畳む' : `できたもの（${folded}）を表示`}</button>` : '';
+        const toggle = (showDone ? n : folded) ? `<button type="button" class="dtog" aria-expanded="${showDone}">${svgIcon(showDone ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>')}${showDone ? 'できたものを畳む' : `できたもの ${folded}件を表示`}</button>` : '';
         // 出し直してもゲージが途中から続くように、経過時間だけ動きを先に進める
         const gauge = (id) => isLeaving(id) ? `<span class="gauge" style="animation-delay:-${now - leaving.get(id)}ms"></span>` : '';
         dailyEl.innerHTML = `<h2>${svgIcon(SEC_ICON.daily[1])}毎日やること<small>${n === items.length ? '全部できた' : `${n} / ${items.length}`}</small></h2>
@@ -242,10 +242,11 @@ function initToday() {
     }
 
     renderHead(); renderDaily(); renderEvents();
-    // 日付・時刻が変わったら出し直す
-    let last = gameDay().key + new Date().getDate();
+    // 日付・時が変わったら出し直す（昼までだけ出す項目があるので、時が変わったときも）
+    const stamp = () => gameDay().key + ' ' + new Date().getDate() + ' ' + new Date().getHours();
+    let last = stamp();
     setInterval(() => {
-        const k = gameDay().key + new Date().getDate();
+        const k = stamp();
         if (k !== last && document.visibilityState === 'visible') { last = k; renderHead(); renderDaily(); renderEvents(); }
     }, 30000);
 }

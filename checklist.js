@@ -23,9 +23,9 @@
         music: { sale: '買える', secret: '売っていない' },
         fossil: { fossil: '化石' },
         art: { art: '美術品' },
-        gyroid: { dig: 'ハニワ（掘り出す）', other: 'ハニワ（そのほか）' },
-        photo: { villager: '写真（住民）', npc: '写真（特別なキャラ）' },
-        poster: { villager: 'ポスター（住民）', npc: 'ポスター（特別なキャラ）' },
+        gyroid: { dig: '掘り出すハニワ', other: 'そのほかのハニワ' },
+        photo: { villager: '住民の写真', npc: '特別なキャラの写真' },
+        poster: { villager: '住民のポスター', npc: '特別なキャラのポスター' },
     };
     // 上の段の大きな分類と、その中のタブ（ゲームのカタログに合わせる）。parts は [データのリスト, 種類] の組
     const FURN_KINDS = { floor: 'かぐ', misc: 'こもの', wallm: 'かべかけ', ceil: 'てんじょう' };
@@ -42,7 +42,7 @@
             ['floor', 'ゆかいた'], ['rug', 'ラグ'], ['fossil', 'かせき'], ['music', 'ミュージック']]) },
         { key: 'recipe', label: 'DIYレシピ', all: true, tabs: kindTabs('recipe', ['recipe'], RECIPE_KINDS) },
         { key: 'collect', label: '集めるもの', tabs: listTabs('c-', [['art', '美術品'], ['photo', '写真'], ['poster', 'ポスター'], ['gyroid', 'ハニワ']]).concat(
-            [{ key: 'c-kuji-fw', label: 'いなりくじ（花火大会）', parts: [['kuji', 'fw']] }, { key: 'c-kuji-plaza', label: 'いなりくじ（パニーの広場）', parts: [['kuji', 'plaza']] }]) },
+            [{ key: 'c-kuji-fw', label: '花火大会のいなりくじ', parts: [['kuji', 'fw']] }, { key: 'c-kuji-plaza', label: 'パニーの広場のいなりくじ', parts: [['kuji', 'plaza']] }]) },
         { key: 'miles', label: 'マイル交換', tabs: listTabs('', [['miles', 'マイル交換']]) },
         { key: 'zukan', label: '生き物', all: true, tabs: kindTabs('zukan', ['zukan'], { fish: 'サカナ', bug: '虫', sea: '海の幸' }) },
         // ピンした品（ほかの分類から集める。中身は印から作る）
@@ -110,7 +110,7 @@
         if (!it.cook && DIY.has(it.name) && (l === 'recipe' || l === 'fence' || it.cats.includes('diy'))) it.cook = DIY.get(it.name);
     }));
     // 材料の手に入れやすさ（いちばん手に入れにくい材料で決める）
-    const MAT = ['いつでも取れる', 'キノコ（秋）', '生き物・離島', 'カブ（日曜）', '季節・イベント', 'めずらしい', 'ほかの品・ベル'];
+    const MAT = ['いつでも取れる', '秋のキノコ', '生き物・離島', '日曜のカブ', '季節・イベント', 'めずらしい', 'ほかの品・ベル'];
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
@@ -264,7 +264,7 @@
         const word = view.tab === 'miles' ? '種類' : '手に入れ方';
         root.innerHTML = `
   <div class="cside">
-  <div class="listgrp" role="group" aria-label="大きな分類（数はそろった種類 / 全部の種類）">${GROUPS.map((g) =>
+  <div class="listgrp" role="group" aria-label="大きな分類">${GROUPS.map((g) =>
             `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label.replace('ファッション', 'ファッション<wbr>'))}</button>`).join('')}</div>
   <div class="cbar" id="c-bar-wrap">
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
@@ -276,7 +276,7 @@
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
       ${canSort() ? `<select data-v="mat" aria-label="材料"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '材料: すべて')}${co.lv.map((j) => opt(String(j), view.mat, `材料: ${MAT[j]}`)).join('')}</select>` : ''}
-      ${canSort() ? `<select data-v="use" aria-label="使う材料（多く使う順に並べる）"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${co.uses.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</select>` : ''}
+      ${canSort() ? `<select data-v="use" aria-label="多く使う材料の順に並べる"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${co.uses.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</select>` : ''}
       ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
@@ -471,7 +471,7 @@
         const T = TABS[view.tab], it = cur()[i];
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : it.crit ? '印' : '色'}">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}${it.unk
-            ? `<button type="button" class="unk" data-u aria-pressed="false" title="何色かわからないけれど持っている（数には入れません。あとでカタログで確かめる目印）"><span class="sw q" aria-hidden="true"><b>?</b>${CHECK}</span>色不明</button>` : ''}</div>` : '';
+            ? `<button type="button" class="unk" data-u aria-pressed="false" title="何色かわからないけれど持っている。数には入れず、あとでカタログで確かめる目印"><span class="sw q" aria-hidden="true"><b>?</b>${CHECK}</span>色不明</button>` : ''}</div>` : '';
         // 「ぜんぶ」では、どのタブの品かも出す
         const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : T.group.pin ? `<span class="tag kd">${esc(it.src)}</span>` : '';
         // 手に入れ方が複数ある品は、全部をタグにする
@@ -480,7 +480,7 @@
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}`}"></td>` +
             `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${it.cook ? cookLine(it.cook) : ''}${vars}</td>` +
-            `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピン（ピンの一覧に集める）"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
+            `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピンの一覧に集める"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
     // 検索用に、全角英数を半角に、大文字を小文字に、カタカナをひらがなにそろえる
@@ -519,7 +519,7 @@
     const sortOn = () => view.sort === 'profit' && canSort();
     const matOk = (it) => !canSort() || ((view.mat === 'all' || (it.cook && it.cook.lv === +view.mat)) && (view.use === 'all' || (it.cook && it.cook.use.has(view.use))));
     const yen = (n) => `${n.toLocaleString()}ベル`;
-    const cookLine = (c) => `<small class="cook"><span class="tag mat mat-${c.lv}">${MAT[c.lv]}</span>材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${c.sell == null ? '不明' : yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? (c.sell == null ? '不明' : 'カブの値段しだい') : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
+    const cookLine = (c) => `<small class="cook"><span class="tag mat mat-${c.lv}">${MAT[c.lv]}</span>材料: ${esc(c.mats)}${c.raw ? `　元の材料: ${esc(c.raw)}` : ''}　売値 ${c.sell == null ? '不明' : yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? (c.sell == null ? '不明' : 'カブの値段しだい') : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
     function renderHint(q) {
         const el = root.querySelector('#c-hint');
         const T = TABS[view.tab];
@@ -601,7 +601,7 @@
             catch (_) { say('読み込めませんでした。書き出した文字を、そのまま全部貼ってください。'); return; }
             if (!names.length) { say('印が1つも入っていませんでした。'); return; }
             const add = names.filter((n) => !owned.has(n)).length;
-            if (!confirm(`${names.length}件の印を読み込みます（新しく付くのは${add}件）。今の印は消さずに足します。よろしいですか？`)) return;
+            if (!confirm(`${names.length}件の印を読み込みます。新しく付くのは${add}件です。今の印は消さずに足します。よろしいですか？`)) return;
             names.filter((n) => !owned.has(n)).forEach((n) => { owned.add(n); sync.push(n, true); });
             saveOwned();
             renderRows();

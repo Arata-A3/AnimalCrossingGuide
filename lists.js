@@ -95,7 +95,13 @@
     // 時が変わったら呼ぶ（「今の時間」の絞り込み・「今いる」の印を出し直す）
     function everyHour(fn) {
         let hour = new Date().getHours();
-        setInterval(() => { const h = new Date().getHours(); if (h !== hour) { hour = h; if (document.visibilityState === 'visible') fn(); } }, 30000);
+        setInterval(() => {
+            const h = new Date().getHours();
+            if (h === hour || document.visibilityState !== 'visible') return;
+            hour = h;
+            // 月が変わったら「今月」の印がずれるので、開き直す
+            if (new Date().getMonth() + 1 !== thisMonth) location.reload(); else fn();
+        }, 30000);
     }
     const markFilter = (c) => !M || view.mark === 'all' || !has(c, view.mark === 'caught' ? 0 : 1);
 
@@ -210,10 +216,10 @@
   <h2>${icon('net')}${m}月に取れるもの</h2>
   </div>
   ${controls(false, m === thisMonth)}
-  <div class="card cat cat-fish"><h3>${icon('fish')}サカナ（${count('fish')}）</h3>${table('fish', m)}</div>
-  <div class="card cat cat-bug"><h3>${icon('bug')}虫（${count('bug')}）</h3>${table('bug', m)}</div>
-  <div class="card cat cat-sea"><h3>${icon('shell')}海の幸（潜って取る。${count('sea')}）</h3>${table('sea', m)}</div>
-  <p class="mnote">「優先」は売値が 8,000ベル以上のうち高い3つ。「今月まで」は来月から出なくなるもの、「今月から」は今月から出始めるもの。${m === thisMonth ? '「今いる」は今の時間に出ているもの。' : ''}「1.5倍で」はレックス（虫）・ジャスティン（サカナ）に売ったときの値段です。海の幸は2人に売れないので出していません。</p>`;
+  <div class="card cat cat-fish"><h3>${icon('fish')}サカナ<span class="hn">${count('fish')}</span></h3>${table('fish', m)}</div>
+  <div class="card cat cat-bug"><h3>${icon('bug')}虫<span class="hn">${count('bug')}</span></h3>${table('bug', m)}</div>
+  <div class="card cat cat-sea"><h3>${icon('shell')}海の幸<span class="hn">${count('sea')}</span></h3>${table('sea', m)}</div>
+  <p class="mnote">「優先」は売値が 8,000ベル以上のうち高い3つ。「今月まで」は来月から出なくなるもの、「今月から」は今月から出始めるもの。${m === thisMonth ? '「今いる」は今の時間に出ているもの。' : ''}「1.5倍で」は、虫をレックス、サカナをジャスティンに売ったときの値段です。海の幸は2人に売れないので出していません。</p>`;
             root.querySelectorAll('.months button').forEach((b) => b.addEventListener('click', () => {
                 selected = +b.dataset.m;
                 history.replaceState(null, '', '#m' + selected);
@@ -245,7 +251,7 @@
             if (!M) return;
             const all = ofKind(), n = (i) => all.filter((c) => has(c, i)).length;
             root.querySelector('#z-bar').style.width = `${all.length ? n(1) / all.length * 100 : 0}%`;
-            root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類（${all.length ? Math.floor(n(1) / all.length * 100) : 0}%）</span>`;
+            root.querySelector('#z-prog').innerHTML = `<span class="nw">${view.kind === 'all' ? '全部' : KIND_LABEL[view.kind]}:</span> <span class="nw">つかまえた ${n(0)} / ${all.length}種類</span>・<span class="nw">寄贈した ${n(1)} / ${all.length}種類・${all.length ? Math.floor(n(1) / all.length * 100) : 0}%</span>`;
         }
         // 検索用に、全角英数を半角に、大文字を小文字に、カタカナをひらがなにそろえる
         const searchKey = (s) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -255,7 +261,7 @@
                 (view.when === 'all' || (view.when === 'now' ? isNow(c) : c.months.includes(thisMonth))) &&
                 markFilter(c) &&
                 (!q || searchKey(c.name).includes(q))).sort(SORTS[view.zsort] || SORTS.no);
-            countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
+            countEl.textContent = view.when === 'now' ? `${new Date().getHours()}時台に ${rows.length}種類` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
                 (isNow(c) ? '<span class="tag now">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
                 : `<tr><td colspan="3" class="empty">この条件に合うものはありません。${view.min || view.kind !== 'all' || view.when !== 'all' || (M && view.mark !== 'all') ? CLEAR_BTN : ''}</td></tr>`;
@@ -322,7 +328,7 @@ ${rows.length > shown.length ? `<button type="button" class="showall">残りの 
         startSync(render);
         // 残り時間が変わるので、分が変わるたびと、ページに戻ってきたときに出し直す
         let minute = -1;
-        const tick = () => { const m = Math.floor(Date.now() / 60000); if (m !== minute && document.visibilityState === 'visible') { minute = m; render(); } };
+        const tick = () => { const m = Math.floor(Date.now() / 60000); if (m !== minute && document.visibilityState === 'visible') { if (new Date().getMonth() + 1 !== thisMonth) { location.reload(); return; } minute = m; render(); } };
         setInterval(tick, 5000);
         document.addEventListener('visibilitychange', tick);
         tick();
