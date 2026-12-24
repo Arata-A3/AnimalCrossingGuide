@@ -166,8 +166,8 @@ def furn_src(x):
         elif a == 'Cooking': out.append('料理。レシピ: ' + recipe_note2(x))
         elif a == 'HHP Office': out.append('ハピパラの事務所（ポキで買える）')
         elif a == 'HHP Café': out.append('ハピパラのカフェ')
-        elif a == 'Flick': out.append('レックスに虫を3匹渡すと模型が届く' if 'insects' in notes else '虫取り大会でレックスと交換')
-        elif a == 'C.J.': out.append('ジャスティンにサカナを3匹渡すと模型が届く' if 'fish' in notes else '釣り大会でジャスティンと交換')
+        elif a == 'Flick': out.append('レックスに同じ虫を3匹渡すと模型が届く' if 'insects' in notes else '虫取り大会でレックスと交換')
+        elif a == 'C.J.': out.append('ジャスティンに同じサカナを3匹渡すと模型が届く' if 'fish' in notes else '釣り大会でジャスティンと交換')
         elif a == 'Nook Shopping Seasonal': out.append(seasonal(x))
         elif a == 'Nook Shopping Daily Selection': out.append('たぬきショッピングの日替わり' + ('（Nintendo Switch Online に入っているとき）' if 'Online' in notes else ''))
         elif a == 'Nook Shopping Promotion':
