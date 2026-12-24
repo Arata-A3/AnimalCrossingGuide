@@ -7,7 +7,7 @@ SAME = {"Booker's photo": '（Booker）', "Copper's photo": '（Copper）', "Boo
 jp = lambda x: x['translations']['jPja'] + SAME.get(x['name'], '')
 SEASON = {'cherry-blossom petals': 'さくらの季節（4月上旬）の風船', 'maple leaves': 'もみじの季節（11月中旬～12月上旬）の風船',
   'mushrooms': 'キノコの季節（11月）の風船', 'snowflakes': 'ゆきのけっしょうの季節（12月中旬～2月）の風船',
-  'young spring bamboo': 'はるのタケノコの季節（3～5月）の風船', 'summer shells': 'なつのかいがらの季節（6～8月）の風船',
+  'young spring bamboo': 'はるのわかたけの季節（3～5月）の風船', 'summer shells': 'なつのかいがらの季節（6～8月）の風船',
   'acorns and pine cones': 'どんぐり・まつぼっくりの季節（9～11月）の風船'}
 PERS = {'Big Sister': 'アネキ', 'Peppy': '元気', 'Smug': 'キザ', 'Normal': '普通', 'Jock': 'ハキハキ', 'Cranky': 'コワイ', 'Snooty': 'オトナ', 'Lazy': 'ぼんやり'}
 RSRC = {('Celeste',): 'フーコ（流れ星の夜）にもらう', ('Pascal',): 'ラコスケにホタテを渡す',
