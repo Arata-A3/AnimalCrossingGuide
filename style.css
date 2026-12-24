@@ -589,7 +589,8 @@ ul.todo .when { flex: none; align-self: flex-start; font-weight: 700; color: var
 .sh .icon { width: 1.9em; height: 1.9em; padding: .35em; border-radius: 50%; background: var(--skip-soft); color: var(--sub); }
 
 /* ---- 折り返し: 日本語は文節の切れ目で折り返し、見出しは行の長さをそろえる ---- */
-body { word-break: auto-phrase; line-break: strict; overflow-wrap: break-word; }
+body { word-break: auto-phrase; line-break: strict; overflow-wrap: break-word; text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 h1, h2, h3, .sh, summary, .box-title, .point { text-wrap: balance; }
 p, li, dd, td, small, .sub { text-wrap: pretty; }
 h2 { flex-wrap: wrap; row-gap: 4px; }
