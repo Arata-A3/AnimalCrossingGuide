@@ -213,6 +213,20 @@
     addEventListener('pagehide', saveMem);
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
+    let goTab = null;
+    // 見つからないときの案内: 絞り込みを解除する・ほかの一覧で同じ文字をさがす
+    root.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-clear],[data-go]');
+        if (!b || !root.contains(b)) return;
+        if (b.dataset.clear != null) {
+            view.show = 'all'; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; shown = PAGE; saveView(); renderShell(); toList();
+            return;
+        }
+        const k = b.dataset.go;
+        mem[k] = { q: view.q, cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
+        view.lastIn = Object.assign({}, view.lastIn, { [TABS[k].group.key]: k });
+        goTab(k);
+    });
     function renderShell() {
         const T = TABS[view.tab], G = T.group;
         if (G.pin) refreshPin();
@@ -243,7 +257,7 @@
     ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
   </div>
   </div>
-  <div class="card clist"><table class="checklist"><tbody id="c-rows"></tbody></table>
+  <div class="card clist"><div class="chint" id="c-hint" hidden></div><table class="checklist"><tbody id="c-rows"></tbody></table>
   <p class="loading" id="c-more" hidden>続きを読み込み中…</p></div>`;
         // 種類を切り替えるとき、今の種類の探す文字・絞り込み・見ていた位置を覚えておき、戻ってきたら元に戻す
         const pick = (k) => {
@@ -273,6 +287,7 @@
             const k = el.dataset.v;
             el.addEventListener(k === 'q' ? 'input' : 'change', () => { view[k] = el.value; shown = PAGE; saveView(); renderRows(); toList(); });
         });
+        goTab = pick;
         // ピンの一覧: 表示中の品にまとめて印を付ける・持っている品のピンを外す
         root.querySelectorAll('[data-pb]').forEach((b) => b.addEventListener('click', () => {
             if (b.dataset.pb === 'check') {
@@ -435,6 +450,33 @@
     const searchKey = (s) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
     const FOLDED = new WeakMap();
     const folded = (it) => { let f = FOLDED.get(it); if (!f) FOLDED.set(it, f = [it.name, ...it.vars].map(searchKey)); return f; };
+    const showOk = (it) => view.show === 'all' || (view.show === 'unk' ? hasUnk(it) : (view.show === 'yes') === hasAll(it));
+    const qOk = (it, q) => !q || folded(it).some((v) => v.includes(q));
+    // 探す文字に合う品がある、ほかの一覧（「ぜんぶ」がある分類は「ぜんぶ」へ案内する）
+    function elsewhere(q) {
+        const T = TABS[view.tab], here = entries.length, out = [];
+        GROUPS.forEach((g) => {
+            if (g.pin) return;
+            const same = g === T.group;
+            if (same && T.all) return;
+            const targets = g.all ? [g.tabs[0]] : g.tabs.filter((t) => t !== T);
+            targets.forEach((t) => {
+                const n = ITEMS[t.key].filter((it) => showOk(it) && qOk(it, q)).length;
+                if (n && !(same && n <= here)) out.push({ t, n, same });
+            });
+        });
+        return out.sort((a, b) => b.same - a.same);
+    }
+    function renderHint(q) {
+        const el = root.querySelector('#c-hint');
+        const T = TABS[view.tab];
+        const list = q && !T.group.pin ? elsewhere(q) : [];
+        el.hidden = !list.length;
+        if (!list.length) { el.innerHTML = ''; return; }
+        const name = (x) => (x.t.all ? `${x.t.group.label}の${x.t.label}` : x.t.group.tabs.length > 1 ? `${x.t.group.label}・${x.t.label}` : x.t.label);
+        el.innerHTML = `<p>${entries.length ? 'ほかの一覧にもあります' : 'ほかの一覧で見つかりました'}</p><div class="chips">${list.map((x) =>
+            `<button type="button" data-go="${x.t.key}">${esc(name(x))}<small>${x.n.toLocaleString()}</small></button>`).join('')}</div>`;
+    }
     function renderRows() {
         const q = searchKey(view.q.trim());
         if (TABS[view.tab].group.pin) refreshPin();
@@ -442,14 +484,17 @@
         cur().forEach((it, i) => {
             if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
                 (view.sty === 'all' || it.sty.includes(view.sty)) && (view.thm === 'all' || it.thm.includes(view.thm)) &&
-                (view.show === 'all' || (view.show === 'unk' ? hasUnk(it) : (view.show === 'yes') === hasAll(it))) &&
-                (!q || folded(it).some((v) => v.includes(q)))) entries.push(i);
+                showOk(it) && qOk(it, q)) entries.push(i);
         });
+        renderHint(q);
         root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');
         rendered = 0;
         const none = TABS[view.tab].group.pin && !cur().length ? 'ピンした品はありません。ほかの分類の一覧で、行の右のピンのボタンを押すと、ここに集まります。' : 'この条件に合うものはありません。';
-        tbody.innerHTML = entries.length ? '' : `<tr><td colspan="3" class="empty">${none}</td></tr>`;
+        const filtered = view.show !== 'all' || view.cat !== 'all' || view.sty !== 'all' || view.thm !== 'all';
+        const clear = filtered && cur().length ? `<button type="button" class="eclr" data-clear>絞り込みを解除する</button>` : '';
+        tbody.innerHTML = entries.length ? '' : `<tr><td colspan="3" class="empty">${none}${clear}</td></tr>`;
+        root.querySelector('#c-more').hidden = true;
         append(Math.max(shown, PAGE));
         renderProgress();
     }

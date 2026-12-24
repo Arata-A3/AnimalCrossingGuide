@@ -142,6 +142,11 @@
         });
     }
 
+    // 見つからないときの、絞り込みを解除するボタン（探す文字は残す）
+    const CLEAR_BTN = '<button type="button" class="eclr" data-clear>絞り込みを解除する</button>';
+    function onClear(root, fn) {
+        root.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) fn(); });
+    }
     function rowHtml(c, tags, showMonths, extra) {
         const x15 = c.kind === 'sea' ? '' : `<small>1.5倍で ${yen(c.price * 1.5)}</small>`;
         return `<tr${extra ? ` data-name="${c.name}"` : ''}><td class="name"><span class="nm">${c.name}</span>${tags}${c.note ? `<small>${c.note}</small>` : ''}</td>` +
@@ -160,7 +165,10 @@
             const top = avail.filter((c) => c.price >= 8000).sort(SORTS['price-desc']).slice(0, 3).map((c) => c.name);
             const now = m === thisMonth;
             const rows = avail.filter((c) => c.price >= view.min && (!now || !view.monthNow || isNow(c)) && markFilter(c)).sort(SORTS[view.sort]);
-            if (!rows.length) return '<p class="empty">この条件に合うものはありません。</p>';
+            if (!rows.length) {
+                const filtered = view.min || (now && view.monthNow) || (M && view.mark !== 'all');
+                return `<p class="empty">この条件に合うものはありません。${filtered ? CLEAR_BTN : ''}</p>`;
+            }
             return '<table class="life"><tbody>' +
                 rows.map((c) => {
                     const tags = [];
@@ -206,6 +214,7 @@
             });
         }
         if (M) { bindMarks(root, renderDone); startSync(render); }
+        onClear(root, () => { view.min = 0; view.monthNow = false; view.mark = 'all'; saveView(); render(); });
         everyHour(() => { if (selected === thisMonth) render(); });
         render();
     }
@@ -233,11 +242,16 @@
             countEl.textContent = view.when === 'now' ? `${rows.length}種類（${new Date().getHours()}時台）` : `${rows.length}種類`;
             rowsEl.innerHTML = rows.length ? rows.map((c) => rowHtml(c, `<span class="tag kind-${c.kind}">${KIND_LABEL[c.kind]}</span>` +
                 (isNow(c) ? '<span class="tag now">今いる</span>' : c.months.includes(thisMonth) ? '<span class="tag new">今月取れる</span>' : ''), true, M ? marksHtml(c) : '')).join('')
-                : '<tr><td colspan="3" class="empty">この条件に合うものはありません。</td></tr>';
+                : `<tr><td colspan="3" class="empty">この条件に合うものはありません。${view.min || view.kind !== 'all' || view.when !== 'all' || (M && view.mark !== 'all') ? CLEAR_BTN : ''}</td></tr>`;
             renderProgress();
         }
         bindControls(root, render);
         if (M) { bindMarks(rowsEl, renderProgress); startSync(render); }
+        onClear(rowsEl, () => {
+            Object.assign(view, { min: 0, kind: 'all', when: 'all', mark: 'all' }); saveView();
+            root.querySelectorAll('select[data-v]').forEach((el) => { el.value = String(view[el.dataset.v]); });
+            render();
+        });
         everyHour(render);
         render();
     }

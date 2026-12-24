@@ -284,6 +284,17 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .seg button + button { border-left: 1px solid var(--main); }
 .seg button[aria-pressed="true"] { background: var(--main); color: var(--card); font-weight: 700; }
 .clist { padding-top: 4px; padding-bottom: 4px; }
+/* 見つからないときの案内（ほかの一覧へ・絞り込みの解除） */
+.chint { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: var(--main-soft); }
+.chint[hidden] { display: none; }
+.chint p { margin: 0 0 8px; font-size: 14px; color: var(--text); font-weight: 700; }
+.chint .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chint button, .eclr { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px solid var(--main); border-radius: 99px;
+  background: var(--card); color: var(--main); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.chint button small { color: var(--sub); font-weight: 400; }
+.chint button:hover, .eclr:hover { background: var(--main); color: var(--card); }
+.chint button:hover small { color: inherit; }
+.eclr { display: flex; margin-top: 10px; }
 table.checklist td { padding-top: 5px; padding-bottom: 5px; }
 table.checklist td.ck, table.checklist th.ck { width: 2.6em; }
 table.checklist td.name .nm { font-weight: 700; }
