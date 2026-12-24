@@ -306,7 +306,7 @@ PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレ�
 photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}|misc|' for x in load('Photos')]
 gyroid = []
 for x in load('Gyroids'):
-    note = '雨の次の日などに出る「はにわのかけら」を埋めて、雨の日のあとに掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
+    note = '雨の次の日などに出る「はにわのかけら」を埋めて水をやり、次の日に掘り出す' if x['source'] == ['Dig Spot'] else BREW.format(50) + 'ともらえる'
     gyroid.append(f'{jp(x)}|{"dig" if x["source"] == ["Dig Spot"] else "other"}|{note}|floor|{vfield(x)}')
 
 # ---- 服（種類ごと。印は色違いごと） ----
