@@ -97,7 +97,7 @@
     const readCraft = (src) => new Map((src || '').trim().split('\n').filter(Boolean).map((line) => {
         const [name, sell, prof, mats, raw, lv] = line.split('|');
         // 元の材料ごとの数（こむぎこはコムギに戻して数える）
-        const use = new Map((raw || mats.replace(/（.*?）/g, '')).split('・').map((x) => {
+        const use = new Map((raw || mats.replace(/（.*?）|。.*$/g, '')).split('・').map((x) => {
             const m = /^(.*?)([\d.]+)個?$/.exec(x);
             return m ? [m[1], +m[2]] : [x, 1];
         }));
@@ -340,7 +340,7 @@
             if (b.dataset.pb === 'check') {
                 const its = entries.map((i) => cur()[i]).filter((it) => !hasAll(it));
                 if (!its.length) { alert('表示中の品は、もう全部チェックが付いています。'); return; }
-                if (!confirm(`表示中の${its.length}種類にまとめてチェックを付けます（色違いのある品は全色）。よろしいですか？`)) return;
+                if (!confirm(`表示中の${its.length}種類にまとめてチェックを付けます。色違いのある品は全色に付きます。よろしいですか？`)) return;
                 its.forEach((it) => { mainMarks(it).forEach((m) => setMark(m, true)); if (it.unk) setMark(it.unk, false); });
             } else {
                 const its = pinned().filter(hasAll);
@@ -491,7 +491,7 @@
         const tag = (T.cats.length > 1 || T.group.pin ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
-        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}`}"></td>` +
+        return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を${it.vars.length ? (it.fake ? '本物・偽物とも' : '全色') : ''}持っている`}"></td>` +
             `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${it.cook ? cookLine(it.cook) : ''}${vars}</td>` +
             `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピンの一覧に集める"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
     }

@@ -193,7 +193,7 @@ function initToday() {
 
     function renderHead() {
         const d = new Date();
-        document.getElementById('t-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）`;
+        document.getElementById('t-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${WEEK[d.getDay()]}曜日`;
     }
 
     // できた項目は畳んでおき、下のボタンで出し入れする。付けた直後の項目は3秒ゲージを見せてから畳む
