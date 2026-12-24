@@ -311,6 +311,7 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .cbar .progress p { font-size: .8em; margin: 2px 0 0; }
 .cbar .controls { margin: 6px 0 0; padding: 6px 10px; gap: 6px 8px; font-size: .85em; }
 .cbar .controls select, .cbar .controls .sbox { margin: 0; }
+.cbar .controls select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .cbar .controls .sbox { flex: 1 1 12em; min-width: 10em; width: auto; }
 .cbar .count { margin: 0 0 0 auto; }
 .seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
