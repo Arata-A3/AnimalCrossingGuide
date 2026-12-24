@@ -238,7 +238,7 @@
         const list = root.querySelector('.clist');
         return { k: memKey(), shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
     };
-    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; mem._f = { cat: view.cat, sty: view.sty, thm: view.thm, mat: view.mat, use: view.use }; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
+    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; mem._f = { cat: view.cat, sty: view.sty, thm: view.thm, mat: view.mat, use: view.use, ug: view.ug }; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
     addEventListener('pagehide', saveMem);
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
