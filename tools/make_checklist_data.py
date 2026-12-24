@@ -212,6 +212,8 @@ def furn_src(x):
         out = [o for o in out if not o.startswith('アップデート')] + ['アップデートのときに手紙で届いた']
     cat = tags(s, ['shop', 'diy', 'cook', 'hhp', 'other'], lambda a: 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting'
                else 'cook' if a == 'Cooking' else 'hhp' if a in ('HHP Office', 'HHP Café', 'Wardell') else 'other')
+    # レシピの手に入れ方と同じ文は、くり返さない
+    out = [o for o in out if not any(q != o and q.endswith('レシピ: ' + o) for q in out)]
     return cat, '。'.join(dict.fromkeys(out))
 def variants(x):
     vs, raw = [], x.get('variations') or []
