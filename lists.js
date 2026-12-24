@@ -128,7 +128,7 @@
     ${full ? `<label>種類<select data-v="kind">${opt('all', view.kind, 'すべて')}${opt('fish', view.kind, 'サカナ')}${opt('bug', view.kind, '虫')}${opt('sea', view.kind, '海の幸')}</select></label>
     <label>いつ<select data-v="when">${opt('all', view.when, 'いつでも')}${opt('month', view.when, '今月取れる')}${opt('now', view.when, '今の時間に取れる')}</select></label>
     ${markSelect()}
-    <label>名前<input type="search" data-v="q" value="${view.q}" placeholder="さがす"></label>` : ''}
+    <label>名前${searchBox(`data-v="q" value="${view.q}" placeholder="さがす" aria-label="名前でさがす"`)}</label>` : ''}
   </div>`;
     }
     function bindControls(root, rerender) {

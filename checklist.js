@@ -235,7 +235,7 @@
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
       <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
-      <input type="search" data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす">
+      ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}">${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}">${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
       <span class="count" id="c-count"></span>

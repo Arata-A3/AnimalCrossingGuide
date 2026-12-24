@@ -124,9 +124,22 @@ ul.todo li:last-child { border-bottom: none; }
 @media (max-width: 520px) { ul.todo li { flex-direction: column; gap: 0; } .when { width: auto; } }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--skip-soft); border-radius: 10px;
   padding: 8px 14px; margin: 10px 0 12px; font-size: .9em; }
-.controls select, .controls input[type=search] { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line);
+.controls select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line);
   background: var(--card); color: var(--text); margin-left: 4px; }
-.controls input[type=search] { width: 10em; }
+/* 検索窓: 指で押しやすい高さにして、左に虫めがね・右に大きな消すボタン（search.js） */
+.sbox { position: relative; display: inline-flex; align-items: center; width: 14em; max-width: 100%; margin-left: 4px; vertical-align: middle; }
+.sbox > .icon { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--sub); pointer-events: none; }
+.sbox input { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; box-sizing: border-box; height: 42px; padding: 0 44px 0 38px;
+  font: inherit; font-size: 16px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); color: var(--text); }
+.sbox input:focus { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px var(--main-soft); }
+.sbox input::-webkit-search-cancel-button, .sbox input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.sbox .sclr { position: absolute; right: 4px; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center;
+  background: var(--skip-soft); color: var(--text); cursor: pointer; }
+.sbox .sclr:hover { background: var(--line); }
+.sbox .sclr .icon { width: 16px; height: 16px; }
+.sbox input:placeholder-shown ~ .sclr { display: none; }
+.controls label:has(.sbox) { display: flex; align-items: center; flex: 1 1 16em; }
+.controls label .sbox { flex: 1; width: auto; }
 .controls .chk { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .controls input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--main); }
 .cat h3 { margin-bottom: 4px; }
@@ -255,8 +268,8 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .cbar .progress .bar { height: 6px; }
 .cbar .progress p { font-size: .8em; margin: 2px 0 0; }
 .cbar .controls { margin: 6px 0 0; padding: 6px 10px; gap: 6px 8px; font-size: .85em; }
-.cbar .controls select, .cbar .controls input[type=search] { margin: 0; }
-.cbar .controls input[type=search] { flex: 1; min-width: 8em; width: auto; }
+.cbar .controls select, .cbar .controls .sbox { margin: 0; }
+.cbar .controls .sbox { flex: 1 1 12em; min-width: 10em; width: auto; }
 .cbar .count { margin: 0 0 0 auto; }
 .seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
 .seg button { font: inherit; padding: 3px 10px; border: 0; background: var(--card); color: var(--main); cursor: pointer; }
@@ -281,7 +294,7 @@ table.checklist td.name small { display: block; font-size: .78em; color: var(--s
   .cside .cbar { position: static; background: none; padding: 0; margin: 0; }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
   .cside .seg { display: flex; } .cside .seg button { flex: 1; padding: 3px 4px; white-space: nowrap; }
-  .cside .cbar .controls input[type=search] { width: 100%; box-sizing: border-box; }
+  .cside .cbar .controls .sbox { width: 100%; flex: none; }
   .cside .cbar .count { margin: 0; }
   .check > h1 { display: none; }
   .cside .cfold { margin-top: 14px; display: grid; gap: 8px; }
@@ -533,8 +546,9 @@ table.checklist td.ck { vertical-align: top; padding-top: 8px; }
   /* 絞り込み: 2列にそろえ、選ぶ欄を広げる */
   .controls:not(.cbar .controls) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px; }
   .controls:not(.cbar .controls) label { display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
-  .controls:not(.cbar .controls) label select, .controls:not(.cbar .controls) label input[type=search] { flex: 1; min-width: 0; width: auto; margin: 0; }
+  .controls:not(.cbar .controls) label select, .controls:not(.cbar .controls) label .sbox { flex: 1; min-width: 0; width: auto; margin: 0; }
   .controls:not(.cbar .controls) label.chk { grid-column: 1 / -1; }
+  .controls:not(.cbar .controls) label:has(.sbox) { grid-column: 1 / -1; }
   /* 生き物のカードを包む枠は余白を詰める */
   .card:has(> table.life) { padding: 8px; }
 }
