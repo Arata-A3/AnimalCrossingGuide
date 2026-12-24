@@ -413,9 +413,9 @@ table.life tr:has(td.empty) { background: none; border: 0; }
 
 /* ---- 見た目の統一（v2.36）: 色相 --h から、文字の色 --hc と薄い色 --hsoft を作る ---- */
 :root { --h: 140; }
-.hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily button, .sh { --hc: hsl(var(--h) 50% 38%); --hsoft: hsl(var(--h) 60% 91%); --hline: hsl(var(--h) 40% 80%); }
+.hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily .di, .daily button, .sh { --hc: hsl(var(--h) 50% 38%); --hsoft: hsl(var(--h) 60% 91%); --hline: hsl(var(--h) 40% 80%); }
 @media (prefers-color-scheme: dark) {
-  .hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily button, .sh { --hc: hsl(var(--h) 60% 74%); --hsoft: hsl(var(--h) 30% 26%); --hline: hsl(var(--h) 22% 38%); }
+  .hue, .tabs a, .toc a, .months button, h2, .tcard, .cat, .daily .di, .daily button, .sh { --hc: hsl(var(--h) 60% 74%); --hsoft: hsl(var(--h) 30% 26%); --hline: hsl(var(--h) 22% 38%); }
 }
 .card { border-radius: 18px; }
 /* 見出し: 色の丸の中にアイコン */
@@ -469,21 +469,26 @@ ul.todo .when { flex: none; align-self: flex-start; font-weight: 700; color: var
 .tcard .more { display: inline-block; margin-top: 6px; font-size: .88em; font-weight: 700; color: var(--hc); }
 .tcard .point { padding: 8px 14px; }
 @media (min-width: 760px) { .today { grid-template-columns: 1fr 1fr; } }
-/* 毎日やること: 押すと色が付く丸いボタン */
+/* 毎日やること: 右の丸を押すと色が付く */
 .daily { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.daily button { --c: var(--hc); display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-weight: 700; font-size: .9em; line-height: 1.3;
-  padding: 7px 12px; border-radius: 99px; border: 2px solid var(--hline); background: var(--card); color: var(--text); cursor: pointer; }
+.daily .di, .daily button.dtog { --c: var(--hc); position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-weight: 700; font-size: .9em; line-height: 1.3;
+  padding: 7px 8px 7px 12px; border-radius: 99px; border: 2px solid var(--hline); background: var(--card); color: var(--text); }
 .daily .dg { grid-column: 1 / -1; margin: 4px 0 -2px 4px; font-size: .78em; font-weight: 700; color: var(--hc); }
 .daily .dg:first-child { margin-top: 0; }
-.daily button small { display: block; font-weight: 400; font-size: .78em; color: var(--sub); }
-.daily button .icon { width: 22px; height: 22px; color: var(--c); }
-.daily button .ck { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--hline); flex: none; display: grid; place-items: center; }
-.daily button .ck .icon { width: 12px; height: 12px; display: none; }
-.daily button[aria-pressed="true"] { background: var(--hsoft); border-color: var(--hc); }
-.daily button[aria-pressed="true"] .ck { background: var(--hc); border-color: var(--hc); }
-.daily button[aria-pressed="true"] .ck .icon { display: block; color: var(--card); }
-.daily button[aria-pressed="true"] .dl { opacity: .6; }
-.daily button.dtog { grid-column: 1 / -1; justify-content: center; gap: 4px; padding: 5px 12px; border-style: dashed; color: var(--sub); font-size: .82em; }
+.daily .di small { display: block; font-weight: 400; font-size: .78em; color: var(--sub); }
+.daily .di .icon { width: 22px; height: 22px; color: var(--c); }
+/* 押せるのは丸だけ。指で押しやすいように周りを広く取る */
+.daily .di .ck { margin: -6px -4px -6px auto; padding: 8px; flex: none; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.daily .di .ck i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--hline); display: grid; place-items: center; box-sizing: border-box; }
+.daily .di .ck .icon { width: 12px; height: 12px; display: none; }
+.daily .di.on { background: var(--hsoft); border-color: var(--hc); }
+.daily .di.on .ck i { background: var(--hc); border-color: var(--hc); }
+.daily .di.on .ck .icon { display: block; color: var(--card); }
+.daily .di.on .dl { opacity: .6; }
+/* できた直後: 下のゲージが3秒で減り切ったら畳む */
+.daily .di .gauge { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--hc); transform-origin: left; animation: dgauge 3s linear forwards; }
+@keyframes dgauge { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.daily button.dtog { grid-column: 1 / -1; justify-content: center; gap: 4px; padding: 5px 12px; border-style: dashed; color: var(--sub); font-size: .82em; cursor: pointer; }
 .daily button.dtog .icon { width: 16px; height: 16px; color: var(--sub); }
 /* 今月のイベント */
 .evs { list-style: none; margin: 0; padding: 0; }
@@ -515,7 +520,7 @@ p, li, dd, td, small, .sub { text-wrap: pretty; }
 h2 { flex-wrap: wrap; row-gap: 4px; }
 /* 毎日やること: ボタンが狭くなりすぎる幅では1列にする */
 .daily { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
-.daily button { border-radius: 16px; }
+.daily .di, .daily button.dtog { border-radius: 16px; }
 /* チェックリスト: 印の四角は行の上にそろえる */
 table.checklist td.ck { vertical-align: top; padding-top: 8px; }
 /* 丸いボタンは一覧より手前に出す */

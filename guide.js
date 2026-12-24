@@ -196,26 +196,36 @@ function initToday() {
         document.getElementById('t-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）`;
     }
 
-    // できた項目は畳んでおき、下のボタンで出し入れする
+    // できた項目は畳んでおき、下のボタンで出し入れする。付けた直後の項目は3秒ゲージを見せてから畳む
+    const LEAVE_MS = 3000;
     let showDone = false;
+    const leaving = new Map(); // 項目 → 印を付けた時刻
     function renderDaily() {
-        const day = gameDay(), done = readDone(day.key);
+        const day = gameDay(), done = readDone(day.key), now = Date.now();
         const items = DAILY.filter((x) => (!x.day || x.day.includes(day.wd)) && (!x.untilNoon || new Date().getHours() < 12) && inSeason(x, day));
         const n = items.filter((x) => done.has(x.id)).length;
-        const shown = showDone ? items : items.filter((x) => !done.has(x.id));
-        const toggle = n ? `<button type="button" class="dtog" aria-expanded="${showDone}">${svgIcon(showDone ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>')}${showDone ? 'できたものを畳む' : `できたもの（${n}）を表示`}</button>` : '';
+        const isLeaving = (id) => !showDone && done.has(id) && leaving.has(id) && now - leaving.get(id) < LEAVE_MS;
+        const shown = showDone ? items : items.filter((x) => !done.has(x.id) || isLeaving(x.id));
+        const folded = n - shown.filter((x) => done.has(x.id)).length;
+        const toggle = (showDone ? n : folded) ? `<button type="button" class="dtog" aria-expanded="${showDone}">${svgIcon(showDone ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>')}${showDone ? 'できたものを畳む' : `できたもの（${folded}）を表示`}</button>` : '';
+        // 出し直してもゲージが途中から続くように、経過時間だけ動きを先に進める
+        const gauge = (id) => isLeaving(id) ? `<span class="gauge" style="animation-delay:-${now - leaving.get(id)}ms"></span>` : '';
         dailyEl.innerHTML = `<h2>${svgIcon(SEC_ICON.daily[1])}毎日やること<small>${n === items.length ? '全部できた' : `${n} / ${items.length}`}</small></h2>
-<div class="daily">${Object.keys(DAILY_GROUPS).filter((g) => shown.some((x) => x.g === g)).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + shown.filter((x) => x.g === g).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${done.has(x.id)}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><span class="ck">${svgIcon(CHECK_PATH)}</span></button>`).join('')).join('')}${toggle}</div>
+<div class="daily">${Object.keys(DAILY_GROUPS).filter((g) => shown.some((x) => x.g === g)).map((g) => `<p class="dg">${DAILY_GROUPS[g]}</p>` + shown.filter((x) => x.g === g).map((x) => `<div class="di${done.has(x.id) ? ' on' : ''}">${svgIcon(x.p)}<span class="dl">${x.t}<small>${x.s}</small></span><button type="button" class="ck" data-id="${x.id}" role="checkbox" aria-checked="${done.has(x.id)}" aria-label="${x.t}"><i>${svgIcon(CHECK_PATH)}</i></button>${gauge(x.id)}</div>`).join('')).join('')}${toggle}</div>
 <a class="more" href="#daily">やり方とコツ</a>`;
     }
     dailyEl.addEventListener('click', (e) => {
         if (e.target.closest('.dtog')) { showDone = !showDone; renderDaily(); return; }
         const b = e.target.closest('button[data-id]');
         if (!b) return;
-        const day = gameDay(), n = markName(day.key, b.dataset.id), on = !M.owned.has(n);
+        const id = b.dataset.id, day = gameDay(), n = markName(day.key, id), on = !M.owned.has(n);
         if (on) M.owned.add(n); else M.owned.delete(n);
         M.saveOwned();
         push(n, on);
+        if (on) {
+            leaving.set(id, Date.now());
+            setTimeout(() => { if (leaving.has(id) && Date.now() - leaving.get(id) >= LEAVE_MS) { leaving.delete(id); renderDaily(); } }, LEAVE_MS);
+        } else leaving.delete(id);
         renderDaily();
     });
     document.addEventListener('acg-marks', () => renderDaily());
