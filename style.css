@@ -313,6 +313,13 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .cbar .controls select, .cbar .controls .sbox { margin: 0; }
 .cbar .controls select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .cbar .controls .sbox { flex: 1 1 12em; min-width: 10em; width: auto; }
+.usepair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px 8px; border: 2px dashed var(--line); border-radius: 22px; }
+.usepair .ulab { flex: 0 0 100%; font-size: .85em; font-weight: 700; color: var(--sub); padding-left: 8px; }
+.usepair > select { flex: 1 1 9em; }
+.usepair .ustep { display: flex; align-items: center; gap: 6px; flex: 1 1 13em; min-width: 0; }
+.usepair .ustep select { flex: 1; }
+.usepair .uarw { font-size: 1.5em; line-height: 1; color: var(--sub); }
+.controls select:disabled { opacity: .45; cursor: default; }
 .cbar .count { margin: 0 0 0 auto; }
 .seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
 .seg button { font: inherit; padding: 3px 10px; border: 0; background: var(--card); color: var(--main); cursor: pointer; }
