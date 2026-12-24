@@ -109,13 +109,27 @@
     const KEY = 'animalCrossingGuide.view';
     // zsort: 図鑑のページの並べ順（月ごとの sort とは別）
     const view = { sort: 'price-desc', zsort: 'no', min: 0, kind: 'all', when: 'all', mark: 'all', monthNow: false, q: '' };
+    // 並べ順は閉じても残す。絞り込みは、閉じるまでの間だけ残す（ほかのページへ移って戻ったときに使う）
+    const FKEY = 'animalCrossingGuide.viewFilter';
+    const FILTER_DEF = { min: 0, kind: 'all', when: 'all', mark: 'all', monthNow: false };
     try {
         const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-        if (saved.onlyNow && !saved.when) saved.when = 'month'; // v2.31 までは「今月取れるものだけ」のチェック
-        delete saved.onlyNow;
-        Object.assign(view, saved, { q: '' });
+        if (saved.sort) view.sort = saved.sort;
+        if (saved.zsort) view.zsort = saved.zsort;
+        Object.assign(view, JSON.parse(sessionStorage.getItem(FKEY) || '{}'));
     } catch (_) {}
-    const saveView = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
+    const saveView = () => {
+        try {
+            localStorage.setItem(KEY, JSON.stringify({ sort: view.sort, zsort: view.zsort }));
+            sessionStorage.setItem(FKEY, JSON.stringify(Object.fromEntries(Object.keys(FILTER_DEF).map((k) => [k, view[k]]))));
+        } catch (_) {}
+    };
+    // 絞り込みを使っている欄に印（class="on"）を付ける
+    const markOn = (root) => root.querySelectorAll('[data-v]').forEach((el) => {
+        const k = el.dataset.v;
+        if (!(k in FILTER_DEF)) return;
+        (el.type === 'checkbox' ? el.closest('label') : el).classList.toggle('on', String(view[k]) !== String(FILTER_DEF[k]));
+    });
 
     // full: 図鑑の項目も出す。nowBox: 「今の時間に取れるものだけ」のチェックを出す（月ごとで今月を開いているとき）
     function controls(full, nowBox) {
@@ -137,9 +151,11 @@
             el.addEventListener(k === 'q' ? 'input' : 'change', () => {
                 view[k] = el.type === 'checkbox' ? el.checked : (k === 'min' ? +el.value : el.value);
                 saveView();
+                markOn(root);
                 rerender(k === 'q');
             });
         });
+        markOn(root);
     }
 
     // 見つからないときの、絞り込みを解除するボタン（探す文字は残す）
@@ -250,6 +266,7 @@
         onClear(rowsEl, () => {
             Object.assign(view, { min: 0, kind: 'all', when: 'all', mark: 'all' }); saveView();
             root.querySelectorAll('select[data-v]').forEach((el) => { el.value = String(view[el.dataset.v]); });
+            markOn(root);
             render();
         });
         everyHour(render);

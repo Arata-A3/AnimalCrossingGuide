@@ -162,14 +162,13 @@
     try {
         const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
         if (!saved.tab && saved.list) saved.tab = OLD_LIST[saved.list] || saved.list; // v2.8 までの保存
-        Object.assign(view, saved, { q: '' });
+        // 探す文字と、手に入れ方・スタイル・テーマの絞り込みは、閉じたら残さない
+        Object.assign(view, saved, { q: '', cat: 'all', sty: 'all', thm: 'all' });
     } catch (_) {}
     if (!TABS[view.tab]) view.tab = 'furn-all';
     delete view.list; delete view.kind;
-    if (view.cat !== 'all' && !TABS[view.tab].cats.includes(view.cat)) view.cat = 'all';
-    ['sty', 'thm'].forEach((k) => { if (view[k] !== 'all' && !TABS[view.tab].tags[k].includes(view[k])) view[k] = 'all'; });
     let shown = PAGE;
-    const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '' }))); } catch (_) {} };
+    const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '', cat: 'all', sty: 'all', thm: 'all' }))); } catch (_) {} };
 
     const opt = (v, cur, t) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
     const cur = () => ITEMS[view.tab];
@@ -209,7 +208,7 @@
         const list = root.querySelector('.clist');
         return { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
     };
-    const saveMem = () => { mem[view.tab] = snap(); try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
+    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
     addEventListener('pagehide', saveMem);
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
@@ -223,7 +222,7 @@
             return;
         }
         const k = b.dataset.go;
-        mem[k] = { q: view.q, cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
+        mem[k] = { q: view.q, shown: PAGE, y: null };
         view.lastIn = Object.assign({}, view.lastIn, { [TABS[k].group.key]: k });
         goTab(k);
     });
@@ -248,10 +247,10 @@
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
-      <div class="seg" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
+      <div class="seg${view.show !== 'all' ? ' on' : ''}" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
-      ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}">${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
-      ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}">${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
+      ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${view.cat !== 'all' ? ' class="on"' : ''}>${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
+      ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${view[k] !== 'all' ? ' class="on"' : ''}>${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
       <span class="count" id="c-count"></span>
     </div>
     ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
@@ -262,9 +261,11 @@
         // 種類を切り替えるとき、今の種類の探す文字・絞り込み・見ていた位置を覚えておき、戻ってきたら元に戻す
         const pick = (k) => {
             mem[view.tab] = snap();
-            const m = mem[k] || { q: '', cat: 'all', sty: 'all', thm: 'all', shown: PAGE, y: null };
+            // 探す文字はどの種類でも共通。絞り込みは「すべて」に戻す。位置は、探す文字が前と同じときだけ戻す
+            const old = mem[k];
+            const m = old && old.q === view.q ? old : { shown: PAGE, y: null };
             const y0 = scrollY;
-            shown = m.shown; view.tab = k; view.cat = m.cat; view.sty = m.sty; view.thm = m.thm; view.q = m.q; saveView(); renderShell();
+            shown = m.shown || PAGE; view.tab = k; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; saveView(); renderShell();
             // PC: 前に見ていた位置があればそこへ戻す。メニューが止まっているときは止まったままの範囲で動かし、
             // 初めて開く種類はメニューが止まる前ならページを動かさない（押したボタンの位置をなるべく変えない）
             if (WIDE.matches) { const t = sideStuckY(); jump(m.y == null ? (y0 < t ? y0 : t) : y0 < t ? m.y : Math.max(t, m.y)); }
@@ -281,11 +282,15 @@
         root.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
             view.show = b.dataset.show; saveView();
             root.querySelectorAll('[data-show]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+            b.parentNode.classList.toggle('on', view.show !== 'all');
             shown = PAGE; renderRows(); toList();
         }));
         root.querySelectorAll('[data-v]').forEach((el) => {
             const k = el.dataset.v;
-            el.addEventListener(k === 'q' ? 'input' : 'change', () => { view[k] = el.value; shown = PAGE; saveView(); renderRows(); toList(); });
+            el.addEventListener(k === 'q' ? 'input' : 'change', () => {
+                view[k] = el.value; if (k !== 'q') el.classList.toggle('on', el.value !== 'all');
+                shown = PAGE; saveView(); renderRows(); toList();
+            });
         });
         goTab = pick;
         // ピンの一覧: 表示中の品にまとめて印を付ける・持っている品のピンを外す
@@ -472,6 +477,7 @@
         const T = TABS[view.tab];
         const list = q && !T.group.pin ? elsewhere(q) : [];
         el.hidden = !list.length;
+        el.classList.toggle('row', entries.length > 0);
         if (!list.length) { el.innerHTML = ''; return; }
         const name = (x) => (x.t.all ? `${x.t.group.label}の${x.t.label}` : x.t.group.tabs.length > 1 ? `${x.t.group.label}・${x.t.label}` : x.t.label);
         el.innerHTML = `<p>${entries.length ? 'ほかの一覧にもあります' : 'ほかの一覧で見つかりました'}</p><div class="chips">${list.map((x) =>
@@ -551,7 +557,13 @@
 
     // ほかのページから戻ったときは、前に見ていた位置へ戻す
     const back = mem[view.tab];
-    if (back) { shown = back.shown || PAGE; view.q = back.q || ''; }
+    // 同じ間に開き直したとき（ほかのページから戻ったとき）は、探す文字と絞り込みも戻す
+    if (back) {
+        shown = back.shown || PAGE; view.q = back.q || '';
+        const T = TABS[view.tab];
+        if (T.cats.includes(back.cat)) view.cat = back.cat;
+        ['sty', 'thm'].forEach((k) => { if (T.tags[k].includes(back[k])) view[k] = back[k]; });
+    } else if (mem._q) view.q = mem._q;
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     renderShell();
     if (back && back.y != null) jump(WIDE.matches ? back.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + back.y));
