@@ -285,8 +285,8 @@
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
-      ${canSort() ? `<select data-v="mat" aria-label="材料"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '材料: すべて')}${co.lv.map((j) => opt(String(j), view.mat, `材料: ${MAT[j]}`)).join('')}</select>` : ''}
-      ${canSort() ? `<select data-v="use" aria-label="多く使う材料の順に並べる"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${co.uses.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</select>` : ''}
+      ${canSort() ? `<select data-v="mat" aria-label="材料の集めやすさ"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '集めやすさ: すべて')}${co.lv.map((j) => opt(String(j), view.mat, `集めやすさ: ${MAT[j]}`)).join('')}</select>` : ''}
+      ${canSort() ? `<select data-v="use" aria-label="多く使う材料の順に並べる"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${[...USE_GROUPS.map(([g]) => g), '家具・道具'].map((g) => { const cs = co.uses.filter((c) => useGroup(c) === g); return cs.length ? `<optgroup label="${g}">${cs.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}
       ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
@@ -523,7 +523,19 @@
     }
     // 並べ順・材料の欄は、DIYレシピ・さくの一覧と、手に入れ方を「料理」「DIY」に絞っているときだけ出す
     const canSort = () => TABS[view.tab].group.key === 'recipe' || view.tab === 'fence' || ['料理', 'DIY'].includes(fOf('cat'));
-    // 「材料」「使う材料」の選択肢は、今の一覧にある品から作る（使う品の多い材料から。ベルは除く）
+    // 「集めやすさ」「使う材料」の選択肢は、今の一覧にある品から作る（使う品の多い材料から。ベルは除く）
+    // 「使う材料」の選択肢をまとめる種類（上から順に当てはめ、どれにも当たらなければ家具・道具）
+    const USE_GROUPS = [
+        ['木材・石・鉱石', /もくざい|^いし$|こうせき$|^ねんど$|^バンブー$|^きのえだ$|^ざっそう$|^ハチのす$/],
+        ['ほしのかけら', /ほしのかけら$|ざのかけら$/],
+        ['フルーツ・野菜', /^(リンゴ|ナシ|オレンジ|モモ|さくらんぼ|ヤシのみ|たけのこ|トマト|ニンジン|ジャガイモ|コムギ|サトウキビ|カブ)$|カボチャ$|^(こむぎこ|さとう|ぜんりゅうふん|こくとう|トマトピューレ)$/],
+        ['花', /(コスモス|キク|バラ|チューリップ|アネモネ|ヒヤシンス|パンジー|ユリ)$/],
+        ['キノコ', /キノコ$/],
+        ['海・川・離島', /(ガイ|サンドダラー|サンゴ|しんじゅ|アサリ|ワカメ|ヒカリゴケ)$|^(コイ|イカ|アジ|アンチョビ|イシダイ|カジキ|カレイ|サケ|クルマエビ|ホタテ|アマエビ|スズキ|タイ|ヒラメ|ツル)$/],
+        ['季節・イベント', /たまご$|オーナメント$|^(どんぐり|もみじのはっぱ|はるのわかたけ|さくらのはなびら|まつぼっくり|なつのかいがら|アメ)$|^ゆきの|はね$/],
+        ['釣れるゴミ', /^(あきカン|ながぐつ|タイヤ)$/],
+    ];
+    const useGroup = (k) => (USE_GROUPS.find(([, r]) => r.test(k)) || ['家具・道具'])[0];
     const craftOpts = () => {
         const lv = new Set(), n = new Map();
         cur().forEach((it) => { if (it.cook && fOk(it, TABS[view.tab])) { lv.add(it.cook.lv); it.cook.use.forEach((_, k) => { if (!/ベル$/.test(k)) n.set(k, (n.get(k) || 0) + 1); }); } });
