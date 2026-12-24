@@ -321,6 +321,15 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .usepair .uarw { font-size: 1.5em; line-height: 1; color: var(--sub); }
 .controls select:disabled { opacity: .45; cursor: default; }
 .cbar .count { margin: 0 0 0 auto; }
+/* スマホ・タブレット: 絞り込みの欄は「絞り込み」ボタンで開く */
+.cfilt { display: inline-flex; align-items: center; gap: 6px; height: 42px; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--line); border-radius: 99px;
+  background: var(--card); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cfilt::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.cbar.open .cfilt::after { transform: translateY(2px) rotate(-135deg); }
+.cfilt.on { border-color: var(--main); background: var(--main-soft); color: var(--main); }
+.cfilt b:not(:empty) { min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--main); color: var(--card); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.cmore { display: none; order: 3; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cbar.open .cmore { display: flex; }
 .seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
 .seg button { font: inherit; padding: 3px 10px; border: 0; background: var(--card); color: var(--main); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--main); }
@@ -367,6 +376,8 @@ table.checklist td.name small.cook b.dn { color: var(--ng); }
   .cside .cbar .controls .sbox { width: 100%; flex: none; }
   .clist > .sbox { display: flex; width: min(100%, 30em); margin: 0 0 10px; }
   .cside .cbar .count { margin: 0; }
+  .cside .cfilt { display: none; }
+  .cside .cmore { display: contents; }
   .check > h1 { display: none; }
   .cside .cfold { margin-top: 14px; display: grid; gap: 8px; }
   .cside .cfold .fold { margin: 0; padding: 8px 10px; font-size: .88em; box-shadow: none; }

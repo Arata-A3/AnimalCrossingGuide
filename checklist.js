@@ -243,6 +243,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
     let goTab = null;
+    let filtOpen = false; // スマホで絞り込みの欄を開いているか
     // 見つからないときの案内: 絞り込みを解除する・ほかの一覧で同じ文字をさがす
     root.addEventListener('click', (e) => {
         const b = e.target.closest('[data-clear],[data-go]');
@@ -280,18 +281,21 @@
   <div class="cside">
   <div class="listgrp" role="group" aria-label="大きな分類">${GROUPS.map((g) =>
             `<button type="button" data-grp="${g.key}" aria-pressed="${g === G}" style="--h:${GRP_HUE[g.key]}">${grpInner(g.key, g.label.replace('ファッション', 'ファッション<wbr>'))}</button>`).join('')}</div>
-  <div class="cbar" id="c-bar-wrap">
+  <div class="cbar${filtOpen ? ' open' : ''}" id="c-bar-wrap">
   ${G.tabs.length > 1 ? `<div class="listsub" role="group" aria-label="種類を選ぶ">${G.tabs.map((t) =>
             `<button type="button" data-tab="${t.key}" aria-pressed="${t === T}">${t.label}<small>${ITEMS[t.key].length.toLocaleString()}</small></button>`).join('')}</div>` : ''}
     <div class="progress"><div class="bar"><span id="c-bar"></span></div><p id="c-prog"></p></div>
     <div class="controls">
       <div class="seg${view.show !== 'all' ? ' on' : ''}" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
+      <button type="button" class="cfilt" aria-expanded="${filtOpen}" aria-controls="c-more">絞り込み<b id="c-fn"></b></button>
+      <div class="cmore" id="c-more">
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
       ${canSort() ? `<select data-v="mat" aria-label="材料の集めやすさ"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '集めやすさ: すべて')}${co.lv.map((j) => opt(String(j), view.mat, `集めやすさ: ${MAT[j]}`)).join('')}</select>` : ''}
       ${canSort() ? `<div class="usepair" role="group" aria-label="使う材料"><span class="ulab">使う材料</span><select data-ug aria-label="材料の種類"${view.ug !== 'all' ? ' class="on"' : ''}>${opt('all', view.ug, '種類: すべて')}${ugs.map((g) => opt(g, view.ug, g)).join('')}</select><span class="ustep"><span class="uarw" aria-hidden="true">›</span><select data-v="use" aria-label="材料。多く使う順に並ぶ"${view.ug === 'all' ? ' disabled' : ''}${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '材料: すべて')}${view.ug === 'all' ? '' : co.uses.filter((c) => useGroup(c) === view.ug).map((c) => opt(c, view.use, c)).join('')}</select></span></div>` : ''}
       ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
+      </div>
       <span class="count" id="c-count"></span>
     </div>
     ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
@@ -335,6 +339,11 @@
                 if (k === 'cat' && (canSort() || root.querySelector('[data-sort]'))) renderShell(); else renderRows();
                 toList();
             });
+        });
+        // スマホ: 絞り込みの欄は「絞り込み」ボタンで開け閉めする
+        root.querySelector('.cfilt').addEventListener('click', (e) => {
+            filtOpen = !filtOpen; e.currentTarget.setAttribute('aria-expanded', filtOpen);
+            root.querySelector('.cbar').classList.toggle('open', filtOpen);
         });
         const ug = root.querySelector('[data-ug]');
         if (ug) ug.addEventListener('change', () => { view.ug = ug.value; view.use = 'all'; shown = PAGE; renderShell(); toList(); const u = root.querySelector('[data-v="use"]'); if (u) u.focus({ preventScroll: true }); });
@@ -435,7 +444,7 @@
         if (WIDE.matches) side.appendChild(fold); else root.before(fold);
         // PC は検索窓を右の一覧の上に置き、左の欄を動かさずに探せるようにする
         const sb = root.querySelector('.sbox'), list = root.querySelector('.clist'), seg = root.querySelector('.cbar .controls .seg');
-        if (sb && list && seg) { if (WIDE.matches) list.prepend(sb); else seg.after(sb); }
+        if (sb && list && seg) { if (WIDE.matches) list.prepend(sb); else root.querySelector('.cmore').prepend(sb); }
         side.style.top = side.style.maxHeight = '';
         if (WIDE.matches) {
             const top = root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(side).marginTop);
@@ -562,7 +571,16 @@
         el.innerHTML = `<p>${entries.length ? 'ほかの一覧にもあります' : 'ほかの一覧で見つかりました'}</p><div class="chips">${list.map((x) =>
             `<button type="button" data-go="${x.t.key}">${esc(name(x))}<small>${x.n.toLocaleString()}</small></button>`).join('')}</div>`;
     }
+    // 「絞り込み」ボタンに、使っている絞り込みの数を出す
+    function renderFiltN() {
+        const n = [view.q.trim() !== '', ...['cat', 'sty', 'thm'].map((k) => fOf(k) !== 'all'), canSort() && view.mat !== 'all', canSort() && view.ug !== 'all', sortOn() && view.sort !== 'game'].filter(Boolean).length;
+        const b = root.querySelector('.cfilt');
+        if (!b) return;
+        b.classList.toggle('on', n > 0);
+        b.querySelector('#c-fn').textContent = n ? String(n) : '';
+    }
     function renderRows() {
+        renderFiltN();
         const q = searchKey(view.q.trim());
         if (TABS[view.tab].group.pin) refreshPin();
         entries = [];
