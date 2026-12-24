@@ -609,11 +609,11 @@ table.checklist td.ck { vertical-align: top; padding-top: 8px; }
   .listgrp:not(.kinds) .gp { position: absolute; right: 12px; bottom: 5px; font-size: .82em; line-height: 1.4; }
   .listgrp:not(.kinds) .gl { word-break: keep-all; overflow-wrap: anywhere; }
   /* 絞り込み: 2列にそろえ、選ぶ欄を広げる */
-  .controls:not(.cbar .controls) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px; }
-  .controls:not(.cbar .controls) label { display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
-  .controls:not(.cbar .controls) label select, .controls:not(.cbar .controls) label .sbox { flex: 1; min-width: 0; width: auto; margin: 0; }
-  .controls:not(.cbar .controls) label.chk { grid-column: 1 / -1; }
-  .controls:not(.cbar .controls) label:has(.sbox) { grid-column: 1 / -1; }
+  /* 絞り込み: 1行に1つずつ。左に名前、右に選ぶ欄を並べ、いちばん長い選択肢も切れないようにする */
+  .controls:not(.cbar .controls) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; padding: 10px 12px; }
+  .controls:not(.cbar .controls) label { display: contents; white-space: nowrap; }
+  .controls:not(.cbar .controls) label select, .controls:not(.cbar .controls) label .sbox { min-width: 0; width: 100%; margin: 0; }
+  .controls:not(.cbar .controls) label.chk { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; }
   /* 生き物のカードを包む枠は余白を詰める */
   .card:has(> table.life) { padding: 8px; }
 }
