@@ -204,11 +204,13 @@
     const MEM_KEY = 'animalCrossingGuide.checkMem';
     let mem = {};
     try { mem = JSON.parse(sessionStorage.getItem(MEM_KEY) || '{}') || {}; } catch (_) {}
+    // 位置を戻してよいか見分けるための、探す文字と絞り込みの組
+    const memKey = () => JSON.stringify([view.q, view.cat, view.sty, view.thm]);
     const snap = () => {
         const list = root.querySelector('.clist');
-        return { q: view.q, cat: view.cat, sty: view.sty, thm: view.thm, shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
+        return { k: memKey(), shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
     };
-    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
+    const saveMem = () => { mem[view.tab] = snap(); mem._q = view.q; mem._f = { cat: view.cat, sty: view.sty, thm: view.thm }; try { sessionStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (_) {} };
     addEventListener('pagehide', saveMem);
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveMem(); });
 
@@ -222,7 +224,7 @@
             return;
         }
         const k = b.dataset.go;
-        mem[k] = { q: view.q, shown: PAGE, y: null };
+        mem[k] = { k: memKey(), shown: PAGE, y: null };
         view.lastIn = Object.assign({}, view.lastIn, { [TABS[k].group.key]: k });
         goTab(k);
     });
@@ -249,8 +251,8 @@
     <div class="controls">
       <div class="seg${view.show !== 'all' ? ' on' : ''}" role="group" aria-label="表示">${seg('all', view.show, 'すべて')}${seg('no', view.show, 'まだ')}${seg('yes', view.show, '持っている')}${canUnk ? seg('unk', view.show, '色不明') : ''}</div>
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
-      ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${view.cat !== 'all' ? ' class="on"' : ''}>${opt('all', view.cat, `${word}: すべて`)}${T.cats.map((c) => opt(c, view.cat, c)).join('')}</select>` : ''}
-      ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${view[k] !== 'all' ? ' class="on"' : ''}>${opt('all', view[k], `${w}: すべて`)}${vs.map((c) => opt(c, view[k], c)).join('')}</select>` : ''; }).join('')}
+      ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
+      ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
       <span class="count" id="c-count"></span>
     </div>
     ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
@@ -261,11 +263,11 @@
         // 種類を切り替えるとき、今の種類の探す文字・絞り込み・見ていた位置を覚えておき、戻ってきたら元に戻す
         const pick = (k) => {
             mem[view.tab] = snap();
-            // 探す文字はどの種類でも共通。絞り込みは「すべて」に戻す。位置は、探す文字が前と同じときだけ戻す
+            // 探す文字と絞り込みはどの種類でも共通。位置は、探す文字と絞り込みが前と同じときだけ戻す
             const old = mem[k];
-            const m = old && old.q === view.q ? old : { shown: PAGE, y: null };
+            const m = old && old.k === memKey() ? old : { shown: PAGE, y: null };
             const y0 = scrollY;
-            shown = m.shown || PAGE; view.tab = k; view.cat = 'all'; view.sty = 'all'; view.thm = 'all'; saveView(); renderShell();
+            shown = m.shown || PAGE; view.tab = k; saveView(); renderShell();
             // PC: 前に見ていた位置があればそこへ戻す。メニューが止まっているときは止まったままの範囲で動かし、
             // 初めて開く種類はメニューが止まる前ならページを動かさない（押したボタンの位置をなるべく変えない）
             if (WIDE.matches) { const t = sideStuckY(); jump(m.y == null ? (y0 < t ? y0 : t) : y0 < t ? m.y : Math.max(t, m.y)); }
@@ -455,6 +457,10 @@
     const searchKey = (s) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
     const FOLDED = new WeakMap();
     const folded = (it) => { let f = FOLDED.get(it); if (!f) FOLDED.set(it, f = [it.name, ...it.vars].map(searchKey)); return f; };
+    // 絞り込みの値は種類をまたいで覚えておき、その種類に無い値のときは「すべて」として扱う
+    const fOf = (k, t = TABS[view.tab]) => (view[k] !== 'all' && (k === 'cat' ? t.cats : t.tags[k]).includes(view[k]) ? view[k] : 'all');
+    const fOk = (it, t) => { const c = fOf('cat', t), y = fOf('sty', t), h = fOf('thm', t);
+        return (c === 'all' || it.catLabels.includes(c)) && (y === 'all' || it.sty.includes(y)) && (h === 'all' || it.thm.includes(h)); };
     const showOk = (it) => view.show === 'all' || (view.show === 'unk' ? hasUnk(it) : (view.show === 'yes') === hasAll(it));
     const qOk = (it, q) => !q || folded(it).some((v) => v.includes(q));
     // 探す文字に合う品がある、ほかの一覧（「ぜんぶ」がある分類は「ぜんぶ」へ案内する）
@@ -466,7 +472,7 @@
             if (same && T.all) return;
             const targets = g.all ? [g.tabs[0]] : g.tabs.filter((t) => t !== T);
             targets.forEach((t) => {
-                const n = ITEMS[t.key].filter((it) => showOk(it) && qOk(it, q)).length;
+                const n = ITEMS[t.key].filter((it) => fOk(it, t) && showOk(it) && qOk(it, q)).length;
                 if (n && !(same && n <= here)) out.push({ t, n, same });
             });
         });
@@ -488,16 +494,14 @@
         if (TABS[view.tab].group.pin) refreshPin();
         entries = [];
         cur().forEach((it, i) => {
-            if ((view.cat === 'all' || it.catLabels.includes(view.cat)) &&
-                (view.sty === 'all' || it.sty.includes(view.sty)) && (view.thm === 'all' || it.thm.includes(view.thm)) &&
-                showOk(it) && qOk(it, q)) entries.push(i);
+            if (fOk(it, TABS[view.tab]) && showOk(it) && qOk(it, q)) entries.push(i);
         });
         renderHint(q);
         root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');
         rendered = 0;
         const none = TABS[view.tab].group.pin && !cur().length ? 'ピンした品はありません。ほかの分類の一覧で、行の右のピンのボタンを押すと、ここに集まります。' : 'この条件に合うものはありません。';
-        const filtered = view.show !== 'all' || view.cat !== 'all' || view.sty !== 'all' || view.thm !== 'all';
+        const filtered = view.show !== 'all' || ['cat', 'sty', 'thm'].some((k) => fOf(k) !== 'all');
         const clear = filtered && cur().length ? `<button type="button" class="eclr" data-clear>絞り込みを解除する</button>` : '';
         tbody.innerHTML = entries.length ? '' : `<tr><td colspan="3" class="empty">${none}${clear}</td></tr>`;
         root.querySelector('#c-more').hidden = true;
@@ -558,15 +562,12 @@
     // ほかのページから戻ったときは、前に見ていた位置へ戻す
     const back = mem[view.tab];
     // 同じ間に開き直したとき（ほかのページから戻ったとき）は、探す文字と絞り込みも戻す
-    if (back) {
-        shown = back.shown || PAGE; view.q = back.q || '';
-        const T = TABS[view.tab];
-        if (T.cats.includes(back.cat)) view.cat = back.cat;
-        ['sty', 'thm'].forEach((k) => { if (T.tags[k].includes(back[k])) view[k] = back[k]; });
-    } else if (mem._q) view.q = mem._q;
+    view.q = mem._q || '';
+    Object.assign(view, mem._f || {});
+    if (back && back.k === memKey()) shown = back.shown || PAGE;
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     renderShell();
-    if (back && back.y != null) jump(WIDE.matches ? back.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + back.y));
+    if (back && back.k === memKey() && back.y != null) jump(WIDE.matches ? back.y : Math.max(0, root.querySelector('.clist').getBoundingClientRect().top + scrollY + back.y));
     sync.init();
     migrated.forEach((n) => sync.push(n, true));
 })();
