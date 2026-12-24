@@ -192,7 +192,7 @@ def furn_src(x):
         elif a == 'NookLink': out.append('NookLink（Nintendo Switch Online アプリ）で注文')
         elif a == 'Birthday': out.append('自分の誕生日にもらう')
         elif a == 'Brewster': out.append(BREW.format(notes.split(' on ')[1].split(' ')[0]))
-        elif a == 'Blathers': out.append('国際博物館の日（5月）のスタンプラリー')
+        elif a == 'Blathers': out.append('国際ミュージアムデー（5月）のスタンプラリー')
         elif a == 'Starting items': out.append('はじめから持っている')
         elif a == 'All villagers': out.append('ハロウィン（10月31日）に住民とアメを交換')
         elif a == 'Jingle': out.append('クリスマスイブ（12月24日）、ジングルの頼みを聞く')
@@ -201,7 +201,7 @@ def furn_src(x):
         elif a == 'Luna': out.append('ゆめみから手紙で届く')
         elif a == 'Group Stretching': out.append('ラジオ体操に10日参加すると届く')
         elif a == 'Zipper': out.append('イースター（4月）、ぴょんたろうにタマゴを全種類渡す')
-        elif a == 'Rover': out.append('メーデー（5月）の迷路のごほうび')
+        elif a == 'Rover': out.append('メーデーツアー（5月）の迷路のごほうび')
         elif a.startswith('Donating all'):
             out.append({'bugs': '博物館に虫を全部寄贈する', 'fish': '博物館にサカナを全部寄贈する', 'art': '博物館に美術品を全部寄贈する',
                         'fossils': '博物館に化石を全部寄贈する', 'sea': '博物館に海の幸を全部寄贈する'}[a.split()[2]])
@@ -444,7 +444,7 @@ def tool_src(x):
         elif a == 'Isabelle': out.append('12月31日、しずえからもらう')
         elif a == 'Tom Nook': out.append('カウントダウン（12月31日）、たぬきちからもらう')
         elif a == 'Brewster': out.append('喫茶店でテイクアウトする')
-        elif a == 'May Day Tour': out.append('メーデー（5月）の迷路のごほうび')
+        elif a == 'May Day Tour': out.append('メーデーツアー（5月）の迷路のごほうび')
         elif a == 'Group Stretching': out.append(f'ラジオ体操に{notes.split(" on ")[1].split(" ")[0]}日参加すると届く')
         else: out.append(furn_src(dict(x, source=[a]))[1])
     cat = tags(s, ['shop', 'diy', 'raffle', 'other'], lambda a: 'shop' if a == "Nook's Cranny" else 'diy' if a == 'Crafting'
