@@ -16,6 +16,41 @@
     addEventListener('scroll', showTop, { passive: true });
     showTop();
   }
+  // 明るさ: 端末に合わせる・ライト・ダーク（ページの下に切り替えを出す。描く前に当てるのは各ページの head）
+  var THEME_KEY = 'animalCrossingGuide.appearance';
+  var meta = document.querySelector('meta[name="theme-color"]');
+  var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(t) {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || meta.content;
+    if (themeBox) themeBox.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === (t || 'auto'))); });
+  }
+  var saved = '';
+  try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
+  var foot = document.querySelector('footer');
+  var themeBox = null;
+  if (foot) {
+    themeBox = document.createElement('div');
+    themeBox.className = 'theme';
+    themeBox.setAttribute('role', 'group');
+    themeBox.setAttribute('aria-label', '明るさ');
+    themeBox.innerHTML = '<span>明るさ</span>' + [['auto', '端末に合わせる'], ['light', 'ライト'], ['dark', 'ダーク']].map(function (x) {
+      return '<button type="button" data-t="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>';
+    }).join('');
+    themeBox.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-t]');
+      if (!b) return;
+      var t = b.dataset.t === 'auto' ? '' : b.dataset.t;
+      try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (e2) {}
+      applyTheme(t);
+    });
+    foot.insertBefore(themeBox, el && el.parentNode === foot ? el : null);
+  }
+  applyTheme(saved);
+  if (dark && dark.addEventListener) dark.addEventListener('change', function () { var t = ''; try { t = localStorage.getItem(THEME_KEY) || ''; } catch (e) {} applyTheme(t); });
+  // ほかの窓で切り替えたときも合わせる
+  addEventListener('storage', function (e) { if (e.key === THEME_KEY) applyTheme(e.newValue || ''); });
   if (!el || !window.fetch) return;
   var mine = el.textContent.trim().replace(/^v/, '');
   function check() {
