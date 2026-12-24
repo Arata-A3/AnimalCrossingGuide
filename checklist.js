@@ -420,13 +420,16 @@
     // PC: 左のメニューが画面に止まり始めるページの位置
     const sideStuckY = () => root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(root.querySelector('.cside')).marginTop) - parseFloat(getComputedStyle(root.querySelector('.cside')).top);
     const WIDE = matchMedia('(min-width: 1100px)'); // PC の画面: 左にメニュー、右に一覧2列（style.css と同じ幅）
-    // 同期・書き出し・このリストについて: PC は左のメニューの下、スマホは一覧の上
+    // 同期・書き出し・このリストについて: PC は左のメニューの下、スマホは一覧の上。検索窓は PC だけ一覧の上
     // PC はメニューを最初から止まった位置に置き、ページを動かしてもメニューが動かないようにする
     const fold = document.querySelector('.cfold');
     function placeFold() {
         const side = root.querySelector('.cside');
         if (!fold || !side) return;
         if (WIDE.matches) side.appendChild(fold); else root.before(fold);
+        // PC は検索窓を右の一覧の上に置き、左の欄を動かさずに探せるようにする
+        const sb = root.querySelector('.sbox'), list = root.querySelector('.clist'), seg = root.querySelector('.cbar .controls .seg');
+        if (sb && list && seg) { if (WIDE.matches) list.prepend(sb); else seg.after(sb); }
         side.style.top = side.style.maxHeight = '';
         if (WIDE.matches) {
             const top = root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(side).marginTop);

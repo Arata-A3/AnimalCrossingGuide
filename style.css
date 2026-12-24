@@ -70,16 +70,17 @@ footer { margin: 0 auto; padding: 0 max(16px, 3vw) 40px; color: var(--sub); font
 #ver { cursor: pointer; background: none; border: 1px solid var(--line); color: var(--sub); border-radius: 6px; padding: 2px 10px; font: inherit; }
 .totop { position: fixed; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%;
   background: var(--main); color: var(--card); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-.reload { position: fixed; right: 14px; bottom: 66px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
-  background: var(--card); color: var(--main); border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.reload { flex: 0 0 52px; display: grid; place-items: center; padding: 0; cursor: pointer; border-radius: 99px;
+  background: var(--card); color: var(--main); border: 2px solid var(--line); touch-action: manipulation; }
+.reload .icon { width: 22px; height: 22px; }
+.reload:hover { border-color: var(--main); }
 .totop { transition: opacity .2s, visibility .2s; }
 .totop.hide { opacity: 0; visibility: hidden; }
-/* スマホでは右端に寄せて小さくし、行の右の印やピンに重ならないようにする */
+/* スマホでは「いちばん上へ」を右端に寄せて小さくし、行の右の印やピンに重ならないようにする */
 @media (max-width: 520px) {
-  .totop, .reload { right: 4px; width: 36px; height: 36px; }
-  .totop { bottom: 10px; }
-  .reload { bottom: 54px; }
-  .totop .icon, .reload .icon { width: 18px; height: 18px; }
+  .totop { right: 4px; width: 36px; height: 36px; bottom: 10px; }
+  .totop .icon { width: 18px; height: 18px; }
+  .reload { flex-basis: 44px; border-radius: 14px; }
 }
 
 /* ページの切り替え */
@@ -356,6 +357,7 @@ table.checklist td.name small.cook b.dn { color: var(--ng); }
   .cside .seg { display: flex; } .cside .seg button { flex: 1 1 auto; padding: 0 4px; white-space: nowrap; font-size: 13px; }
   .cside .cbar .controls select { margin: 0; width: 100%; min-width: 0; }
   .cside .cbar .controls .sbox { width: 100%; flex: none; }
+  .clist > .sbox { display: flex; width: min(100%, 30em); margin: 0 0 10px; }
   .cside .cbar .count { margin: 0; }
   .check > h1 { display: none; }
   .cside .cfold { margin-top: 14px; display: grid; gap: 8px; }
@@ -600,7 +602,7 @@ h2 { flex-wrap: wrap; row-gap: 4px; }
 /* チェックリスト: 印の四角は行の上にそろえる */
 table.checklist td.ck { vertical-align: top; padding-top: 8px; }
 /* 丸いボタンは一覧より手前に出す */
-.totop, .reload { z-index: 20; }
+.totop { z-index: 20; }
 @media (max-width: 640px) {
   /* 分類のボタン: 割合は数の段の右に寄せ、名前に幅を回す */
   .listgrp:not(.kinds) > * { padding: 5px 8px 5px 10px; gap: 5px; }

@@ -1,4 +1,4 @@
-// 新しい版が出ていたら、ページを新しい版で開き直す。右下に「読み直す」ボタンを出す
+// 新しい版が出ていたら、ページを新しい版で開き直す。上のタブの列の右端に「読み直す」ボタンを出す
 (function () {
   var el = document.getElementById('ver');
   var btn = document.createElement('button');
@@ -8,7 +8,8 @@
   btn.title = 'ページを読み直す';
   btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
   btn.addEventListener('click', function () { location.reload(); });
-  document.body.appendChild(btn);
+  var tabs = document.querySelector('.tabs');
+  (tabs || document.body).appendChild(btn);
   // 「いちばん上へ」は、少し下へ進んでから出す
   var top = document.querySelector('.totop');
   if (top) {
@@ -56,17 +57,21 @@
   function check() {
     fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.version || d.version === mine) return;
-      var key = 'acg-upd-' + location.pathname;
-      if (sessionStorage.getItem(key) === d.version) return;
-      sessionStorage.setItem(key, d.version);
+      // 同じ版で開き直しても古いままなら、くり返さない
+      if (new URLSearchParams(location.search).get('v') === d.version) return;
       location.replace(location.pathname + '?v=' + d.version + location.hash);
     }).catch(function () {});
   }
   check();
-  // しばらく閉じていたページに戻ってきたときも確かめる
+  // 前に開いたままの画面に戻ってきたとき（スマホでアプリを開き直したときなど）も確かめる
+  addEventListener('pageshow', function (e) { if (e.persisted) check(); });
   var hidden = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') hidden = Date.now();
-    else if (hidden && Date.now() - hidden > 10 * 60 * 1000) check();
+    else if (hidden && Date.now() - hidden > 30 * 1000) check();
   });
+  // 電波のない所でも開けるようにする
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 })();
