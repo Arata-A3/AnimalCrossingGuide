@@ -93,22 +93,24 @@
             return { pin, unk, name, cat, note, kind, vars: vs, cols: cols && !recipe ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', ord: l === 'zukan' ? ++ord : 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
-    // 料理の売値・材料・もうけ（cook-data.js）。家具の料理と、料理のレシピの行に付ける
-    const COOK = new Map((window.ACG_COOK || '').trim().split('\n').filter(Boolean).map((line) => {
+    // 料理と DIY の売値・材料・もうけ（cook-data.js・diy-data.js）。料理・DIY で作る品と、レシピの行に付ける
+    const readCraft = (src) => new Map((src || '').trim().split('\n').filter(Boolean).map((line) => {
         const [name, sell, prof, mats, raw, lv] = line.split('|');
         // 元の材料ごとの数（こむぎこはコムギに戻して数える）
         const use = new Map((raw || mats.replace(/（.*?）/g, '')).split('・').map((x) => {
             const m = /^(.*?)([\d.]+)個?$/.exec(x);
             return m ? [m[1], +m[2]] : [x, 1];
         }));
-        return [name, { sell: +sell, prof: prof === '' ? null : +prof, mats, raw, lv: +lv, use }];
+        return [name, { sell: sell === 'None' ? null : +sell, prof: prof === '' ? null : +prof, mats, raw, lv: +lv, use }];
     }));
-    // 「使う材料」の選択肢: 使う料理の多い材料から
-    const USES = (() => { const n = new Map(); COOK.forEach((c) => c.use.forEach((_, k) => n.set(k, (n.get(k) || 0) + 1)));
-        return [...n].sort((a, b) => b[1] - a[1] || coll.compare(a[0], b[0])).map(([k]) => k); })();
+    const COOK = readCraft(window.ACG_COOK);
+    const DIY = readCraft(window.ACG_DIY);
     DATA.furn.concat(DATA.recipe).forEach((it) => { if ((it.cats.includes('cook') || it.kind === 'cook') && COOK.has(it.name)) it.cook = COOK.get(it.name); });
+    Object.entries(DATA).forEach(([l, list]) => list.forEach((it) => {
+        if (!it.cook && DIY.has(it.name) && (l === 'recipe' || l === 'fence' || it.cats.includes('diy'))) it.cook = DIY.get(it.name);
+    }));
     // 材料の手に入れやすさ（いちばん手に入れにくい材料で決める）
-    const MAT = ['いつでも取れる', 'キノコ（秋）', '釣る・潜る', 'カブ（日曜）'];
+    const MAT = ['いつでも取れる', 'キノコ（秋）', '生き物・離島', 'カブ（日曜）', '季節・イベント', 'めずらしい', 'ほかの品・ベル'];
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
@@ -250,6 +252,10 @@
         // 「色不明」の絞り込みは、色不明の印を付けられる品がある種類だけ
         const canUnk = cur().some((it) => it.unk);
         if (!canUnk && view.show === 'unk') view.show = 'all';
+        // 材料の欄の選択肢（今の一覧にない材料を選んでいたら外す）
+        const co = canSort() ? craftOpts() : { lv: [], uses: [] };
+        if (canSort() && view.mat !== 'all' && !co.lv.includes(+view.mat)) view.mat = 'all';
+        if (canSort() && view.use !== 'all' && !co.uses.includes(view.use)) view.use = 'all';
         // 作り直してもメニューのスクロール位置（PC の左のメニュー・スマホの種類のボタンの横）を変えない
         const old = { side: root.querySelector('.cside'), sub: root.querySelector('.listsub') };
         if (fold) fold.remove();
@@ -269,8 +275,8 @@
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
-      ${canSort() ? `<select data-v="mat" aria-label="材料"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '材料: すべて')}${MAT.map((c, j) => opt(String(j), view.mat, `材料: ${c}`)).join('')}</select>` : ''}
-      ${canSort() ? `<select data-v="use" aria-label="使う材料（多く使う順に並べる）"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${USES.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</select>` : ''}
+      ${canSort() ? `<select data-v="mat" aria-label="材料"${view.mat !== 'all' ? ' class="on"' : ''}>${opt('all', view.mat, '材料: すべて')}${co.lv.map((j) => opt(String(j), view.mat, `材料: ${MAT[j]}`)).join('')}</select>` : ''}
+      ${canSort() ? `<select data-v="use" aria-label="使う材料（多く使う順に並べる）"${view.use !== 'all' ? ' class="on"' : ''}>${opt('all', view.use, '使う材料: すべて')}${co.uses.map((c) => opt(c, view.use, `${c}を多く使う順`)).join('')}</select>` : ''}
       ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
@@ -311,8 +317,8 @@
             el.addEventListener(k === 'q' ? 'input' : 'change', () => {
                 view[k] = el.value; if (k !== 'q') el.classList.toggle('on', el.value !== 'all');
                 shown = PAGE; saveView();
-                // 「料理」に絞ったり外したりしたら、並べ順の欄を出し入れする
-                if (k === 'cat' && !!root.querySelector('[data-sort]') !== canSort()) renderShell(); else renderRows();
+                // 手に入れ方を変えたら、並べ順・材料の欄を出し入れし、選択肢を作り直す
+                if (k === 'cat' && (canSort() || root.querySelector('[data-sort]'))) renderShell(); else renderRows();
                 toList();
             });
         });
@@ -502,12 +508,18 @@
         });
         return out.sort((a, b) => b.same - a.same);
     }
-    // 並べ順の欄は、料理のレシピの一覧と、手に入れ方を「料理」に絞っているときだけ出す
-    const canSort = () => view.tab === 'recipe-cook' || fOf('cat') === '料理';
+    // 並べ順・材料の欄は、DIYレシピ・さくの一覧と、手に入れ方を「料理」「DIY」に絞っているときだけ出す
+    const canSort = () => TABS[view.tab].group.key === 'recipe' || view.tab === 'fence' || ['料理', 'DIY'].includes(fOf('cat'));
+    // 「材料」「使う材料」の選択肢は、今の一覧にある品から作る（使う品の多い材料から。ベルは除く）
+    const craftOpts = () => {
+        const lv = new Set(), n = new Map();
+        cur().forEach((it) => { if (it.cook && fOk(it, TABS[view.tab])) { lv.add(it.cook.lv); it.cook.use.forEach((_, k) => { if (!/ベル$/.test(k)) n.set(k, (n.get(k) || 0) + 1); }); } });
+        return { lv: MAT.map((_, j) => j).filter((j) => lv.has(j)), uses: [...n].sort((a, b) => b[1] - a[1] || coll.compare(a[0], b[0])).map(([k]) => k) };
+    };
     const sortOn = () => view.sort === 'profit' && canSort();
     const matOk = (it) => !canSort() || ((view.mat === 'all' || (it.cook && it.cook.lv === +view.mat)) && (view.use === 'all' || (it.cook && it.cook.use.has(view.use))));
     const yen = (n) => `${n.toLocaleString()}ベル`;
-    const cookLine = (c) => `<small class="cook"><span class="tag mat mat-${c.lv}">${MAT[c.lv]}</span>材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? 'カブの値段しだい' : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
+    const cookLine = (c) => `<small class="cook"><span class="tag mat mat-${c.lv}">${MAT[c.lv]}</span>材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${c.sell == null ? '不明' : yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? (c.sell == null ? '不明' : 'カブの値段しだい') : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
     function renderHint(q) {
         const el = root.querySelector('#c-hint');
         const T = TABS[view.tab];
@@ -526,7 +538,7 @@
         cur().forEach((it, i) => {
             if (fOk(it, TABS[view.tab]) && showOk(it) && qOk(it, q) && matOk(it)) entries.push(i);
         });
-        // もうけの多い順: 料理を先に、もうけの分からない料理（カブ）・料理でない品は後ろに元の順で
+        // もうけの多い順: 料理・DIY の品を先に、もうけの分からない品（カブなど）・材料の分からない品は後ろに元の順で
         // 使う材料を選んだときは、その材料を多く使う順（同じ数なら、並べ順の欄に合わせる）
         const useOn = canSort() && view.use !== 'all';
         if (sortOn() || useOn) {
