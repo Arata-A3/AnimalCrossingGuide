@@ -309,6 +309,9 @@ table.checklist td.ck, table.checklist th.ck { width: 2.6em; }
 table.checklist td.name .nm { font-weight: 700; }
 table.checklist td.name .nm .no { display: inline-block; min-width: 2.8em; margin-right: .3em; color: var(--sub); font-variant-numeric: tabular-nums; }
 table.checklist td.name small { display: block; font-size: .78em; color: var(--sub); line-height: 1.4; }
+table.checklist td.name small.cook b { font-weight: 700; }
+table.checklist td.name small.cook b.up { color: var(--ok); }
+table.checklist td.name small.cook b.dn { color: var(--ng); }
 /* スマホ・タブレット: メニューは包みを無くして、絞り込みの段だけ画面の上に残す */
 .cside { display: contents; }
 /* PC: 左にメニュー（固定）、右に一覧を2列 */
@@ -581,3 +584,6 @@ table.checklist td.ck { vertical-align: top; padding-top: 8px; }
   /* 生き物のカードを包む枠は余白を詰める */
   .card:has(> table.life) { padding: 8px; }
 }
+/* 読みもの: 料理のもうけの表 */
+table.cook { width: 100%; margin: 6px 0; }
+table.cook td.price { white-space: nowrap; }

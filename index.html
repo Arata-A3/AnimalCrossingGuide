@@ -8,11 +8,11 @@
 <meta property="og:title" content="あつ森コンプ帳">
 <meta property="og:description" content="あつ森の毎日やること・今いる生き物・図鑑・持ち物を記録して、コンプリートを目指すアプリ。">
 <meta property="og:type" content="website">
-<link rel="icon" href="icon.svg?v=2.90" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.90">
+<link rel="icon" href="icon.svg?v=2.91" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.91">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f8f5a">
-<link rel="stylesheet" href="style.css?v=2.90">
+<link rel="stylesheet" href="style.css?v=2.91">
 </head>
 <body>
 <nav class="tabs" aria-label="ページの切り替え">
@@ -138,6 +138,27 @@
   <div class="card trick">
     <h3>4. 離島で釣る・潜る</h3>
     <p>離島は、自分の島より魚などがまた出てくるまでが短いです。まれに「背びれ魚島」「大型魚島」に当たれば金策向き。冬は<a class="t" href="#g-umisachi">海の幸</a>も高い（センジュナマコ 10,000、タラバガニ 8,000 など）ので、釣りと潜りを両方やると効率が上がります。</p>
+  </div>
+
+  <div class="card trick" id="m-cook">
+    <h3>5. 料理を作って売る（もうけの多い順）</h3>
+    <p>料理の売値から、材料をそのまま売ったときの値段を引いた「もうけ」の上位です。フルーツは自分の島の特産（1個100ベル）として数えています。キッチンがあれば手間は少しですが、1回のもうけは小さめです。</p>
+    <table class="cook">
+      <thead><tr><th>料理（材料）</th><th class="r">売値</th><th class="r">もうけ</th></tr></thead>
+      <tbody>
+        <tr><td class="name">キノコのアヒージョ<small>まるいキノコ1・ひらたいキノコ1・ほそいキノコ1・めずらしいキノコ1</small></td><td class="price">20,040</td><td class="price">+3,340</td></tr>
+        <tr><td class="name">カジキのカルパッチョ<small>カジキ1</small></td><td class="price">12,000</td><td class="price">+2,000</td></tr>
+        <tr><td class="name">フルーツサラダ<small>リンゴ1・オレンジ1・ナシ1・モモ1・さくらんぼ1</small></td><td class="price">1,550</td><td class="price">+1,050</td></tr>
+        <tr><td class="name">イシダイのカルパッチョ<small>イシダイ1</small></td><td class="price">6,000</td><td class="price">+1,000</td></tr>
+        <tr><td class="name">シーフードのアヒージョ<small>クルマエビ1・イカ1・ホタテ1</small></td><td class="price">5,640</td><td class="price">+940</td></tr>
+        <tr><td class="name">たけのこのみずに<small>たけのこ3</small></td><td class="price">1,500</td><td class="price">+750</td></tr>
+        <tr><td class="name">やさいのピクルス<small>ニンジン1・ジャガイモ1・トマト1・オレンジのカボチャ1</small></td><td class="price">2,100</td><td class="price">+700</td></tr>
+        <tr><td class="name">キノコのサラダ<small>まるいキノコ1・ひらたいキノコ1・ほそいキノコ1</small></td><td class="price">1,400</td><td class="price">+700</td></tr>
+        <tr><td class="name">サラダ<small>トマト1・ニンジン1・ジャガイモ1・オレンジのカボチャ1</small></td><td class="price">2,100</td><td class="price">+700</td></tr>
+        <tr><td class="name">ミネストローネ<small>トマト2・ジャガイモ1・ニンジン1</small></td><td class="price">2,100</td><td class="price">+700</td></tr>
+      </tbody>
+    </table>
+    <p class="est">こむぎこ・さとうを使う料理（パン・ケーキなど）は、元のコムギ・サトウキビを売るより安くなり、損になります。サカナはジャスティンに売ると1.5倍になるので、カルパッチョにするより得です。全部の料理の材料ともうけは、チェックリストの「DIYレシピ」→「りょうり」で並べ順を「もうけの多い順」にすると見られます。</p>
   </div>
 
   <h3 style="margin-top:28px">ムダを減らすコツ</h3>
@@ -320,15 +341,15 @@
 </main>
 <footer>
   <span>非公式のファンメイドのページです。ゲームの権利は任天堂に帰属します。</span>
-  <button type="button" id="ver">v2.90</button>
+  <button type="button" id="ver">v2.91</button>
 </footer>
 <a class="totop" href="#top" aria-label="いちばん上へ"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-<script src="version-history.js?v=2.90"></script>
+<script src="version-history.js?v=2.91"></script>
 <script>VersionHistory.attach(document.getElementById('ver'), 'version.json');</script>
-<script src="update.js?v=2.90"></script>
-<script src="data.js?v=2.90"></script>
-<script src="marks.js?v=2.90"></script>
-<script src="lists.js?v=2.90"></script>
-<script src="guide.js?v=2.90"></script>
+<script src="update.js?v=2.91"></script>
+<script src="data.js?v=2.91"></script>
+<script src="marks.js?v=2.91"></script>
+<script src="lists.js?v=2.91"></script>
+<script src="guide.js?v=2.91"></script>
 </body>
 </html>

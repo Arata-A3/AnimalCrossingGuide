@@ -93,6 +93,12 @@
             return { pin, unk, name, cat, note, kind, vars: vs, cols: cols && !recipe ? cols.split(';') : [], sty: no ? [] : tagList(sty, 'sty'), thm: tagList(thm, 'thm'), no, marks, fake: l === 'art' && vs.length > 0, crit: l === 'zukan', ord: l === 'zukan' ? ++ord : 0, cats: cat.split(','), catLabels: cat.split(',').map((c) => CATS[l][c]), sub: {} };
         });
     });
+    // 料理の売値・材料・もうけ（cook-data.js）。家具の料理と、料理のレシピの行に付ける
+    const COOK = new Map((window.ACG_COOK || '').trim().split('\n').filter(Boolean).map((line) => {
+        const [name, sell, prof, mats, raw] = line.split('|');
+        return [name, { sell: +sell, prof: prof === '' ? null : +prof, mats, raw }];
+    }));
+    DATA.furn.concat(DATA.recipe).forEach((it) => { if ((it.cats.includes('cook') || it.kind === 'cook') && COOK.has(it.name)) it.cook = COOK.get(it.name); });
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
@@ -158,7 +164,7 @@
     const migrated = migrate().concat(migrateRecipe(), migrateFake());
 
     const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
-    const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', show: 'all', q: '', lastIn: {} };
+    const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', show: 'all', q: '', sort: 'game', lastIn: {} };
     try {
         const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
         if (!saved.tab && saved.list) saved.tab = OLD_LIST[saved.list] || saved.list; // v2.8 までの保存
@@ -205,7 +211,7 @@
     let mem = {};
     try { mem = JSON.parse(sessionStorage.getItem(MEM_KEY) || '{}') || {}; } catch (_) {}
     // 位置を戻してよいか見分けるための、探す文字と絞り込みの組
-    const memKey = () => JSON.stringify([view.q, view.cat, view.sty, view.thm]);
+    const memKey = () => JSON.stringify([view.q, view.cat, view.sty, view.thm, sortOn() ? view.sort : 'game']);
     const snap = () => {
         const list = root.querySelector('.clist');
         return { k: memKey(), shown, y: !list ? null : WIDE.matches ? scrollY : scrollY - (list.getBoundingClientRect().top + scrollY) };
@@ -253,6 +259,7 @@
       ${searchBox(`data-v="q" value="${esc(view.q)}" placeholder="名前・色でさがす" aria-label="名前・色でさがす"`)}
       ${T.cats.length > 1 ? `<select data-v="cat" aria-label="${word}"${fOf('cat') !== 'all' ? ' class="on"' : ''}>${opt('all', fOf('cat'), `${word}: すべて`)}${T.cats.map((c) => opt(c, fOf('cat'), c)).join('')}</select>` : ''}
       ${['sty', 'thm'].map((k) => { const vs = T.tags[k], w = TAGWORD[k]; return vs.length > 1 ? `<select data-v="${k}" aria-label="${w}"${fOf(k) !== 'all' ? ' class="on"' : ''}>${opt('all', fOf(k), `${w}: すべて`)}${vs.map((c) => opt(c, fOf(k), c)).join('')}</select>` : ''; }).join('')}
+      ${canSort() ? `<select data-sort aria-label="並べ順">${opt('game', view.sort, '並べ順: ゲームの順')}${opt('profit', view.sort, '並べ順: もうけの多い順')}</select>` : ''}
       <span class="count" id="c-count"></span>
     </div>
     ${G.pin ? `<div class="bk-btns pinbar"><button type="button" data-pb="check">表示中をまとめてチェック</button><button type="button" class="alt" data-pb="unpin">持っているもののピンを外す</button></div>` : ''}
@@ -291,9 +298,14 @@
             const k = el.dataset.v;
             el.addEventListener(k === 'q' ? 'input' : 'change', () => {
                 view[k] = el.value; if (k !== 'q') el.classList.toggle('on', el.value !== 'all');
-                shown = PAGE; saveView(); renderRows(); toList();
+                shown = PAGE; saveView();
+                // 「料理」に絞ったり外したりしたら、並べ順の欄を出し入れする
+                if (k === 'cat' && !!root.querySelector('[data-sort]') !== canSort()) renderShell(); else renderRows();
+                toList();
             });
         });
+        const so = root.querySelector('[data-sort]');
+        if (so) so.addEventListener('change', () => { view.sort = so.value; shown = PAGE; saveView(); renderRows(); toList(); });
         goTab = pick;
         // ピンの一覧: 表示中の品にまとめて印を付ける・持っている品のピンを外す
         root.querySelectorAll('[data-pb]').forEach((b) => b.addEventListener('click', () => {
@@ -449,7 +461,7 @@
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
             it.thm.map((c) => `<span class="tag thm">${esc(c)}</span>`).join('');
         return `<tr><td class="ck"><input type="checkbox" data-i="${i}" aria-label="${esc(it.name)}${it.crit ? 'をつかまえて寄贈した' : `を持っている${it.vars.length ? (it.fake ? '（本物・偽物）' : '（全色）') : ''}`}"></td>` +
-            `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${vars}</td>` +
+            `<td class="name"><div class="nm">${it.no ? `<span class="no">${it.no}番</span>` : ''}${esc(it.name)}${kind}${tag}${it.vars.length ? '<span class="vcount"></span>' : ''}</div><small>${esc(it.note)}</small>${it.cook ? cookLine(it.cook) : ''}${vars}</td>` +
             `<td class="pn"><button type="button" class="pinb" data-pin aria-pressed="false" aria-label="${esc(it.name)}をピンする" title="ピン（ピンの一覧に集める）"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_PATH}</svg></button></td></tr>`;
     }
     // 条件に合う行を名前の順に並べ、先頭から shown 件まで出す。続きは下までスクロールしたときに出す
@@ -478,6 +490,11 @@
         });
         return out.sort((a, b) => b.same - a.same);
     }
+    // 並べ順の欄は、料理のレシピの一覧と、手に入れ方を「料理」に絞っているときだけ出す
+    const canSort = () => view.tab === 'recipe-cook' || fOf('cat') === '料理';
+    const sortOn = () => view.sort === 'profit' && canSort();
+    const yen = (n) => `${n.toLocaleString()}ベル`;
+    const cookLine = (c) => `<small class="cook">材料: ${esc(c.mats)}${c.raw ? `（元の材料: ${esc(c.raw)}）` : ''}　売値 ${yen(c.sell)}　もうけ <b class="${c.prof == null ? '' : c.prof >= 0 ? 'up' : 'dn'}">${c.prof == null ? 'カブの値段しだい' : (c.prof >= 0 ? '+' : '−') + yen(Math.abs(c.prof))}</b></small>`;
     function renderHint(q) {
         const el = root.querySelector('#c-hint');
         const T = TABS[view.tab];
@@ -496,6 +513,11 @@
         cur().forEach((it, i) => {
             if (fOk(it, TABS[view.tab]) && showOk(it) && qOk(it, q)) entries.push(i);
         });
+        // もうけの多い順: 料理を先に、もうけの分からない料理（カブ）・料理でない品は後ろに元の順で
+        if (sortOn()) {
+            const pv = (i) => { const c = cur()[i].cook; return !c ? -Infinity : c.prof == null ? -1e9 : c.prof; };
+            entries.sort((a, b) => pv(b) - pv(a) || a - b);
+        }
         renderHint(q);
         root.querySelector('#c-count').textContent = `${entries.length.toLocaleString()}種類`;
         const tbody = root.querySelector('#c-rows');
