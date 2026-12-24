@@ -115,7 +115,7 @@ RSRC2 = dict(RSRC1, **{'Niko': 'ハピパラのニコからもらう（別荘づ
   "Nook's Cranny": 'タヌキ商店で買う', 'Blathers': 'フータからもらう（博物館ができるとき）', 'Custom Fencing in a Flash': 'マイル交換の「サクっと！さくリメイクBOOK」で覚える',
   'Digging up clams': 'はじめてアサリを掘ると覚える', 'Breaking 100 axes': 'オノを100本こわすと届く', 'Completing bug Critterpedia': '虫の図鑑を全部埋めると届く',
   'Completing fish Critterpedia': 'サカナの図鑑を全部埋めると届く', 'Helping Gulliver 30 times': 'ジョニーを30回助けると届く',
-  'Gold balloon': '金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ベルリーナからもらう',
+  'Gold balloon': '島に飛んでくる金色の風船', 'All villagers (while stung)': 'ハチに刺された顔で住民に話しかける', 'Pavé': 'カーニバル（2月）、ベルリーナからもらう',
   'Harvey': 'パニエルからもらう', 'Cyrus': 'ジューンブライド（6月）、カイゾーと交換', "Kapp'n island bottles": '離島（かっぺいの船）の浜辺のビン',
   'HHP island bottles': 'ハピパラの島の浜辺のビン', 'Nook Miles Redemption': 'マイル交換（タヌポート）'})
 def recipe_note2(x):
@@ -125,7 +125,7 @@ def recipe_note2(x):
     if t in RSRC and t != ('All villagers',): return RSRC[t]
     if 'Balloons' in s:
         se = r.get('seasonEvent') or x.get('seasonEvent') or next((v.get('seasonEvent') for v in x.get('variations', []) if v.get('seasonEvent')), None)
-        return BAL[se] if se in BAL else '風船'
+        return BAL[se] if se in BAL else '島に飛んでくる風船'
     out = []
     for a in s:
         if a.endswith(' villagers') and a != 'All villagers': out.append(f'{PERS[a[:-len(" villagers")]]}の性格の住民がDIY中に教えてくれる')
@@ -422,13 +422,13 @@ for x in load('Recipes'):
     for a in s:
         if a == 'Balloons':
             se = x.get('seasonEvent')
-            out.append(BAL[se] if se in BAL else '風船')
+            out.append(BAL[se] if se in BAL else '島に飛んでくる風船')
         elif a.endswith(' villagers') and a != 'All villagers': out.append(f'{PERS[a[:-len(" villagers")]]}の性格の住民がDIY中に教えてくれる')
         elif a.startswith('Catching a'): out.append(f'{FISH_EN[a.split(" ", 2)[2]]}を釣ると覚える')
         elif a == 'Tom Nook' and 'Nook Miles' not in ' '.join(x.get('sourceNotes') or []): out.append('たぬきちからもらう（DIY教室・島の開発）')
         else: out.append(RSRC2[a])
     if x.get('exchangePrice') and 'Nook Miles Redemption' in s: out = [f'マイル交換（{x["exchangePrice"]:,}マイル）' if o.startswith('マイル交換（タヌポート') else o for o in out]
-    if x.get('buy', -1) > 0 and "Nook's Cranny" in s: out = [f'タヌキ商店で買う（{x["buy"]:,}ベル）' if o == 'タヌキ商店で買う' else o for o in out]
+    if x.get('buy', -1) > 0 and "Nook's Cranny" in s: out = [f'タヌキ商店で{x["buy"]:,}ベル' if o == 'タヌキ商店で買う' else o for o in out]
     n = EN_JP[x['name']] if x['category'] == 'Equipment' else jp(x)
     recipe.append(f'{n}|{rcat(s)}|{"、".join(dict.fromkeys(out))}|{RKIND[x["category"]]}|')
 

@@ -843,7 +843,7 @@ LEGOスペースミッションラグ|other|Ver3.0のLEGOのコラボ。たぬ�
 きんのあみ|diy|DIY。レシピ: 虫の図鑑を全部埋めると届く|tool|
 きんのつりざお|diy|DIY。レシピ: サカナの図鑑を全部埋めると届く|tool|
 きんのスコップ|diy|DIY。レシピ: ジョニーを30回助けると届く|tool|
-きんのパチンコ|diy|DIY。レシピ: 金色の風船|tool|
+きんのパチンコ|diy|DIY。レシピ: 島に飛んでくる金色の風船|tool|
 おうごんのステッキ|diy|DIY。レシピ: 流れ星の夜のフーコにもらう|tool|
 きんのジョウロ|diy|DIY。レシピ: しずえからもらう|tool|
 わかくさのせんす|raffle|パニーの島の広場の、つねきちのいなりくじ|tool|
@@ -893,7 +893,7 @@ LEGOスペースミッションラグ|other|Ver3.0のLEGOのコラボ。たぬ�
 あかいてもちはなび|shop,raffle|8月の日曜の夜の花火大会で、つねきちのいなりくじを1回500ベルで引く。タヌキ商店で8月以外に600ベル|tool|
 バラのステッキ|diy|DIY。レシピ: 流れ星の夜のフーコにもらう|tool|
 シャムロックソーダ|other|3月のセント・パトリックの日のたぬきショッピングの季節限定|tool|
-シャムロックステッキ|diy|DIY。レシピ: 風船|tool|
+シャムロックステッキ|diy|DIY。レシピ: 島に飛んでくる風船|tool|
 かいがらのステッキ|diy|DIY。レシピ: 6～8月、なつのかいがらの季節の風船|tool|
 スコップ|diy|DIY。レシピ: マイル交換の「ちょっといいDIYレシピ」で覚える|tool|レッド;イエロー;グリーン;ブルー;パープル;ピンク;ホワイト;ブラック|RK;YK;GK;BK;VK;PK;WK;KK
 そらいろのせんす|raffle|パニーの島の広場の、つねきちのいなりくじ|tool|
@@ -4917,11 +4917,11 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 フィッシュ&チップス|villager|住民がDIY中に教えてくれる|cook|
 つりざお|buy|マイル交換の「ちょっといいDIYレシピ」で覚える|tool|
 ひくいにわいし|villager|オトナの性格の住民がDIY中に教えてくれる|floor|
-ショボいオノ|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で買う、280ベル|tool|
+ショボいオノ|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で280ベル|tool|
 ショボいつりざお|other|DIY教室や島の開発でたぬきちからもらう|tool|
 ショボいあみ|other|DIY教室や島の開発でたぬきちからもらう|tool|
-ショボいスコップ|buy,other|博物館ができるときにフータからもらう、タヌキ商店で買う、280ベル|tool|
-ショボいジョウロ|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で買う、280ベル|tool|
+ショボいスコップ|buy,other|博物館ができるときにフータからもらう、タヌキ商店で280ベル|tool|
+ショボいジョウロ|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で280ベル|tool|
 スワッグ|villager|普通の性格の住民がDIY中に教えてくれる|wallm|
 こむぎこ|buy|レシピの本で覚える。本はタヌキ商店やマイル交換などで手に入る|cook|
 スタンドフラワー|villager|アネキの性格の住民がDIY中に教えてくれる|floor|
@@ -5023,7 +5023,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 きんのよろいかぶと|villager|ハキハキの性格の住民がDIY中に教えてくれる|floor|
 おうごんのベンチ|villager|オトナの性格の住民がDIY中に教えてくれる|floor|
 きんのスコップ|other|ジョニーを30回助けると届く|tool|
-きんのパチンコ|balloon|金色の風船|tool|
+きんのパチンコ|balloon|島に飛んでくる金色の風船|tool|
 おうごんのトイレ|villager|オトナの性格の住民がDIY中に教えてくれる|floor|
 きんのみずがめ|villager|元気の性格の住民がDIY中に教えてくれる|misc|
 おうごんのつぼ|villager|普通の性格の住民がDIY中に教えてくれる|floor|
@@ -5104,7 +5104,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 キーハンガー|villager|アネキの性格の住民がDIY中に教えてくれる|wallm|
 アイアンアーマーヘルメット|villager|コワイの性格の住民がDIY中に教えてくれる|wear|
 くさあみリュック|villager|普通の性格の住民がDIY中に教えてくれる|wear|
-はしご|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で買う、500ベル|tool|
+はしご|buy,other|DIY教室や島の開発でたぬきちからもらう、タヌキ商店で500ベル|tool|
 ひっこしダンボールL|villager|ぼんやりの性格の住民がDIY中に教えてくれる|floor|
 おおきなラティス|buy|マイル交換の「サクっと！さくリメイクBOOK」で覚える|other|
 ラティス|buy|マイル交換で1,000マイル|other|
@@ -5284,7 +5284,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 おちば|balloon|9～11月、どんぐり・まつぼっくりの季節の風船|floor|
 ざぶとんのやま|villager|コワイの性格の住民がDIY中に教えてくれる|floor|
 マツのぼんさい|balloon|9～11月、どんぐり・まつぼっくりの季節の風船|misc|
-おとしあなのタネ|buy|タヌキ商店で買う、900ベル|other|
+おとしあなのタネ|buy|タヌキ商店で900ベル|other|
 マルゲリータ|villager|住民がDIY中に教えてくれる|cook|
 プレーンカップケーキ|villager|住民がDIY中に教えてくれる|cook|
 スコーン|villager|住民がDIY中に教えてくれる|cook|
@@ -5362,7 +5362,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 シーフードサラダ|villager|住民がDIY中に教えてくれる|cook|
 わかめスープ|buy|レシピの本で覚える。本はタヌキ商店やマイル交換などで手に入る|cook|
 せんまいづけのたる|villager|コワイの性格の住民がDIY中に教えてくれる|floor|
-シャムロックステッキ|balloon|風船|tool|
+シャムロックステッキ|balloon|島に飛んでくる風船|tool|
 かいがらのアーチ|villager|ぼんやりの性格の住民がDIY中に教えてくれる|floor|
 かいがらのベッド|villager|元気の性格の住民がDIY中に教えてくれる|floor|
 かいがらのふんすい|villager|ぼんやりの性格の住民がDIY中に教えてくれる|floor|
@@ -5391,7 +5391,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 そらとぶたまごのから|other|4月のイースター、そらのタマゴを集めると覚える|wear|
 そらとぶたまごのくつ|other|4月のイースター、そらのタマゴを集めると覚える|wear|
 そり|villager|コワイの性格の住民がDIY中に教えてくれる|floor|
-パチンコ|buy|タヌキ商店で買う、300ベル|tool|
+パチンコ|buy|タヌキ商店で300ベル|tool|
 ひっこしダンボールS|villager|元気の性格の住民がDIY中に教えてくれる|floor|
 もくせいウォールパーテーションS|villager|オトナの性格の住民がDIY中に教えてくれる|floor|
 かしパン|villager|住民がDIY中に教えてくれる|cook|
@@ -5404,23 +5404,23 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 トマトソースパスタ|villager|住民がDIY中に教えてくれる|cook|
 ナポリタンスパゲッティ|villager|住民がDIY中に教えてくれる|cook|
 トゲトゲのさく|buy|マイル交換で1,000マイル|other|
-ハロウィンなアーチ|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなおかしプレート|villager,balloon|住民がDIY中に教えてくれる、風船|misc|
+ハロウィンなアーチ|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなおかしプレート|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|misc|
 ハロウィンなばしゃ|other|10月31日のハロウィン、パンプキングからもらう|floor|
-ハロウィンなチェア|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなクッキー|villager,balloon|住民がDIY中に教えてくれる、風船|cook|
-ハロウィンなさく|villager,balloon|住民がDIY中に教えてくれる、風船|other|
+ハロウィンなチェア|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなクッキー|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|cook|
+ハロウィンなさく|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|other|
 ハロウィンなガーランド|villager|住民がDIY中に教えてくれる|wallm|
-ハロウィンなランタン|villager,balloon|住民がDIY中に教えてくれる、風船|misc|
-ハロウィンなランタンセット|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなかかし|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなスタンド|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなテーブル|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
+ハロウィンなランタン|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|misc|
+ハロウィンなランタンセット|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなかかし|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなスタンド|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなテーブル|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
 ハロウィンテーブルセッティング|villager|住民がDIY中に教えてくれる|misc|
-ハロウィンなタワー|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなおやつバスケット|villager,balloon|住民がDIY中に教えてくれる、風船|other|
-ハロウィンなツリー|villager,balloon|住民がDIY中に教えてくれる、風船|floor|
-ハロウィンなトリックランプ|villager,balloon|住民がDIY中に教えてくれる、風船|misc|
+ハロウィンなタワー|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなおやつバスケット|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|other|
+ハロウィンなツリー|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|floor|
+ハロウィンなトリックランプ|villager,balloon|住民がDIY中に教えてくれる、島に飛んでくる風船|misc|
 ハロウィンなステッキ|other|10月31日のハロウィン、パンプキングからもらう|tool|
 イカスミカレー|other|イカを釣ると覚える|cook|
 いかすみパスタ|other|イカを釣ると覚える|cook|
@@ -5515,7 +5515,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 うみのそこのゆか|balloon|6～8月、なつのかいがらの季節の風船|interior|
 すいちゅうのかべがみ|balloon|6～8月、なつのかいがらの季節の風船|interior|
 すやきのしょっき|villager|オトナの性格の住民がDIY中に教えてくれる|misc|
-たかとびぼう|buy,other|博物館ができるときにフータからもらう、タヌキ商店で買う、500ベル|tool|
+たかとびぼう|buy,other|博物館ができるときにフータからもらう、タヌキ商店で500ベル|tool|
 やさいのバスケット|other|レイジからもらう|misc|
 やさいクッキー|villager|住民がDIY中に教えてくれる|cook|
 ベジタブルクレープ|villager|住民がDIY中に教えてくれる|cook|
@@ -5562,7 +5562,7 @@ DIYさぎょうだい|villager|アネキの性格の住民がDIY中に教えて�
 もくせいのフィールドかんばん|villager|ハキハキの性格の住民がDIY中に教えてくれる|floor|
 もくぎょ|buy|レシピの本で覚える。本はタヌキ商店やマイル交換などで手に入る|misc|
 もくせいのすがたみ|villager|元気の性格の住民がDIY中に教えてくれる|floor|
-もくせいFIXはしごキット|bottle,buy|かっぺいの船で行く離島の浜辺のビン、ハピパラの島の浜辺のビン、タヌキ商店で買う、2,000ベル|tool|
+もくせいFIXはしごキット|bottle,buy|かっぺいの船で行く離島の浜辺のビン、ハピパラの島の浜辺のビン、タヌキ商店で2,000ベル|tool|
 もくせいローテーブル|villager|キザの性格の住民がDIY中に教えてくれる|floor|
 もくせいミニテーブル|villager|アネキの性格の住民がDIY中に教えてくれる|floor|
 もくせいのオルゴール|villager|オトナの性格の住民がDIY中に教えてくれる|misc|
