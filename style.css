@@ -236,8 +236,8 @@ table.checklist tr.own td.name { color: var(--sub); }
 }
 .tag.sty-0 { --h: 210; --s: 12%; } .tag.sty-1 { --h: 335; } .tag.sty-2 { --h: 25; --s: 75%; }
 .tag.sty-3 { --h: 275; --s: 45%; } .tag.sty-4 { --h: 45; --s: 75%; } .tag.sty-5 { --h: 215; --s: 60%; }
-.vars { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
-.vars button { font: inherit; font-size: .78em; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line);
+.vars { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.vars button { font: inherit; font-size: .85em; min-height: 38px; padding: 2px 12px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
 .vars button .icon { width: 12px; height: 12px; display: none; }
 .vars button[aria-pressed="true"] { background: var(--main-soft); border-color: var(--main); color: var(--main); font-weight: 700; }
