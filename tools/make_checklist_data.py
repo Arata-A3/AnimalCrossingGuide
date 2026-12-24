@@ -292,8 +292,8 @@ art = [f'{jp(x)}|art|つねきちの船で本物を{x["buy"]:,}ベルで買う�
            f'偽物も別にカタログに載る。見分け方: {FAKE[x["name"]]}|{AKIND[x["category"]]}|本物;偽物'
            if any(jp(y) == jp(x) and not y["genuine"] for y in load("Artwork")) else f'偽物はない|{AKIND[x["category"]]}|')
        for x in load('Artwork') if x['genuine']]
-POSTER_NOTE = {'villager': 'たぬきショッピング（1,000ベル）。住民が島に住んだあと、またはパニーの島に呼んだあと',
-               'amiibo': 'たぬきショッピング（1,000ベル）。パニーの島に amiibo で呼んだあと', 'plain': 'たぬきショッピング（1,000ベル）'}
+POSTER_NOTE = {'villager': 'その住民が島に住むか、パニーの島に呼ぶと、たぬきショッピングで1,000ベル',
+               'amiibo': 'そのキャラをパニーの島に amiibo で呼ぶと、たぬきショッピングで1,000ベル', 'plain': 'たぬきショッピング（1,000ベル）'}
 poster = []
 for x in load('Posters'):
     notes = ' '.join(x.get('sourceNotes') or [])
