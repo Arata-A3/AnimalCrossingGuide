@@ -14,7 +14,7 @@ function main() {
 
     const root = document.getElementById('year');
     if (!root || !window.ACG_DATA) return;
-    const now = new Date().getMonth() + 1;
+    const now = new Date(Date.now() - 5 * 3600e3).getMonth() + 1; // ゲームの月（朝5時に変わる）
     const S = window.ACG_DATA.MONTH_SUMMARY;
     root.innerHTML = Object.keys(S).map((m) =>
         `<a href="months.html#m${m}"${+m === now ? ' class="now"' : ''}><span class="mn">${m}月</span><span>${S[m]}</span></a>`).join('');
@@ -164,8 +164,10 @@ function initToday() {
     if (!dailyEl) return;
     const evEl = document.getElementById('t-events');
 
+    // ゲームの日付（朝5時に変わる）。上の日付・イベント・毎日やることはこれでそろえる
+    const gameDate = () => new Date(Date.now() - 5 * 3600e3);
     function gameDay() {
-        const d = new Date(Date.now() - 5 * 3600e3);
+        const d = gameDate();
         return { key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd: d.getDay(), y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
     }
     // 印は図鑑・チェックと同じ保存先（marks.js）に「毎日 日付 項目」の名前で置き、同期でほかの端末とそろえる
@@ -192,7 +194,7 @@ function initToday() {
     }
 
     function renderHead() {
-        const d = new Date();
+        const d = gameDate();
         document.getElementById('t-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${WEEK[d.getDay()]}曜日`;
     }
 
@@ -231,7 +233,7 @@ function initToday() {
     document.addEventListener('acg-marks', () => renderDaily());
 
     function renderEvents() {
-        const D = window.ACG_DATA, today = dayStart(new Date()), m = today.getMonth() + 1;
+        const D = window.ACG_DATA, today = dayStart(gameDate()), m = today.getMonth() + 1;
         const list = D.EVENTS[m].map(([w, t]) => ({ w, t, st: eventStatus(w, today) }));
         const order = (e) => (e.st ? e.st.order : 2);
         list.sort((a, b) => order(a) - order(b) || (a.st && b.st ? a.st.key - b.st.key : 0));
