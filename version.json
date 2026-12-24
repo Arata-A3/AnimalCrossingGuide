@@ -1,6 +1,13 @@
 {
-  "version": "2.100",
+  "version": "2.101",
   "history": [
+    {
+      "version": "2.101",
+      "date": "2026-12-24",
+      "changes": [
+        "LEGO の品名の記号を削除"
+      ]
+    },
     {
       "version": "2.100",
       "date": "2026-12-24",

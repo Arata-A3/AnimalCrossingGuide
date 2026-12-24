@@ -173,7 +173,17 @@
         if (add.length) saveOwned();
         return add;
     }
-    const migrated = migrate().concat(migrateRecipe(), migrateFake());
+    // v2.100 で品名から「®」を外した: ほかの端末から届いた分も含め、古い名前の印を新しい名前に移す
+    function migrateMark() {
+        const add = [];
+        [...owned].forEach((n) => {
+            const m = n.replace(/®/g, '');
+            if (m !== n && !owned.has(m)) { owned.add(m); add.push(m); }
+        });
+        if (add.length) saveOwned();
+        return add;
+    }
+    const migrated = migrateMark().concat(migrate(), migrateRecipe(), migrateFake());
 
     const OLD_LIST = { furn: 'furn-all', wear: 'wear-all', art: 'c-art', photo: 'c-photo', poster: 'c-poster', gyroid: 'c-gyroid' };
     const view = { tab: 'furn-all', cat: 'all', sty: 'all', thm: 'all', mat: 'all', use: 'all', show: 'all', q: '', sort: 'game', lastIn: {} };
