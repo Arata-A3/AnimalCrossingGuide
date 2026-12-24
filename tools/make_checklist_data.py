@@ -495,6 +495,10 @@ for key, L in LISTS:
             assert owner.get(m, (key, f[0]))[1] == f[0] or key == 'miles' or owner[m][0] == 'miles', (m, key, owner.get(m))
             owner[m] = (key, f[0])
     assert len({l.split('|')[0] for l in L}) == len(L), key
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import noparen
+LISTS = [(k, [noparen.line(l) for l in L]) for k, L in LISTS]
 js = ('// チェックリスト（checklist.html）のデータ。`名前|分類|入手方法` の形。家具などは `名前|分類|入手方法|種類|色1;色2;…`。\n'
       '// 分類（手に入れ方）が複数ある品は `shop,hhp` のようにカンマで並べる。\n'
       '// 色違いの後ろはカタログの色（2文字ずつ）。服はさらに後ろに、スタイルとことのテーマ（どちらもカンマで並べる）。いなりくじは7番目が景品の番号。\n'
