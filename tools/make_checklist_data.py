@@ -103,7 +103,7 @@ BOOK = 'レシピの本で覚える（タヌキ商店・マイル交換など）
 RSRC1 = {'All villagers': '住民がDIY中に教えてくれる', 'Celeste': 'フーコ（流れ星の夜）にもらう', 'Snowboy': 'ゆきだるま（12～2月）を上手に作る',
   'Pascal': 'ラコスケにホタテを渡す', 'Fishing': '釣りでゴミを釣ったときに覚えることがある', 'Nook Miles Redemption': 'マイル交換（タヌポート）',
   'Tom Nook': 'たぬきちからもらう', 'DIY for Beginners': 'はじめに、たぬきちからもらう', 'Zipper': 'イースター（4月）、ぴょんたろうからもらう',
-  'Daisy Mae': 'ウリからもらう（カブを買った日曜日）', 'Jingle': 'トイデー（12月24日）、ジングルからもらう', 'Jack': 'ハロウィン（10月31日）、パンプキングからもらう',
+  'Daisy Mae': 'ウリからもらう（カブを買った日曜日）', 'Jingle': 'クリスマスイブ（12月24日）、ジングルからもらう', 'Jack': 'ハロウィン（10月31日）、パンプキングからもらう',
   'Brewster': '喫茶店のマスターからもらう', 'Leif': 'レイジからもらう', 'Cozy Turkey Day DIY': 'サンクスギビング（11月）のレシピの本',
   'Turkey Day Recipes': 'サンクスギビング（11月）のレシピの本', 'Wildest Dreams DIY': BOOK, 'Test Your DIY Skills': BOOK,
   'Be a Chef! DIY Recipes+': BOOK, 'Basic Cooking Recipes': BOOK, 'Isabelle': 'しずえからもらう', "Kapp'n island bottles": 'かっぺいのボートで行く島の浜辺のビン', 'HHP island bottles': 'ハピパラの島の浜辺のビン',
@@ -195,7 +195,7 @@ def furn_src(x):
         elif a == 'Blathers': out.append('国際博物館の日（5月）のスタンプラリー')
         elif a == 'Starting items': out.append('はじめから持っている')
         elif a == 'All villagers': out.append('ハロウィン（10月31日）に住民とアメを交換')
-        elif a == 'Jingle': out.append('トイデー（12月24日）、ジングルの頼みを聞く')
+        elif a == 'Jingle': out.append('クリスマスイブ（12月24日）、ジングルの頼みを聞く')
         elif a == 'Jack': out.append('ハロウィン（10月31日）、パンプキングからもらう')
         elif a == 'Dodo Airlines': out.append(f'飛行機で{notes.split("after ")[1].split(" ")[0]}回出かけると届く')
         elif a == 'Luna': out.append('ゆめみから手紙で届く')
@@ -301,7 +301,7 @@ for x in load('Posters'):
     poster.append(f'{jp(x)}|{"villager" if k == "villager" else "npc"}|{POSTER_NOTE[k]}|wallm|')
 PHOTO = {'High Friendship': ('villager', '住民と仲良くなって、プレゼントのお返しなどでもらう'), 'Lottie': ('npc', '特別なキャラの amiibo を使って、パニーの島で撮影する'),
          'NookLink': ('npc', 'NookLink（Nintendo Switch Online アプリ）で注文'), 'Blathers': ('npc', '喫茶店のマスターと何日もコーヒーを飲む'),
-         'Check Toy Day stockings the day after Toy Day': ('npc', 'トイデーの次の日（12月25日）に靴下を見る'), 'Niko': ('npc', 'ハピパラのニコと仲良くなる'),
+         'Check Toy Day stockings the day after Toy Day': ('npc', '12月25日の朝、クリスマスイブにかけた靴下を見る'), 'Niko': ('npc', 'ハピパラのニコと仲良くなる'),
          'Rover': ('npc', 'みしらぬネコと仲良くなる（ゆめみの島など）'), 'Wardell': ('npc', 'ハピパラのナッティーと仲良くなる')}
 photo = [f'{jp(x)}|{PHOTO[x["source"][0]][0]}|{PHOTO[x["source"][0]][1]}|misc|' for x in load('Photos')]
 gyroid = []
