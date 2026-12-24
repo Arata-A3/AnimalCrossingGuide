@@ -319,7 +319,13 @@ function easterDay(y) {
     const now = new Date(), cur = now.getMonth() + 1;
     const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
     const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-    const put = (m, w, t) => { EVENTS[m].push([w, t]); };
+    // 日付の順に入れる（「〜2/3」のような月の初めから続くものの後ろ、それより遅い日付の前）
+    const startDay = (w) => { if (w.startsWith('〜')) return 0; const x = /^(?:\d{4}年は)?(\d+)\/(\d+)/.exec(w); return x ? +x[2] : null; };
+    const put = (m, w, t) => {
+        const d = startDay(w), L = EVENTS[m];
+        const i = L.findIndex(([v]) => { const k = startDay(v); return k !== null && k > d; });
+        L.splice(i < 0 ? L.length : i, 0, [w, t]);
+    };
     const seen = new Set();
     for (const y of [now.getFullYear(), now.getFullYear() + 1]) {
         const ea = easterDay(y), st = add(ea, -7), ca = add(ea, -48);
