@@ -396,6 +396,7 @@ table.checklist td.name small.cook b.dn { color: var(--ng); }
 @media (max-width: 640px) {
   .listgrp { gap: 5px; grid-template-columns: repeat(2, 1fr); } .listgrp > * { font-size: .9em; padding: 5px 10px; gap: 6px; }
   .listgrp .icon { width: 18px; height: 18px; }
+  .listgrp > [data-grp="every"] { grid-column: 1 / -1; }
   .cbar .controls { padding: 5px 8px; }
   .cbar .count { margin: 0; }
 }

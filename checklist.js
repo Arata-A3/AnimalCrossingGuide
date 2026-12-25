@@ -36,6 +36,8 @@
     const kindTabs = (g, lists, kinds) => Object.entries(kinds).map(([k, label]) => ({ key: `${g}-${k}`, label, parts: lists.map((l) => [l, k]) }));
     const listTabs = (pre, pairs) => pairs.map(([l, label]) => ({ key: pre + l, label, parts: [[l]] }));
     const GROUPS = [
+        // すべての一覧の品をまとめて探す（どの分類の品かも行に出す）
+        { key: 'every', label: 'すべての品', every: true, tabs: [{ key: 'every', label: 'すべての品', all: true, parts: Object.keys(CATS).map((l) => [l]) }] },
         { key: 'furn', label: '家具', all: true, tabs: kindTabs('furn', ['furn', 'art', 'gyroid', 'photo', 'poster'], FURN_KINDS) },
         { key: 'wear', label: 'ファッションアイテム', all: true, tabs: kindTabs('wear', ['wear'], WEAR_KINDS) },
         { key: 'interior', label: '壁紙・床板など', all: true, tabs: listTabs('', [['tool', 'どうぐ・グッズ'], ['fence', 'さく'], ['wall', 'かべがみ'],
@@ -115,7 +117,10 @@
     const ITEMS = {};
     Object.values(TABS).forEach((t) => {
         ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || a.ord - b.ord || gameOrder(a, b));
-        if (!t.all) ITEMS[t.key].forEach((it) => { it.sub[t.group.key] = t.label; it.src = it.src || (t.group.tabs.length > 1 ? `${t.group.label}・${t.label}` : t.label); });
+        if (!t.all) ITEMS[t.key].forEach((it) => {
+            const lb = t.group.tabs.length > 1 ? `${t.group.label}・${t.label}` : t.label;
+            it.sub[t.group.key] = t.label; it.src = it.src || lb; (it.srcs = it.srcs || []).push(lb);
+        });
         // 手に入れ方の選択肢は、データのリストに書いた順（そのタブにある品のものだけ）
         const has = new Set(ITEMS[t.key].flatMap((it) => it.catLabels));
         t.cats = [...new Set(t.parts.flatMap(([l]) => Object.values(CATS[l])))].filter((c) => has.has(c));
@@ -212,8 +217,9 @@
         miles: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V5H3z"/><path d="M14 5v11"/>',
         zukan: '<path d="M6.5 12c3-5 9-6 13-1-4 5-10 4-13 1Z"/><path d="M6.5 12 2 8.5v7Z"/>',
         pin: PIN_PATH,
+        every: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     };
-    const GRP_HUE = { furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215, pin: 270 };
+    const GRP_HUE = { every: 175, furn: 140, wear: 335, interior: 30, recipe: 8, collect: 45, miles: 195, zukan: 215, pin: 270 };
     const grpIcon = (k) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GRP_ICON[k]}</svg>`;
     const grpInner = (k, label) => `${grpIcon(k)}<span class="gl">${label}<small data-gn="${k}"></small></span><b class="gp" data-gp="${k}"></b><i class="gf" data-gf="${k}" aria-hidden="true"></i>`;
     function renderGroups() {
@@ -459,7 +465,7 @@
         let t = [`${n.toLocaleString()} / ${all.length.toLocaleString()}種類`];
         const marks = all.reduce((a, it) => a + it.marks.length, 0);
         let pct = all.length ? n / all.length : 0;
-        if (T.group.pin) t = [`全部そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`]; // いろいろな分類が混ざるので、種類の数だけ
+        if (T.group.pin || T.group.every) t = [`全部そろった ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`]; // いろいろな分類が混ざるので、種類の数だけ
         else if (all.some((it) => it.crit)) {
             const n0 = all.filter((it) => owned.has(it.marks[0])).length;
             t = [`寄贈 ${n.toLocaleString()} / ${all.length.toLocaleString()}種類`, `つかまえた ${n0.toLocaleString()} / ${all.length.toLocaleString()}種類`];
@@ -500,8 +506,8 @@
         const vars = it.vars.length ? `<div class="vars" role="group" aria-label="${esc(it.name)}の${it.fake ? '本物・偽物' : it.crit ? '印' : '色'}">${it.vars.map((v, j) =>
             `<button type="button" data-m="${j}" aria-pressed="false">${swatch(it.cols[j])}${esc(v)}</button>`).join('')}${it.unk
             ? `<button type="button" class="unk" data-u aria-pressed="false" title="何色かわからないけれど持っている。数には入れず、あとでカタログで確かめる目印"><span class="sw q" aria-hidden="true"><b>?</b>${CHECK}</span>色不明</button>` : ''}</div>` : '';
-        // 「ぜんぶ」では、どのタブの品かも出す
-        const kind = T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : T.group.pin ? `<span class="tag kd">${esc(it.src)}</span>` : '';
+        // 「すべて」では、どの分類の品か（複数あれば全部）を、「ぜんぶ」では、どのタブの品かも出す
+        const kind = T.group.every ? (it.srcs || []).map((x) => `<span class="tag kd">${esc(x)}</span>`).join('') : T.all ? `<span class="tag kd">${esc(it.sub[T.group.key])}</span>` : T.group.pin ? `<span class="tag kd">${esc(it.src)}</span>` : '';
         // 手に入れ方が複数ある品は、全部をタグにする
         const tag = (T.cats.length > 1 || T.group.pin ? it.cats.map((c, j) => `<span class="tag cat-${c}">${esc(it.catLabels[j])}</span>`).join('') : '') +
             it.sty.map((c) => `<span class="tag sty sty-${TAGS.sty.indexOf(c)}">${esc(c)}</span>`).join('') +
@@ -525,7 +531,7 @@
     function elsewhere(q) {
         const T = TABS[view.tab], here = entries.length, out = [];
         GROUPS.forEach((g) => {
-            if (g.pin) return;
+            if (g.pin || g.every || T.group.every) return;
             const same = g === T.group;
             if (same && T.all) return;
             const targets = g.all ? [g.tabs[0]] : g.tabs.filter((t) => t !== T);
