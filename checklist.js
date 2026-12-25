@@ -444,7 +444,7 @@
         if (WIDE.matches) side.appendChild(fold); else root.before(fold);
         // PC は検索窓を右の一覧の上に置き、左の欄を動かさずに探せるようにする
         const sb = root.querySelector('.sbox'), list = root.querySelector('.clist'), seg = root.querySelector('.cbar .controls .seg');
-        if (sb && list && seg) { if (WIDE.matches) list.prepend(sb); else root.querySelector('.cmore').prepend(sb); }
+        if (sb && list && seg) { if (WIDE.matches) list.prepend(sb); else root.querySelector('.cfilt').after(sb); }
         side.style.top = side.style.maxHeight = '';
         if (WIDE.matches) {
             const top = root.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(side).marginTop);
@@ -573,7 +573,7 @@
     }
     // 「絞り込み」ボタンに、使っている絞り込みの数を出す
     function renderFiltN() {
-        const n = [view.q.trim() !== '', ...['cat', 'sty', 'thm'].map((k) => fOf(k) !== 'all'), canSort() && view.mat !== 'all', canSort() && view.ug !== 'all', sortOn() && view.sort !== 'game'].filter(Boolean).length;
+        const n = [...['cat', 'sty', 'thm'].map((k) => fOf(k) !== 'all'), canSort() && view.mat !== 'all', canSort() && view.ug !== 'all', sortOn() && view.sort !== 'game'].filter(Boolean).length;
         const b = root.querySelector('.cfilt');
         if (!b) return;
         b.classList.toggle('on', n > 0);

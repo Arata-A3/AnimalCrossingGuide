@@ -328,7 +328,8 @@ table.checklist td.pn { width: 2.4em; padding-left: 0; padding-right: 2px; text-
 .cbar.open .cfilt::after { transform: translateY(2px) rotate(-135deg); }
 .cfilt.on { border-color: var(--main); background: var(--main-soft); color: var(--main); }
 .cfilt b:not(:empty) { min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--main); color: var(--card); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
-.cmore { display: none; order: 3; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cbar .controls > .sbox { order: 3; flex: 0 0 100%; }
+.cmore { display: none; order: 4; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .cbar.open .cmore { display: flex; }
 .seg { display: inline-flex; border: 1px solid var(--main); border-radius: 8px; overflow: hidden; }
 .seg button { font: inherit; padding: 3px 10px; border: 0; background: var(--card); color: var(--main); cursor: pointer; }
@@ -373,7 +374,7 @@ table.checklist td.name small.cook b.dn { color: var(--ng); }
   .cside .cbar .controls { flex-direction: column; align-items: stretch; background: none; padding: 0; margin-top: 10px; }
   .cside .seg { display: flex; } .cside .seg button { flex: 1 1 auto; padding: 0 4px; white-space: nowrap; font-size: 13px; }
   .cside .cbar .controls select { margin: 0; width: 100%; min-width: 0; }
-  .cside .cbar .controls .sbox { width: 100%; flex: none; }
+  .cside .cbar .controls .sbox { width: 100%; flex: none; order: 0; }
   .clist > .sbox { display: flex; width: min(100%, 30em); margin: 0 0 10px; }
   .cside .cbar .count { margin: 0; }
   .cside .cfilt { display: none; }
