@@ -59,7 +59,6 @@
     // ゲームの並び: 日本語 → 英語 → 数字、日本語はあいうえお順
     const coll = new Intl.Collator('ja');
     const rank = (s) => (/^[0-9０-９]/.test(s) ? 2 : /^[A-Za-zＡ-Ｚａ-ｚ]/.test(s) ? 1 : 0);
-    const gameOrder = (a, b) => rank(a.name) - rank(b.name) || coll.compare(a.name, b.name);
     // 服のスタイル（住民の好み）と、ことのテーマ
     const TAGS = { sty: ['シンプル', 'キュート', 'アクティブ', 'エレガント', 'ゴージャス', 'クール'],
         thm: ['デイリー', 'お仕事', 'パーティー', 'フォーマル', 'バカンス', 'リラックス', 'アウトドア', 'スポーツ', 'ステージ', 'メルヘン', 'ホラー'] };
@@ -115,8 +114,12 @@
     const MAT = ['いつでも取れる', '秋のキノコ', '生き物・離島', '日曜のカブ', '季節・イベント', 'めずらしい', 'ほかの品・ベル'];
     const PAGE = 120; // 一度に出す行の数（続きは下までスクロールしたときに出す）
     const ITEMS = {};
+    // 名前の並び（ゲームの順）は全部の品で一度だけ決め、タブごとの並べ替えは番号で行う
+    const ALL_ITEMS = Object.values(DATA).flat();
+    ALL_ITEMS.forEach((it) => { it.rk = rank(it.name); });
+    ALL_ITEMS.sort((a, b) => a.rk - b.rk || coll.compare(a.name, b.name)).forEach((it, i) => { it.go = i; });
     Object.values(TABS).forEach((t) => {
-        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || a.ord - b.ord || gameOrder(a, b));
+        ITEMS[t.key] = [...new Set(t.parts.flatMap(([l, k]) => DATA[l].filter((it) => !k || it.kind === k)))].sort((a, b) => a.no - b.no || a.ord - b.ord || a.go - b.go);
         if (!t.all) ITEMS[t.key].forEach((it) => {
             const lb = t.group.tabs.length > 1 ? `${t.group.label}・${t.label}` : t.label;
             it.sub[t.group.key] = t.label; it.src = it.src || lb; (it.srcs = it.srcs || []).push(lb);
